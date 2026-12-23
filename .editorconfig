@@ -88,3 +88,13 @@ dotnet_naming_rule.members_pascal.severity = error
 dotnet_naming_rule.parameters_locals_camel.symbols = parameters_locals
 dotnet_naming_rule.parameters_locals_camel.style = camel_case
 dotnet_naming_rule.parameters_locals_camel.severity = error
+
+# ---- Generated code: EF Core migrations ----
+[**/Migrations/*.cs]
+generated_code = true
+
+# ---- Tests: allow descriptive method names like Save_Throws_WhenSignedOut ----
+[tests/**.cs]
+dotnet_naming_rule.members_pascal.severity = none
+dotnet_naming_rule.async_methods_suffix.severity = none
+dotnet_diagnostic.CA1707.severity = none

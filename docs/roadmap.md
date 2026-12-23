@@ -8,7 +8,7 @@ We work **one PR at a time**. A PR is merged before the next one starts. Only wh
 |---|---|---|
 | 01 | `docs` | Documentation, AI-agent rules, PR template, PR size check. **No code.** |
 | 02 | `solution-skeleton` | `.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, AppHost + ServiceDefaults + an empty Api with `/health`. Getting-started steps in the README. |
-| 03 | `database` | `AppDbContext`, decimal convention, `IUserOwned` filter and stamping, SQL Server container in Aspire (Podman), `live` connection profile, initial migration, Testcontainers + Respawn fixture, isolation test. |
+| 03 | `database` | `AppDbContext`, decimal convention, `IUserOwned` filter and stamping, SQL Server container in Aspire (Podman), `live` connection profile, migration tooling (first migration comes with step 04), Testcontainers + Respawn fixture, isolation test. |
 | 04 | `auth` | Identity with cookie auth, seeded household accounts, login/logout/me endpoints, lockout, auth tests. |
 | 05 | `web-skeleton` | Vite + React 19 + TS + MUI (free only), ESLint naming rules + Prettier, MUI Pro/Premium import ban + CI check, login page, app shell with navigation. |
 | 06 | `api-client` | OpenAPI document, NSwag-generated TypeScript client, react-query setup. |
