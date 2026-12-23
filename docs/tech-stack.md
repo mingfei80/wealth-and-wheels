@@ -29,7 +29,7 @@
 
 | Purpose | Package |
 |---|---|
-| Test framework | `xUnit` |
+| Test framework | `xUnit` v3, run by Microsoft Testing Platform (`global.json`) |
 | Assertions | `Shouldly` (MIT) |
 | Integration tests | `Microsoft.AspNetCore.Mvc.Testing` + `Testcontainers.MsSql` (a real SQL Server in a container) |
 | DB reset between tests | `Respawn` |
