@@ -1,0 +1,49 @@
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+.vs/
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+artifacts/
+
+# ---- Node / Vite ----
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+
+# ---- IDE / OS ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
+
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.pem
+secrets.json
+
+# ---- Personal data: never commit ----
+# Real statement / broker exports and database files.
+# Root-anchored: on Windows, git ignores case, so a bare "data/" would also hide code folders named Data/.
+/data/
+/imports/
+*.ofx
+*.qif
+*.bak
+*.mdf
+*.ldf
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
