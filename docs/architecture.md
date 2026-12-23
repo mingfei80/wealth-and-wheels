@@ -72,9 +72,12 @@ public interface IUserOwned
 
 `AppDbContext`:
 
-- **Global query filter.** `OnModelCreating` finds every `IUserOwned` entity type and applies `e => e.UserId == _currentUser.Id`. Without the filter, one household member could see another's data.
-- **Stamping.** `SaveChangesAsync` sets `UserId` on added entities from `ICurrentUser`, and throws if a modified or deleted entity belongs to a different user.
-- An **integration test** proves that user A cannot read or change user B's rows.
+- **Global query filter.** `OnModelCreating` finds every `IUserOwned` entity type and applies a **named** query filter, `AppDbContext.UserOwnedFilter` (`e => e.UserId == CurrentUserId`). Being named, it can sit alongside a feature's own filters without either overwriting the other. When nobody is signed in, queries return no rows. Without the filter, one household member could see another's data.
+  - The filter only applies to entity types registered **before** the loop runs. Register entities with `IEntityTypeConfiguration<T>` in the Api assembly; `ApplyConfigurationsFromAssembly` picks them up first.
+  - It also makes `UserId` an `nvarchar(450)` column, required and indexed.
+- **Stamping.** `SaveChanges` and `SaveChangesAsync` set `UserId` on added entities from `ICurrentUser`. They throw if nobody is signed in, if a modified or deleted row belongs to another user, or if a row's owner is changed.
+- **Integration tests** (`tests/WealthAndWheels.Api.IntegrationTests`) prove that user A cannot read or change user B's rows. They use a test-only `TestNote` entity, so the rules are tested before any feature exists.
+- `AppDbContext` is registered **without pooling**, because it depends on the scoped `ICurrentUser`.
 
 ## Financial precision
 
@@ -101,11 +104,22 @@ protected override void ConfigureConventions(ModelConfigurationBuilder builder)
 
 | Environment | SQL Server | Migrations |
 |---|---|---|
-| **Development** | A container started by Aspire (`AddSqlServer(...).WithDataVolume()`), running on Podman or Docker | Applied automatically on startup |
-| **Tests** | A throwaway container started by Testcontainers, reset with Respawn | Applied by the test fixture |
-| **Live** | A separately installed SQL Server. The AppHost `live` launch profile uses `AddConnectionString("wealthdb")`, with the value kept in user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
+| **Development** (`https` profile, the default) | A container started by Aspire (`AddSqlServer("sql").WithDataVolume()`, persistent lifetime), running on Podman | Applied on API startup, because the AppHost sets `Database__AutoMigrate=true` |
+| **Tests** | A throwaway container started by Testcontainers (one per test run), reset with Respawn before each test | `EnsureCreated` on the test model |
+| **Live** (`live` profile) | A separately installed SQL Server. The AppHost `live` launch profile sets `UseLiveDatabase=true`, which switches to `AddConnectionString("wealthdb")`, with the value kept in AppHost user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
 
 Agents and automated tooling must never connect to the live database.
+
+**Auto-migration is off by default.** The API applies migrations only when `Database:AutoMigrate` is `true`, and only the AppHost's development branch sets it. If the setting is missing, the API leaves the database alone.
+
+### Migrations
+
+```bash
+dotnet tool restore    # once: installs the repo's pinned dotnet-ef
+dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations
+```
+
+`DesignTimeDbContextFactory` lets `dotnet ef` build the model without a database connection.
 
 ## Observability
 
