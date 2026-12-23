@@ -59,7 +59,8 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 
 - Development and tests use the **containerised** SQL Server that Aspire / Testcontainers start (Podman or Docker).
 - The **live** database is a separately installed SQL Server. Agents must **never** connect to it, run migrations against it, or change its connection settings.
-- Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script.
+- Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script ([docs/architecture.md](docs/architecture.md#applying-migrations-to-the-live-database)).
+- One migration per schema change, named for what it does. No empty migrations. Never edit a migration that has been merged; add a new one.
 
 ## Frontend rules
 

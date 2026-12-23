@@ -121,6 +121,30 @@ dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir C
 
 `DesignTimeDbContextFactory` lets `dotnet ef` build the model without a database connection.
 
+Rules:
+
+- **One migration per schema change**, in the same PR as the change, with a name that says what it does (`AddIdentity`, `AddTradeRecord`). No empty migrations.
+- **Read the generated `Up()` before committing.** EF can mistake a rename for a drop and re-add, which loses data. Fix the model, or edit the new migration, before it's applied anywhere.
+- **Never edit a migration that has been merged or applied.** Add a new one. `dotnet ef migrations remove` is only for a migration that hasn't left your branch.
+- Migrations are generated code. They're excluded from the PR size budget and from style rules.
+
+### Applying migrations to the live database
+
+This is always done by a person, never by the app or an agent. It's first needed after step 04, which adds the first tables.
+
+1. **Back up the live database** (SSMS: right-click the database → *Tasks* → *Back Up…*).
+2. **Generate an idempotent script.** It checks `__EFMigrationsHistory` and skips migrations that are already applied, so running it twice is safe:
+
+   ```bash
+   dotnet ef migrations script --idempotent --project src/WealthAndWheels.Api -o migrate.sql
+   ```
+
+3. **Read `migrate.sql`.** Look for `DROP` statements or anything unexpected.
+4. **Run it against the live database** in SSMS (or Azure Data Studio / `sqlcmd`).
+5. Start the app with the `live` profile and check that it works.
+
+Don't commit `migrate.sql`: it's a build output and easy to regenerate (it's in `.gitignore`).
+
 ## Observability
 
 `ServiceDefaults` wires up OpenTelemetry logs, traces and metrics, and health checks (`/health`, `/alive`). The Aspire dashboard shows all of them locally.
