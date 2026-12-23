@@ -15,7 +15,7 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 
 ## Commands
 
-> Available from PR 2 onward (see [docs/roadmap.md](docs/roadmap.md)).
+> Tests arrive in step 03 and the web app in step 05 (see [docs/roadmap.md](docs/roadmap.md)).
 
 | Task | Command |
 |---|---|
@@ -36,6 +36,13 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 - **Money and quantities are `decimal`**, never `float` or `double`. The database maps them as `decimal(18,6)`.
 - **List endpoints page** (`page`, `pageSize`, `sortBy`, `sortDirection`).
 - Validation uses FluentValidation, mapping uses Riok.Mapperly, and CSV parsing uses CsvHelper.
+
+## Packages
+
+- **Versions live only in `Directory.Packages.props`** (central package management). Project files reference packages without a `Version`.
+- Shared build settings live in `Directory.Build.props`. Don't repeat `TargetFramework`, `Nullable` and the like in project files.
+- **Never suppress a vulnerability warning (NU1901–NU1904).** If a dependency pulls in a vulnerable package, pin the fixed version in the "Security pins" group of `Directory.Packages.props`, with the advisory ID and a note on when to remove the pin.
+- Aspire 17 adds projects by path: `builder.AddDotnetProject("name", "../Project/Project.csproj")`. The generic `AddProject<T>` is obsolete.
 
 ## Database safety
 
