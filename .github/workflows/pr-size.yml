@@ -1,0 +1,55 @@
+# Enforces the PR size budget described in docs/pr-workflow.md.
+name: pr-size
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check changed lines in src/ and tests/
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HAS_EXCEPTION: ${{ contains(github.event.pull_request.labels.*.name, 'size-exception') }}
+          LIMIT: '400'
+        run: |
+          set -euo pipefail
+
+          # One line per file: "<changes>\t<path>"
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
+            --jq '.[] | "\(.changes)\t\(.filename)"' > files.tsv
+
+          # Count only src/ and tests/, minus generated or vendored files.
+          counted=$(awk -F'\t' '
+            $2 ~ /^(src|tests)\// &&
+            $2 !~ /\/Migrations\// &&
+            $2 !~ /^src\/web\/src\/api\/generated\// &&
+            $2 !~ /package-lock\.json$/ &&
+            $2 !~ /\.Designer\.cs$/
+          ' files.tsv)
+
+          total=$(printf '%s\n' "$counted" | awk -F'\t' 'NF { sum += $1 } END { print sum + 0 }')
+
+          echo "### PR size: $total / $LIMIT counted lines" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$counted" ]; then
+            printf '%s\n' "$counted" | sort -rn | head -20 | awk -F'\t' '{ print "- " $1 " " $2 }' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ "$total" -gt "$LIMIT" ]; then
+            if [ "$HAS_EXCEPTION" = "true" ]; then
+              echo "::warning::$total counted lines exceeds $LIMIT, allowed by the size-exception label."
+            else
+              echo "::error::$total counted lines exceeds the $LIMIT-line budget. Split the step into parts (docs/pr-workflow.md) or add the size-exception label with a reason."
+              exit 1
+            fi
+          else
+            echo "OK: $total counted lines (limit $LIMIT)."
+          fi
