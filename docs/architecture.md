@@ -72,9 +72,12 @@ public interface IUserOwned
 
 `AppDbContext`:
 
-- **Global query filter.** `OnModelCreating` finds every `IUserOwned` entity type and applies `e => e.UserId == _currentUser.Id`. Without the filter, one household member could see another's data.
-- **Stamping.** `SaveChangesAsync` sets `UserId` on added entities from `ICurrentUser`, and throws if a modified or deleted entity belongs to a different user.
-- An **integration test** proves that user A cannot read or change user B's rows.
+- **Global query filter.** `OnModelCreating` finds every `IUserOwned` entity type and applies a **named** query filter, `AppDbContext.UserOwnedFilter` (`e => e.UserId == CurrentUserId`). Being named, it can sit alongside a feature's own filters without either overwriting the other. When nobody is signed in, queries return no rows. Without the filter, one household member could see another's data.
+  - The filter only applies to entity types registered **before** the loop runs. Register entities with `IEntityTypeConfiguration<T>` in the Api assembly; `ApplyConfigurationsFromAssembly` picks them up first.
+  - It also makes `UserId` an `nvarchar(450)` column, required and indexed.
+- **Stamping.** `SaveChanges` and `SaveChangesAsync` set `UserId` on added entities from `ICurrentUser`. They throw if nobody is signed in, if a modified or deleted row belongs to another user, or if a row's owner is changed.
+- **Integration tests** (`tests/WealthAndWheels.Api.IntegrationTests`) prove that user A cannot read or change user B's rows. They use a test-only `TestNote` entity, so the rules are tested before any feature exists.
+- `AppDbContext` is registered **without pooling**, because it depends on the scoped `ICurrentUser`.
 
 ## Financial precision
 
@@ -101,11 +104,46 @@ protected override void ConfigureConventions(ModelConfigurationBuilder builder)
 
 | Environment | SQL Server | Migrations |
 |---|---|---|
-| **Development** | A container started by Aspire (`AddSqlServer(...).WithDataVolume()`), running on Podman or Docker | Applied automatically on startup |
-| **Tests** | A throwaway container started by Testcontainers, reset with Respawn | Applied by the test fixture |
-| **Live** | A separately installed SQL Server. The AppHost `live` launch profile uses `AddConnectionString("wealthdb")`, with the value kept in user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
+| **Development** (`https` profile, the default) | A container started by Aspire (`AddSqlServer("sql").WithDataVolume()`, persistent lifetime), running on Podman | Applied on API startup, because the AppHost sets `Database__AutoMigrate=true` |
+| **Tests** | A throwaway container started by Testcontainers (one per test run), reset with Respawn before each test | `EnsureCreated` on the test model |
+| **Live** (`live` profile) | A separately installed SQL Server. The AppHost `live` launch profile sets `UseLiveDatabase=true`, which switches to `AddConnectionString("wealthdb")`, with the value kept in AppHost user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
 
 Agents and automated tooling must never connect to the live database.
+
+**Auto-migration is off by default.** The API applies migrations only when `Database:AutoMigrate` is `true`, and only the AppHost's development branch sets it. If the setting is missing, the API leaves the database alone.
+
+### Migrations
+
+```bash
+dotnet tool restore    # once: installs the repo's pinned dotnet-ef
+dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations
+```
+
+`DesignTimeDbContextFactory` lets `dotnet ef` build the model without a database connection.
+
+Rules:
+
+- **One migration per schema change**, in the same PR as the change, with a name that says what it does (`AddIdentity`, `AddTradeRecord`). No empty migrations.
+- **Read the generated `Up()` before committing.** EF can mistake a rename for a drop and re-add, which loses data. Fix the model, or edit the new migration, before it's applied anywhere.
+- **Never edit a migration that has been merged or applied.** Add a new one. `dotnet ef migrations remove` is only for a migration that hasn't left your branch.
+- Migrations are generated code. They're excluded from the PR size budget and from style rules.
+
+### Applying migrations to the live database
+
+This is always done by a person, never by the app or an agent. It's first needed after step 04, which adds the first tables.
+
+1. **Back up the live database** (SSMS: right-click the database → *Tasks* → *Back Up…*).
+2. **Generate an idempotent script.** It checks `__EFMigrationsHistory` and skips migrations that are already applied, so running it twice is safe:
+
+   ```bash
+   dotnet ef migrations script --idempotent --project src/WealthAndWheels.Api -o migrate.sql
+   ```
+
+3. **Read `migrate.sql`.** Look for `DROP` statements or anything unexpected.
+4. **Run it against the live database** in SSMS (or Azure Data Studio / `sqlcmd`).
+5. Start the app with the `live` profile and check that it works.
+
+Don't commit `migrate.sql`: it's a build output and easy to regenerate (it's in `.gitignore`).
 
 ## Observability
 
