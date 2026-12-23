@@ -1,0 +1,68 @@
+# AGENTS.md
+
+These rules are for AI coding agents and for people. **This repo's docs win over any external reference, template or prior knowledge.** If a rule here conflicts with a doc in `docs/`, fix the doc mismatch as part of your change.
+
+## Public repo: privacy first
+
+This repository is **public**. Never commit:
+
+- Personal data: real names, emails, addresses, account or card numbers, real holdings, amounts or statement extracts.
+- Machine details: local file paths, machine or SQL instance names, usernames.
+- Secrets: connection strings, passwords, API keys. These live in .NET **user-secrets** (or environment variables) only.
+- Real import files (`*.csv`, `*.ofx`, `*.qif`) or database files.
+
+Examples, seed data and test fixtures must use **made-up** data. Before committing, check the diff for anything that looks personal.
+
+## Commands
+
+> Available from PR 2 onward (see [docs/roadmap.md](docs/roadmap.md)).
+
+| Task | Command |
+|---|---|
+| Run everything (SQL + API + web) | `dotnet run --project src/WealthAndWheels.AppHost` |
+| Build (warnings are errors) | `dotnet build` |
+| Backend tests | `dotnet test` |
+| Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
+
+Before calling work done: build, tests and lint all pass.
+
+## Architecture rules
+
+Full detail: [docs/architecture.md](docs/architecture.md).
+
+- **Vertical slices.** Each use case lives in its own folder, `src/WealthAndWheels.Api/Features/{Feature}/{UseCase}/`, which holds its endpoint, request, response, validator and handler. Don't create `Services/` or `Repositories/` layers.
+- **Minimal APIs** with plain `IHandler<TRequest, TResponse>`. No MediatR, Wolverine or FastEndpoints.
+- **Every user-owned entity implements `IUserOwned`.** The global query filter in `AppDbContext` scopes every query to the signed-in user. Never bypass it with `IgnoreQueryFilters()` unless a code comment explains why.
+- **Money and quantities are `decimal`**, never `float` or `double`. The database maps them as `decimal(18,6)`.
+- **List endpoints page** (`page`, `pageSize`, `sortBy`, `sortDirection`).
+- Validation uses FluentValidation, mapping uses Riok.Mapperly, and CSV parsing uses CsvHelper.
+
+## Database safety
+
+- Development and tests use the **containerised** SQL Server that Aspire / Testcontainers start (Podman or Docker).
+- The **live** database is a separately installed SQL Server. Agents must **never** connect to it, run migrations against it, or change its connection settings.
+- Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script.
+
+## Frontend rules
+
+Full detail: [docs/frontend.md](docs/frontend.md).
+
+- **MUI free (MIT) packages only:** `@mui/material`, `@mui/icons-material`, `@mui/x-data-grid`, `@mui/x-charts`, `@mui/x-date-pickers`.
+- **Never** add a `*-pro` / `*-premium` MUI X package or anything that needs a license key. If a feature needs Premium (row grouping, aggregation, Excel export), compute it in the API or build it with free components.
+- Feature-based folders (`src/features/{feature}/`). Use the generated API client; never hand-write request types the backend already defines.
+
+## Naming and style
+
+Full detail: [docs/conventions.md](docs/conventions.md). Linters enforce these, so a build or lint failure means the rule was broken.
+
+- C#: `PascalCase` types and members, `_camelCase` private fields, `I` prefix on interfaces, `Async` suffix on async methods.
+- TypeScript: `PascalCase.tsx` components, `useCamelCase.ts` hooks, booleans prefixed with `is` / `has` / `should` / `can`.
+
+## Pull requests
+
+Full detail: [docs/pr-workflow.md](docs/pr-workflow.md).
+
+- **One PR at a time**, following [docs/roadmap.md](docs/roadmap.md). Don't start work that isn't on the roadmap; modules get planned before they're built.
+- **One concern per PR. At most 400 changed lines** in `src/` and `tests/` (generated files are excluded). CI enforces this.
+- If a step is too big, split it into parts (`03a`, `03b` on branches `database-a`, `database-b`). Each part must build and pass tests on its own.
+- Fill in the PR template.
