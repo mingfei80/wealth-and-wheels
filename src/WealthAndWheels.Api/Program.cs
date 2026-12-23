@@ -1,15 +1,28 @@
+using WealthAndWheels.Api.Common.Endpoints;
+using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
+builder.AddIdentityAuth();
+builder.Services.AddProblemDetails();
+builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();
 
 await app.MigrateDatabaseIfEnabledAsync();
+await app.SeedUsersAsync();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 // /health and /alive (Development only; see ServiceDefaults).
 app.MapDefaultEndpoints();
+app.MapEndpoints();
 
 await app.RunAsync();
+
+/// <summary>Entry point. Public so integration tests can host the app with WebApplicationFactory.</summary>
+public partial class Program;

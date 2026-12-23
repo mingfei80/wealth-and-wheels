@@ -33,7 +33,8 @@ Before calling work done: build, tests and lint all pass.
 Full detail: [docs/architecture.md](docs/architecture.md).
 
 - **Vertical slices.** Each use case lives in its own folder, `src/WealthAndWheels.Api/Features/{Feature}/{UseCase}/`, which holds its endpoint, request, response, validator and handler. Don't create `Services/` or `Repositories/` layers.
-- **Minimal APIs** with plain `IHandler<TRequest, TResponse>`. No MediatR, Wolverine or FastEndpoints.
+- **Minimal APIs** with plain `IHandler<TRequest, TResponse>`. No MediatR, Wolverine or FastEndpoints. Each endpoint implements `IEndpoint` and is found automatically; copy the shape of `Features/Auth/`.
+- **Endpoints require a signed-in user by default** (fallback policy). Only add `.AllowAnonymous()` when an endpoint must be public, and say why in a comment. Never add a registration endpoint: household accounts come from `Seed:Users`.
 - **Every user-owned entity implements `IUserOwned`.** The named query filter `AppDbContext.UserOwnedFilter` scopes every query to the signed-in user. Never bypass it with `IgnoreQueryFilters()` unless a code comment explains why. Never set `UserId` yourself: `SaveChanges` does it.
 - **Register entities with an `IEntityTypeConfiguration<T>` class** in the Api project. `AppDbContext` picks them up automatically; don't edit `OnModelCreating` for each entity.
 - **Each new user-owned entity gets an isolation test**: user B can't read it, and can't change it.

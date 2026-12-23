@@ -19,11 +19,11 @@ public sealed class TestDbContext(DbContextOptions<AppDbContext> options, ICurre
         return new TestDbContext(options, currentUser);
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
         // Register before base.OnModelCreating, which applies the user filter to entities already in the model.
-        modelBuilder.Entity<TestNote>();
-        base.OnModelCreating(modelBuilder);
+        builder.Entity<TestNote>();
+        base.OnModelCreating(builder);
     }
 }
 

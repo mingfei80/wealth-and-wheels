@@ -1,10 +1,13 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.Interfaces;
 
 namespace WealthAndWheels.Api.Common.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser)
+    : IdentityDbContext<AppUser>(options)
 {
     /// <summary>Name of the query filter that scopes <see cref="IUserOwned"/> rows to the signed-in user.</summary>
     public const string UserOwnedFilter = "UserOwned";
@@ -22,16 +25,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         configurationBuilder.Properties<decimal>().HavePrecision(18, 6);
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        // Identity tables (users, roles, logins, tokens).
+        base.OnModelCreating(builder);
+
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         // Must run after every entity is registered: it only sees entity types already in the model.
-        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        foreach (var entityType in builder.Model.GetEntityTypes())
         {
             if (typeof(IUserOwned).IsAssignableFrom(entityType.ClrType) && entityType.BaseType is null)
             {
-                _applyUserOwnedFilterMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [modelBuilder]);
+                _applyUserOwnedFilterMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [builder]);
             }
         }
     }
