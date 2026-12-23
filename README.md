@@ -38,8 +38,34 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
 
 ## Getting started
 
-Setup instructions land with the solution skeleton (PR 2). You will need:
+### Prerequisites
 
-- .NET 10 SDK
-- Node.js (LTS)
-- [Podman Desktop](https://podman-desktop.io/) or Docker, for the development SQL Server container
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- A trusted HTTPS dev certificate: `dotnet dev-certs https --trust` (once per machine)
+- Coming in later steps: [Podman Desktop](https://podman-desktop.io/) or Docker (database, step 03), and Node.js LTS (web app, step 05)
+
+### Run
+
+```bash
+dotnet run --project src/WealthAndWheels.AppHost
+```
+
+This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (currently just `api`), its logs, traces and health.
+
+### Build
+
+```bash
+dotnet build
+```
+
+Warnings are errors, and the naming rules in `.editorconfig` are enforced at build time (see [docs/conventions.md](docs/conventions.md)).
+
+### Project layout
+
+```
+WealthAndWheels.slnx
+src/
+  WealthAndWheels.AppHost/          # Aspire orchestration: what runs, and how it's wired together
+  WealthAndWheels.ServiceDefaults/  # Shared: OpenTelemetry, health checks (/health, /alive), resilience
+  WealthAndWheels.Api/              # ASP.NET Core Minimal API
+```
