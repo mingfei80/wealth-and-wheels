@@ -13,7 +13,11 @@ public static class IdentityExtensions
             {
                 options.User.RequireUniqueEmail = true;
 
-                options.Password.RequiredLength = 12;
+                // NIST SP 800-63B rev 4: length, not composition rules. Passphrases are welcome.
+                options.Password.RequiredLength = 15;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
 
                 options.Lockout.AllowedForNewUsers = true;
@@ -23,15 +27,21 @@ public static class IdentityExtensions
             .AddSignInManager()
             .AddEntityFrameworkStores<AppDbContext>();
 
+        // OWASP: at least 210,000 PBKDF2-HMAC-SHA512 iterations (Identity defaults to 100,000).
+        builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000);
+
         builder.Services
             .AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddIdentityCookies();
 
         builder.Services.ConfigureApplicationCookie(options =>
         {
-            options.Cookie.Name = "wealth-and-wheels.auth";
+            // __Host- prefix: browsers only accept it with Secure, Path=/ and no Domain, so it stays on this host.
+            options.Cookie.Name = "__Host-wealth-and-wheels.auth";
+            options.Cookie.Path = "/";
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            // Also the CSRF defence: the browser never sends this cookie on requests started by another site.
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;

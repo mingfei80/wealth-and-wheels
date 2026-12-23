@@ -11,7 +11,7 @@ public sealed class LoginEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapAuthGroup()
             .MapPost("/login", HandleAsync)
-            .AllowAnonymous()
+            .AllowAnonymous() // Must be public: this is how users sign in.
             .WithName("Login");
 
     private static async Task<Results<NoContent, ValidationProblem, ProblemHttpResult>> HandleAsync(

@@ -23,7 +23,7 @@
 | CSV import | `CsvHelper` | Parses credit-card, gift-card and broker CSV exports. |
 | OpenAPI | `Microsoft.AspNetCore.OpenApi` | Built-in OpenAPI document generation. |
 | TS client generation | `NSwag` | Generates TypeScript types and API calls from the OpenAPI document, so the frontend and backend can't drift apart. |
-| Request handling | Plain `IHandler<TRequest, TResponse>` | No MediatR (it now needs a commercial licence and adds indirection) and no Wolverine (more framework than a two-user app needs). |
+| Request handling | Plain `IHandler<TRequest, TResponse>` | No MediatR (it now needs a commercial licence and adds indirection) and no Wolverine (more framework than a small household app needs). |
 
 ## Testing
 

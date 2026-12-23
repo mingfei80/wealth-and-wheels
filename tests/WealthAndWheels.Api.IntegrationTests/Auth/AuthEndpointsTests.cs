@@ -41,14 +41,15 @@ public sealed class AuthEndpointsTests(SqlServerFixture database) : IAsyncLifeti
     }
 
     [Fact]
-    public async Task Login_SetsAStrictSecureHttpOnlyCookie()
+    public async Task Login_SetsAHostPrefixedStrictSecureHttpOnlyCookie()
     {
-        var login = await LoginAsync(ApiFactory.Alex.Email, ApiFactory.Password);
+        var cookie = AuthCookie(await LoginAsync(ApiFactory.Alex.Email, ApiFactory.Password));
 
-        var cookie = login.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("wealth-and-wheels.auth=", StringComparison.Ordinal));
         cookie.ShouldContain("httponly", Case.Insensitive);
         cookie.ShouldContain("secure", Case.Insensitive);
         cookie.ShouldContain("samesite=strict", Case.Insensitive);
+        cookie.ShouldContain("path=/", Case.Insensitive);
+        cookie.ShouldNotContain("domain=", Case.Insensitive);
     }
 
     [Fact]
@@ -130,6 +131,9 @@ public sealed class AuthEndpointsTests(SqlServerFixture database) : IAsyncLifeti
         anonymousRoutes.ShouldBe(["/alive", "/api/auth/login", "/health"]);
         endpoints.ShouldNotContain(endpoint => endpoint.RoutePattern.RawText!.Contains("register", StringComparison.OrdinalIgnoreCase));
     }
+
+    private static string AuthCookie(HttpResponseMessage response) =>
+        response.Headers.GetValues("Set-Cookie").Single(cookie => cookie.StartsWith("__Host-wealth-and-wheels.auth=", StringComparison.Ordinal));
 
     private Task<HttpResponseMessage> LoginAsync(string email, string password) =>
         _client.PostAsJsonAsync("/api/auth/login", new { email, password }, CancellationToken);
