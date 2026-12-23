@@ -4,4 +4,7 @@
     <Project Path="src/WealthAndWheels.AppHost/WealthAndWheels.AppHost.csproj" />
     <Project Path="src/WealthAndWheels.ServiceDefaults/WealthAndWheels.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WealthAndWheels.Api.IntegrationTests/WealthAndWheels.Api.IntegrationTests.csproj" />
+  </Folder>
 </Solution>
