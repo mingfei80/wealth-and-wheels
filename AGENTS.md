@@ -15,13 +15,15 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 
 ## Commands
 
-> Tests arrive in step 03 and the web app in step 05 (see [docs/roadmap.md](docs/roadmap.md)).
+> The web app arrives in step 05 (see [docs/roadmap.md](docs/roadmap.md)).
 
 | Task | Command |
 |---|---|
+| One-time setup (pinned `dotnet-ef`) | `dotnet tool restore` |
 | Run everything (SQL + API + web) | `dotnet run --project src/WealthAndWheels.AppHost` |
 | Build (warnings are errors) | `dotnet build` |
-| Backend tests | `dotnet test` |
+| Backend tests (needs Podman or Docker running) | `dotnet test` |
+| Add a migration | `dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations` |
 | Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
 
 Before calling work done: build, tests and lint all pass.
@@ -32,7 +34,9 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 
 - **Vertical slices.** Each use case lives in its own folder, `src/WealthAndWheels.Api/Features/{Feature}/{UseCase}/`, which holds its endpoint, request, response, validator and handler. Don't create `Services/` or `Repositories/` layers.
 - **Minimal APIs** with plain `IHandler<TRequest, TResponse>`. No MediatR, Wolverine or FastEndpoints.
-- **Every user-owned entity implements `IUserOwned`.** The global query filter in `AppDbContext` scopes every query to the signed-in user. Never bypass it with `IgnoreQueryFilters()` unless a code comment explains why.
+- **Every user-owned entity implements `IUserOwned`.** The named query filter `AppDbContext.UserOwnedFilter` scopes every query to the signed-in user. Never bypass it with `IgnoreQueryFilters()` unless a code comment explains why. Never set `UserId` yourself: `SaveChanges` does it.
+- **Register entities with an `IEntityTypeConfiguration<T>` class** in the Api project. `AppDbContext` picks them up automatically; don't edit `OnModelCreating` for each entity.
+- **Each new user-owned entity gets an isolation test**: user B can't read it, and can't change it.
 - **Money and quantities are `decimal`**, never `float` or `double`. The database maps them as `decimal(18,6)`.
 - **List endpoints page** (`page`, `pageSize`, `sortBy`, `sortDirection`).
 - Validation uses FluentValidation, mapping uses Riok.Mapperly, and CSV parsing uses CsvHelper.
@@ -43,6 +47,13 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 - Shared build settings live in `Directory.Build.props`. Don't repeat `TargetFramework`, `Nullable` and the like in project files.
 - **Never suppress a vulnerability warning (NU1901–NU1904).** If a dependency pulls in a vulnerable package, pin the fixed version in the "Security pins" group of `Directory.Packages.props`, with the advisory ID and a note on when to remove the pin.
 - Aspire 17 adds projects by path: `builder.AddDotnetProject("name", "../Project/Project.csproj")`. The generic `AddProject<T>` is obsolete.
+- **Stay on .NET 10 packages.** EF Core and ASP.NET Core 11.x need .NET 11: use the latest 10.0.x.
+
+## Tests
+
+- xUnit v3 on Microsoft Testing Platform (set in `global.json`), with Shouldly assertions.
+- Integration tests use a real SQL Server from Testcontainers, shared per run and reset with Respawn before each test. Don't mock `AppDbContext`.
+- Test method names may use underscores: `Method_Result_WhenCondition`.
 
 ## Database safety
 

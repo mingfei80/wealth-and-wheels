@@ -10,11 +10,28 @@
   <ItemGroup Label="Security pins (transitive)">
     <!-- GHSA-r5w3-c3gf-w53h: stack exhaustion, fixed in 18.1.2. Pulled in by Aspire.Hosting. Remove once Aspire ships it. -->
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+    <!-- GHSA-jhxf-6qff-p2jg (CVE-2026-128145): denial of service, fixed in 10.0.16. Pulled in by Aspire's SQL Server packages. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="17.0.2" />
+  </ItemGroup>
+
+  <ItemGroup Label="Data">
+    <!-- Stay on 10.x: EF Core 11 needs .NET 11. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
+    <PackageVersion Include="Respawn" Version="7.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Service defaults">

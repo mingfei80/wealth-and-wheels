@@ -10,7 +10,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21116",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22290"
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22290",
+        "ASPIRE_CONTAINER_RUNTIME": "podman"
       }
     },
     "http": {
@@ -22,7 +23,21 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19046",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20041"
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20041",
+        "ASPIRE_CONTAINER_RUNTIME": "podman"
+      }
+    },
+    "live": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:17018;http://localhost:15214",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21116",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22290",
+        "UseLiveDatabase": "true"
       }
     }
   }

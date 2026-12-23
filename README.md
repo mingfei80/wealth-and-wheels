@@ -42,7 +42,17 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - A trusted HTTPS dev certificate: `dotnet dev-certs https --trust` (once per machine)
-- Coming in later steps: [Podman Desktop](https://podman-desktop.io/) or Docker (database, step 03), and Node.js LTS (web app, step 05)
+- [Podman Desktop](https://podman-desktop.io/), for the development and test SQL Server containers:
+  1. Install it. On Windows it sets up WSL2 if needed, which may ask for a restart.
+  2. Create and start a **Podman machine** when prompted.
+  3. In **Settings → Preferences**, turn on **Docker compatibility**. The tests use Testcontainers, which talks to the Docker API.
+- Coming in step 05: Node.js LTS (web app)
+
+Then, once per clone:
+
+```bash
+dotnet tool restore
+```
 
 ### Run
 
@@ -50,15 +60,31 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
 dotnet run --project src/WealthAndWheels.AppHost
 ```
 
-This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (currently just `api`), its logs, traces and health.
+This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (`sql`, `wealthdb`, `api`), its logs, traces and health.
 
-### Build
+- The first run downloads the SQL Server image, which takes a few minutes.
+- The SQL Server container keeps running between runs, and its data lives in a Podman volume.
+- The API applies EF Core migrations to this development database on startup.
+
+### Build and test
 
 ```bash
 dotnet build
+dotnet test
 ```
 
-Warnings are errors, and the naming rules in `.editorconfig` are enforced at build time (see [docs/conventions.md](docs/conventions.md)).
+- Warnings are errors, and the naming rules in `.editorconfig` are enforced at build time (see [docs/conventions.md](docs/conventions.md)).
+- The integration tests start their own throwaway SQL Server container, so Podman must be running.
+- CI runs both on every PR.
+
+### Live database (optional)
+
+The `live` launch profile points the app at a separately installed SQL Server instead of the container. Migrations are **never** applied to it automatically (see [docs/architecture.md](docs/architecture.md#environments-and-databases)).
+
+```bash
+dotnet user-secrets set "ConnectionStrings:wealthdb" "<your connection string>" --project src/WealthAndWheels.AppHost
+dotnet run --project src/WealthAndWheels.AppHost --launch-profile live
+```
 
 ### Project layout
 
@@ -68,4 +94,7 @@ src/
   WealthAndWheels.AppHost/          # Aspire orchestration: what runs, and how it's wired together
   WealthAndWheels.ServiceDefaults/  # Shared: OpenTelemetry, health checks (/health, /alive), resilience
   WealthAndWheels.Api/              # ASP.NET Core Minimal API
+    Common/Persistence/             # AppDbContext, migrations
+tests/
+  WealthAndWheels.Api.IntegrationTests/   # Real SQL Server via Testcontainers
 ```
