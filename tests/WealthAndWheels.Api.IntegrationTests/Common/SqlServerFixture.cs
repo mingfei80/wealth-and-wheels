@@ -1,0 +1,55 @@
+using Microsoft.Data.SqlClient;
+using Respawn;
+using Testcontainers.MsSql;
+
+[assembly: AssemblyFixture(typeof(WealthAndWheels.Api.IntegrationTests.Common.SqlServerFixture))]
+
+namespace WealthAndWheels.Api.IntegrationTests.Common;
+
+/// <summary>
+/// One SQL Server container for the whole test run (needs Podman or Docker).
+/// Each test resets the data with Respawn instead of recreating the database.
+/// </summary>
+public sealed class SqlServerFixture : IAsyncLifetime
+{
+    private const string SqlServerImage = "mcr.microsoft.com/mssql/server:2022-latest";
+
+    private readonly MsSqlContainer _container = new MsSqlBuilder(SqlServerImage).Build();
+    private Respawner? _respawner;
+
+    public string ConnectionString { get; private set; } = string.Empty;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _container.StartAsync();
+
+        var builder = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = "WealthAndWheelsTests" };
+        ConnectionString = builder.ConnectionString;
+
+        await using var dbContext = TestDbContext.Create(ConnectionString, new TestUser(null));
+        await dbContext.Database.EnsureCreatedAsync();
+
+        await using var connection = await OpenConnectionAsync();
+        _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions { DbAdapter = DbAdapter.SqlServer });
+    }
+
+    public async Task ResetAsync()
+    {
+        if (_respawner is null)
+        {
+            return;
+        }
+
+        await using var connection = await OpenConnectionAsync();
+        await _respawner.ResetAsync(connection);
+    }
+
+    public async ValueTask DisposeAsync() => await _container.DisposeAsync();
+
+    private async Task<SqlConnection> OpenConnectionAsync()
+    {
+        var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        return connection;
+    }
+}
