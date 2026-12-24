@@ -116,3 +116,13 @@ src/
 tests/
   WealthAndWheels.Api.IntegrationTests/   # Real SQL Server via Testcontainers
 ```
+
+## Author
+
+**Ming Fei Lam (Avery)**: design and development.
+
+- GitHub: [@mingfei80](https://github.com/mingfei80)
+
+## License
+
+[MIT](LICENSE) © 2026 Ming Fei Lam (Avery)

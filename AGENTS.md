@@ -6,7 +6,8 @@ These rules are for AI coding agents and for people. **This repo's docs win over
 
 This repository is **public**. Never commit:
 
-- Personal data: real names, emails, addresses, account or card numbers, real holdings, amounts or statement extracts.
+- Personal data about household members: names, emails, addresses, account or card numbers, real holdings, amounts or statement extracts.
+- Exception: the **author credit** (name and GitHub link in `README.md` and `LICENSE`) is intended. Keep it, and never add an email address to it.
 - Machine details: local file paths, machine or SQL instance names, usernames.
 - Secrets: connection strings, passwords, API keys. These live in .NET **user-secrets** (or environment variables) only.
 - Real import files (`*.csv`, `*.ofx`, `*.qif`) or database files.
