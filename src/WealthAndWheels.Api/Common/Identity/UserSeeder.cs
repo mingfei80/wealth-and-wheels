@@ -28,8 +28,11 @@ public sealed partial class UserSeeder(UserManager<AppUser> userManager, IOption
 {
     public async Task SeedAsync()
     {
-        foreach (var seedUser in options.Value.Users)
+        var created = 0;
+        var seedUsers = options.Value.Users;
+        for (var index = 0; index < seedUsers.Count; index++)
         {
+            var seedUser = seedUsers[index];
             if (await userManager.FindByEmailAsync(seedUser.Email) is not null)
             {
                 continue;
@@ -47,13 +50,19 @@ public sealed partial class UserSeeder(UserManager<AppUser> userManager, IOption
             if (!result.Succeeded)
             {
                 var errors = string.Join("; ", result.Errors.Select(error => error.Description));
-                throw new InvalidOperationException($"Could not create seeded user {seedUser.Email}: {errors}");
+                throw new InvalidOperationException($"Could not create the account in Seed:Users:{index}: {errors}");
             }
 
-            LogUserCreated(seedUser.Email);
+            created++;
+        }
+
+        if (created > 0)
+        {
+            LogUsersCreated(created);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Created seeded user {Email}")]
-    private partial void LogUserCreated(string email);
+    // No emails in logs: they are personal data.
+    [LoggerMessage(Level = LogLevel.Information, Message = "Created {Count} seeded household account(s)")]
+    private partial void LogUsersCreated(int count);
 }

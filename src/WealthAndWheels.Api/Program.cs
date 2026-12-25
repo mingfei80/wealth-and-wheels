@@ -15,6 +15,14 @@ var app = builder.Build();
 await app.MigrateDatabaseIfEnabledAsync();
 await app.SeedUsersAsync();
 
+if (!app.Environment.IsDevelopment())
+{
+    // ProblemDetails without stack traces, and HTTPS only. Development shows the detailed error page instead.
+    app.UseExceptionHandler();
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 

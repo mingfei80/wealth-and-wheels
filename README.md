@@ -56,7 +56,7 @@ dotnet tool restore
 
 ### Household accounts
 
-There's no sign-up page. Accounts are created when the API starts, from the API's user-secrets. They're stored on your machine and never committed. Add one block per person, with a password of at least 12 characters including upper case, lower case and a digit:
+There's no sign-up page. Accounts are created when the API starts, from the API's user-secrets. They're stored on your machine and never committed. Add one block per person. Passwords need at least 15 characters, and any characters are allowed, so a passphrase of four or five random words works well:
 
 ```bash
 cd src/WealthAndWheels.Api
@@ -68,7 +68,12 @@ dotnet user-secrets set "Seed:Users:1:Password" "<a strong password>"
 dotnet user-secrets set "Seed:Users:1:DisplayName" "Second Person"
 ```
 
-An account is only created if its email doesn't exist yet. Changing a password here later has no effect on an existing account.
+An account is only created if its email doesn't exist yet. Changing a password here later has no effect on an existing account. Once the accounts exist, you can remove the `Password` entries from user-secrets, so the passwords aren't stored in plain text on disk:
+
+```bash
+dotnet user-secrets remove "Seed:Users:0:Password"
+dotnet user-secrets remove "Seed:Users:1:Password"
+```
 
 ### Run
 

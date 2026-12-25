@@ -23,8 +23,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
     {
         await _container.StartAsync();
 
-        var builder = new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = "WealthAndWheelsTests" };
-        ConnectionString = builder.ConnectionString;
+        ConnectionString = GetConnectionString("WealthAndWheelsTests");
 
         await using var dbContext = TestDbContext.Create(ConnectionString, new TestUser(null));
         await dbContext.Database.EnsureCreatedAsync();
@@ -43,6 +42,10 @@ public sealed class SqlServerFixture : IAsyncLifetime
         await using var connection = await OpenConnectionAsync();
         await _respawner.ResetAsync(connection);
     }
+
+    /// <summary>A connection string to another database on the same container (created on first use).</summary>
+    public string GetConnectionString(string databaseName) =>
+        new SqlConnectionStringBuilder(_container.GetConnectionString()) { InitialCatalog = databaseName }.ConnectionString;
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
 
