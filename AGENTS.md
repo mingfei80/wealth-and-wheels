@@ -16,8 +16,6 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 
 ## Commands
 
-> The web app arrives in step 05 (see [docs/roadmap.md](docs/roadmap.md)).
-
 | Task | Command |
 |---|---|
 | One-time setup (pinned `dotnet-ef`) | `dotnet tool restore` |

@@ -10,8 +10,8 @@ We work **one PR at a time**. A PR is merged before the next one starts. Only wh
 | 02 | `solution-skeleton` | `.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, AppHost + ServiceDefaults + an empty Api with `/health`. Getting-started steps in the README. |
 | 03 | `database` | `AppDbContext`, decimal convention, `IUserOwned` filter and stamping, SQL Server container in Aspire (Podman), `live` connection profile, migration tooling (first migration comes with step 04), Testcontainers + Respawn fixture, isolation test. |
 | 04 | `auth` | Identity with cookie auth, seeded household accounts, login/logout/me endpoints, lockout, auth tests. |
-| 05 | `web-skeleton` | Vite + React 19 + TS + MUI (free only), ESLint naming rules + Prettier, MUI Pro/Premium import ban + CI check, login page, app shell with navigation. |
-| 06 | `api-client` | OpenAPI document, NSwag-generated TypeScript client, react-query setup. |
+| 05 | `web-skeleton` | Vite + React 19 + TS + MUI (free only), ESLint naming rules + Prettier, MUI Pro/Premium import ban + CI check, Aspire runs the web app, app shell with navigation and placeholder pages. |
+| 06 | `api-client` | OpenAPI document, NSwag-generated TypeScript client, react-query setup, login page, signed-in user and protected pages. (The login page moved here from 05, so it uses the generated client from the start.) |
 
 ## Modules: planned later
 

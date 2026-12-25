@@ -29,7 +29,7 @@ Other rules:
 
 ## TypeScript / React
 
-ESLint flat config with `typescript-eslint` (type-checked rules), `eslint-plugin-react-hooks` and `@typescript-eslint/naming-convention`. Prettier handles formatting; ESLint doesn't argue with it.
+ESLint flat config ([src/web/eslint.config.js](../src/web/eslint.config.js)) with `typescript-eslint` (strict type-checked rules), `eslint-plugin-react-hooks`, `@typescript-eslint/naming-convention` for names in code, and `eslint-plugin-check-file` for file names (`.tsx` files `PascalCase`, `.ts` files `camelCase`; `main.tsx` is the one exception). Prettier handles formatting; ESLint doesn't argue with it.
 
 | Element | Rule | Example |
 |---|---|---|

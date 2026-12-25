@@ -26,4 +26,9 @@ else
         .WithEnvironment("Database__AutoMigrate", "true");
 }
 
+// The React app. Vite forwards /api to the API, so the browser sees one origin (docs/frontend.md).
+builder.AddViteApp("web", "../web")
+    .WithReference(api)
+    .WaitFor(api);
+
 builder.Build().Run();

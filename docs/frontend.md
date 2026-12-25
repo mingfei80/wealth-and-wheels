@@ -51,11 +51,13 @@ Some features are paid-only in MUI X. Here's what we do instead:
 - ESLint `no-restricted-imports` blocks `@mui/x-*-pro*` and `@mui/x-*-premium*`.
 - A CI step fails if `package.json` lists any of these packages.
 
-Both are added in the web skeleton PR.
+## Running in development
+
+Aspire starts the Vite dev server (`AddViteApp` in the AppHost) and runs `npm install` first. Vite forwards every `/api` request to the API, so the browser only ever talks to one origin. That keeps the auth cookie's `SameSite=Strict` setting working without loosening it. The forwarding is development-only; it is set up in [src/web/vite.config.ts](../src/web/vite.config.ts).
 
 ## Layout
 
-The app shell (side navigation drawer, top bar, content area) is adapted from the free MUI dashboard template. It only uses components from the allowed list above.
+The app shell ([src/web/src/app/AppShell.tsx](../src/web/src/app/AppShell.tsx)) follows MUI's responsive drawer layout: a top bar, side navigation that is always visible on larger screens and slides in on small ones, and the page content. It only uses components from the allowed list above. The theme follows the system's light or dark setting.
 
 ## Money display
 
