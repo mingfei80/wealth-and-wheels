@@ -3,11 +3,20 @@
   <PropertyGroup>
     <!-- Seeded household accounts (Seed:Users) live in user-secrets. See README. -->
     <UserSecretsId>0ec5bf30-037a-4622-a457-9f913af954bc</UserSecretsId>
+    <!-- Every build writes the OpenAPI document next to the generated web client (docs/frontend.md).
+         OpenAPI 3.0, because NSwag fully supports it. -->
+    <OpenApiDocumentsDirectory>../web/src/api/generated</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi --openapi-version OpenApi3_0</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

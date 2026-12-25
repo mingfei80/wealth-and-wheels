@@ -1,5 +1,6 @@
 using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Identity;
+using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,12 +9,16 @@ builder.AddServiceDefaults();
 builder.AddPersistence();
 builder.AddIdentityAuth();
 builder.Services.AddProblemDetails();
+builder.Services.AddApiDescription();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();
 
-await app.MigrateDatabaseIfEnabledAsync();
-await app.SeedUsersAsync();
+if (!OpenApiExtensions.IsDescribingApi)
+{
+    await app.MigrateDatabaseIfEnabledAsync();
+    await app.SeedUsersAsync();
+}
 
 if (!app.Environment.IsDevelopment())
 {

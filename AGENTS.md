@@ -24,6 +24,7 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 | Backend tests (needs Podman or Docker running) | `dotnet test` |
 | Add a migration | `dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations` |
 | Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
+| Regenerate the API client (after changing an endpoint) | `dotnet build`, then `npm run generate:api` (in `src/web`) |
 
 Before calling work done: build, tests and lint all pass.
 
@@ -61,6 +62,7 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 - Development and tests use the **containerised** SQL Server that Aspire / Testcontainers start (Podman or Docker).
 - The **live** database is a separately installed SQL Server. Agents must **never** connect to it, run migrations against it, or change its connection settings.
 - Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script ([docs/architecture.md](docs/architecture.md#applying-migrations-to-the-live-database)).
+- `dotnet build` starts the API to write its OpenAPI document. Startup work that touches a database must stay inside the `IsDescribingApi` check in `Program.cs`, so a build never connects to one.
 - One migration per schema change, named for what it does. No empty migrations. Never edit a migration that has been merged; add a new one.
 
 ## Frontend rules

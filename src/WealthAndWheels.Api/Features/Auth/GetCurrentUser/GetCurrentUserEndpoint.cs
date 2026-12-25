@@ -12,7 +12,8 @@ public sealed class GetCurrentUserEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapAuthGroup()
             .MapGet("/me", HandleAsync)
-            .WithName("GetCurrentUser");
+            .WithName("GetCurrentUser")
+            .Produces(StatusCodes.Status401Unauthorized);
 
     private static async Task<Results<Ok<GetCurrentUserResponse>, UnauthorizedHttpResult>> HandleAsync(
         ClaimsPrincipal principal, UserManager<AppUser> userManager)
