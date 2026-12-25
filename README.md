@@ -54,6 +54,22 @@ Then, once per clone:
 dotnet tool restore
 ```
 
+### Household accounts
+
+There's no sign-up page. Accounts are created when the API starts, from the API's user-secrets. They're stored on your machine and never committed. Add one block per person, with a password of at least 12 characters including upper case, lower case and a digit:
+
+```bash
+cd src/WealthAndWheels.Api
+dotnet user-secrets set "Seed:Users:0:Email" "first.person@example.com"
+dotnet user-secrets set "Seed:Users:0:Password" "<a strong password>"
+dotnet user-secrets set "Seed:Users:0:DisplayName" "First Person"
+dotnet user-secrets set "Seed:Users:1:Email" "second.person@example.com"
+dotnet user-secrets set "Seed:Users:1:Password" "<a strong password>"
+dotnet user-secrets set "Seed:Users:1:DisplayName" "Second Person"
+```
+
+An account is only created if its email doesn't exist yet. Changing a password here later has no effect on an existing account.
+
 ### Run
 
 ```bash
@@ -85,6 +101,8 @@ The `live` launch profile points the app at a separately installed SQL Server in
 dotnet user-secrets set "ConnectionStrings:wealthdb" "<your connection string>" --project src/WealthAndWheels.AppHost
 dotnet run --project src/WealthAndWheels.AppHost --launch-profile live
 ```
+
+Apply the migrations to the live database **before** the first run with this profile (see [Applying migrations to the live database](docs/architecture.md#applying-migrations-to-the-live-database)). The household accounts are created on startup, so their tables must already exist.
 
 ### Project layout
 

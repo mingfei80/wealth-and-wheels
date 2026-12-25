@@ -52,8 +52,9 @@ public interface IEndpoint
 }
 ```
 
-- Each `{UseCase}Endpoint` implements `IEndpoint`. It maps one route on its feature's group and calls its handler.
-- Endpoints and handlers are discovered by a small **assembly scan** at startup. No mediator library is involved.
+- Each `{UseCase}Endpoint` implements `IEndpoint`. It maps one route on its feature's group (`{Feature}Group.cs`, e.g. `app.MapAuthGroup()`) and calls its handler. The auth slices (`Features/Auth/`) are the reference.
+- Endpoints are discovered by a small **assembly scan** at startup (`Common/Endpoints/EndpointExtensions.cs`). No mediator library is involved.
+- A slice that only calls a framework service (like `SignInManager` in the auth slices) does the work in the endpoint, with no separate handler. A handler is added when there's real logic to test on its own.
 - A FluentValidation **endpoint filter** runs the slice's validator and returns `400 ValidationProblem` on failure.
 - Endpoints use `.WithName("CreateTrade")` so the generated TypeScript client gets clean method names.
 - **Slices don't reference other slices.** Shared code goes in `Common/`. An architecture test enforces this.
@@ -93,12 +94,19 @@ protected override void ConfigureConventions(ModelConfigurationBuilder builder)
 
 ## Authentication
 
-- **ASP.NET Core Identity**, cookie authentication. The cookie is `HttpOnly`, `Secure` and `SameSite=Strict`.
+- **ASP.NET Core Identity**, cookie authentication (`Common/Identity/`). The cookie `wealth-and-wheels.auth` is `HttpOnly`, `Secure` and `SameSite=Strict`, lasts 14 days, and renews while you use the app. `SameSite=Strict` is also the CSRF protection: the browser never sends the cookie on requests that start from another site.
 - In development, the Vite dev server proxies `/api` to the API, so the browser sees one origin. That keeps the strict cookie settings working.
-- **No public registration.** Household accounts are seeded at startup from configuration (user-secrets locally) under `Seed:Users`.
-- Endpoints: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
-- Every feature route group calls `.RequireAuthorization()`.
-- Lockout is enabled after repeated failed logins.
+- The API answers **401 / 403** instead of redirecting to a login page. The web app decides what to show.
+- **Secure by default.** A fallback authorization policy requires a signed-in user on **every** endpoint. Only endpoints that call `.AllowAnonymous()` are public: `POST /api/auth/login` and the health checks.
+- **No public registration.** There is no register endpoint. `UserSeeder` creates the household accounts at startup from `Seed:Users` in the API's user-secrets. It only creates accounts that don't exist, and never changes existing ones.
+- Passwords need at least 12 characters, with upper case, lower case and a digit.
+- **Lockout:** 5 failed sign-ins lock the account for 15 minutes. Every failure returns the same 401 message, so a caller can't tell whether an account exists or is locked.
+
+| Endpoint | Auth | Result |
+|---|---|---|
+| `POST /api/auth/login` `{ email, password, rememberMe }` | Anonymous | 204 + cookie, 400 if fields are missing, 401 on failure |
+| `POST /api/auth/logout` | Signed in | 204, cookie cleared |
+| `GET /api/auth/me` | Signed in | 200 `{ id, email, displayName }`, otherwise 401 |
 
 ## Environments and databases
 
@@ -125,7 +133,7 @@ Rules:
 
 - **One migration per schema change**, in the same PR as the change, with a name that says what it does (`AddIdentity`, `AddTradeRecord`). No empty migrations.
 - **Read the generated `Up()` before committing.** EF can mistake a rename for a drop and re-add, which loses data. Fix the model, or edit the new migration, before it's applied anywhere.
-- **Never edit a migration that has been merged or applied.** Add a new one. `dotnet ef migrations remove` is only for a migration that hasn't left your branch.
+- **Never edit a migration that has been merged or applied.** Add a new one. To redo a migration that hasn't left your branch, delete its files (and the snapshot, if it's the only migration) and run `migrations add` again. `dotnet ef migrations remove` needs a database connection, so it fails at design time.
 - Migrations are generated code. They're excluded from the PR size budget and from style rules.
 
 ### Applying migrations to the live database
