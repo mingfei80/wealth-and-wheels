@@ -81,7 +81,7 @@ dotnet user-secrets remove "Seed:Users:1:Password"
 dotnet run --project src/WealthAndWheels.AppHost
 ```
 
-This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (`sql`, `wealthdb`, `api`, `web`), its logs, traces and health. Open the **web** resource's URL to use the app.
+This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (`sql`, `wealthdb`, `api`, `web`), its logs, traces and health. Open the **web** resource's URL and sign in with one of your household accounts.
 
 - The first run downloads the SQL Server image, which takes a few minutes.
 - The SQL Server container keeps running between runs, and its data lives in a Podman volume.

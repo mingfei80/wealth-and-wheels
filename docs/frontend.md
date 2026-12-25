@@ -10,7 +10,7 @@ src/web/src/
   api/generated/    # NSwag output; never edit by hand
   components/       # shared, feature-agnostic UI
   features/
-    auth/           # login page, useAuth, ProtectedRoute
+    auth/           # login page, ProtectedRoute, useCurrentUser / useLogin / useLogout
     trades/
       api/          # react-query hooks wrapping the generated client
       components/   # TradeTable.tsx, PnlSummary.tsx
@@ -60,6 +60,12 @@ The TypeScript client is generated from the API, so the two can't drift apart:
 3. Commit both files. CI regenerates them and fails if they differ.
 
 Import the ready-made clients from `src/api/apiClient.ts`, and wrap calls in react-query hooks. A failed call always throws `ApiException`, which has the HTTP `status` and, when the API sent one, the problem details in `result`.
+
+## Signed-in user
+
+- `useCurrentUser()` returns the signed-in user, or `null` when signed out. It is the only source of truth; nothing is kept in local storage.
+- Put pages inside `ProtectedRoute` in `App.tsx`. It sends signed-out users to `/login`, and back to their page after signing in. This only decides what to show: the API enforces access.
+- Signing out reloads the page, which clears all cached data, so the next person never sees the previous user's data.
 
 ## Running in development
 
