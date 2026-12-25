@@ -13,6 +13,7 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { UserMenu } from './UserMenu';
 
 const DRAWER_WIDTH = 220;
 
@@ -65,6 +66,7 @@ export function AppShell() {
           <Typography variant="h6" component="div" noWrap>
             Wealth and Wheels
           </Typography>
+          <UserMenu />
         </Toolbar>
       </AppBar>
 

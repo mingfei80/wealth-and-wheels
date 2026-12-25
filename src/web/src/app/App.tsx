@@ -2,6 +2,8 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { LoginPage } from '../features/auth/components/LoginPage';
+import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { ExpensesPage } from '../features/expenses/components/ExpensesPage';
 import { TradesPage } from '../features/trades/components/TradesPage';
 import { AppShell } from './AppShell';
@@ -15,10 +17,13 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
-            <Route element={<AppShell />}>
-              <Route path="trades" element={<TradesPage />} />
-              <Route path="expenses" element={<ExpensesPage />} />
-              <Route path="*" element={<Navigate to="/trades" replace />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppShell />}>
+                <Route path="trades" element={<TradesPage />} />
+                <Route path="expenses" element={<ExpensesPage />} />
+                <Route path="*" element={<Navigate to="/trades" replace />} />
+              </Route>
             </Route>
           </Routes>
         </BrowserRouter>
