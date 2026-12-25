@@ -41,5 +41,7 @@
 |---|---|
 | Server state / data fetching | `@tanstack/react-query` |
 | Routing | `react-router` |
-| Lint | ESLint (flat config) + `typescript-eslint` + `eslint-plugin-react-hooks` |
+| Build and dev server | Vite, started by Aspire (`Aspire.Hosting.JavaScript`) |
+| Language | TypeScript 6.0. Stay on 6.0.x until `typescript-eslint` supports TypeScript 7. |
+| Lint | ESLint (flat config) + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-check-file` (file names) |
 | Format | Prettier |

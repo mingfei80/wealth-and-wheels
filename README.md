@@ -46,7 +46,7 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
   1. Install it. On Windows it sets up WSL2 if needed, which may ask for a restart.
   2. Create and start a **Podman machine** when prompted.
   3. In **Settings → Preferences**, turn on **Docker compatibility**. The tests use Testcontainers, which talks to the Docker API.
-- Coming in step 05: Node.js LTS (web app)
+- [Node.js 24 LTS](https://nodejs.org/), for the web app. Aspire runs `npm install` for you.
 
 Then, once per clone:
 
@@ -81,7 +81,7 @@ dotnet user-secrets remove "Seed:Users:1:Password"
 dotnet run --project src/WealthAndWheels.AppHost
 ```
 
-This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (`sql`, `wealthdb`, `api`), its logs, traces and health.
+This starts everything through .NET Aspire. The console prints a link to the **Aspire dashboard**, where you can see each resource (`sql`, `wealthdb`, `api`, `web`), its logs, traces and health. Open the **web** resource's URL to use the app.
 
 - The first run downloads the SQL Server image, which takes a few minutes.
 - The SQL Server container keeps running between runs, and its data lives in a Podman volume.

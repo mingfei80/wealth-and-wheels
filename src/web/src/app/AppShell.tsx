@@ -1,0 +1,104 @@
+import MenuIcon from '@mui/icons-material/Menu';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import ShowChartIcon from '@mui/icons-material/ShowChart';
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
+import { NavLink, Outlet } from 'react-router';
+
+const DRAWER_WIDTH = 220;
+
+const NAV_ITEMS = [
+  { label: 'Trades', path: '/trades', icon: <ShowChartIcon /> },
+  { label: 'Expenses', path: '/expenses', icon: <ReceiptLongIcon /> },
+];
+
+/** Layout for every signed-in page: top bar, side navigation and the page content. */
+export function AppShell() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const navigation = (
+    <>
+      <Toolbar />
+      <List>
+        {NAV_ITEMS.map((item) => (
+          <ListItemButton
+            key={item.path}
+            component={NavLink}
+            to={item.path}
+            onClick={() => {
+              setIsMenuOpen(false);
+            }}
+            sx={{ '&.active': { bgcolor: 'action.selected' } }}
+          >
+            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} />
+          </ListItemButton>
+        ))}
+      </List>
+    </>
+  );
+
+  return (
+    <Box sx={{ display: 'flex' }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            edge="start"
+            aria-label="Open navigation"
+            onClick={() => {
+              setIsMenuOpen(true);
+            }}
+            sx={{ mr: 2, display: { sm: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6" component="div" noWrap>
+            Wealth and Wheels
+          </Typography>
+        </Toolbar>
+      </AppBar>
+
+      <Box component="nav" sx={{ width: { sm: DRAWER_WIDTH }, flexShrink: { sm: 0 } }}>
+        {/* Small screens: a drawer that slides in. Larger screens: always visible. */}
+        <Drawer
+          variant="temporary"
+          open={isMenuOpen}
+          onClose={() => {
+            setIsMenuOpen(false);
+          }}
+          sx={{
+            display: { xs: 'block', sm: 'none' },
+            '& .MuiDrawer-paper': { width: DRAWER_WIDTH },
+          }}
+        >
+          {navigation}
+        </Drawer>
+        <Drawer
+          variant="permanent"
+          open
+          sx={{
+            display: { xs: 'none', sm: 'block' },
+            '& .MuiDrawer-paper': { width: DRAWER_WIDTH },
+          }}
+        >
+          {navigation}
+        </Drawer>
+      </Box>
+
+      <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
+        <Toolbar />
+        <Outlet />
+      </Box>
+    </Box>
+  );
+}
