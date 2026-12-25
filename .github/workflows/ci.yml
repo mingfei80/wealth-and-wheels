@@ -49,6 +49,20 @@ jobs:
 
       - name: Build
         run: dotnet build --configuration Release
+        env:
+          # The build starts the API to describe it. It must never touch a database, so this unreachable one makes it fail if it tries.
+          Database__AutoMigrate: 'true'
+          ConnectionStrings__wealthdb: Server=127.0.0.1,1;Database=none;Connect Timeout=2;ConnectRetryCount=0
+
+      # The build above rewrote openapi.json; regenerate the client and fail if either differs from the commit.
+      - name: Generated API client is up to date
+        run: |
+          dotnet tool restore
+          (cd src/web && npm run generate:api)
+          if ! git diff --exit-code -- src/web/src/api/generated; then
+            echo "::error::The API changed. Run 'dotnet build', then 'npm run generate:api' in src/web, and commit the result."
+            exit 1
+          fi
 
       - name: Test
         run: dotnet test --configuration Release --no-build

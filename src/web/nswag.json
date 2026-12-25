@@ -1,0 +1,23 @@
+{
+  "runtime": "Net100",
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "src/api/generated/openapi.json"
+    }
+  },
+  "codeGenerators": {
+    "openApiToTypeScriptClient": {
+      "template": "Fetch",
+      "typeStyle": "Interface",
+      "operationGenerationMode": "MultipleClientsFromFirstTagAndOperationId",
+      "className": "{controller}Client",
+      "generateOptionalParameters": true,
+      "useAbortSignal": true,
+      "wrapDtoExceptions": true,
+      "nullValue": "Undefined",
+      "dateTimeType": "String",
+      "newLineBehavior": "LF",
+      "output": "src/api/generated/client.ts"
+    }
+  }
+}

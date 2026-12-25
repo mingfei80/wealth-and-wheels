@@ -12,7 +12,8 @@ public sealed class LoginEndpoint : IEndpoint
         app.MapAuthGroup()
             .MapPost("/login", HandleAsync)
             .AllowAnonymous() // Must be public: this is how users sign in.
-            .WithName("Login");
+            .WithName("Login")
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
     private static async Task<Results<NoContent, ValidationProblem, ProblemHttpResult>> HandleAsync(
         LoginRequest request, SignInManager<AppUser> signInManager)
