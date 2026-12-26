@@ -555,6 +555,49 @@
         }
       }
     },
+    "/api/trades/imports": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "CreateImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateImportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/accounts": {
       "post": {
         "tags": [
@@ -679,7 +722,8 @@
           "code",
           "name",
           "accountType",
-          "note"
+          "note",
+          "importedToDate"
         ],
         "type": "object",
         "properties": {
@@ -698,6 +742,11 @@
           },
           "note": {
             "type": "string",
+            "nullable": true
+          },
+          "importedToDate": {
+            "type": "string",
+            "format": "date",
             "nullable": true
           }
         },
@@ -778,6 +827,19 @@
           },
           "name": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateImportResponse": {
+        "required": [
+          "savedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "savedCount": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
