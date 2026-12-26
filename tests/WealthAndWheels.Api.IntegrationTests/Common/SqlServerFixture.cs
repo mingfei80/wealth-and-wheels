@@ -12,6 +12,9 @@ namespace WealthAndWheels.Api.IntegrationTests.Common;
 /// </summary>
 public sealed class SqlServerFixture : IAsyncLifetime
 {
+    /// <summary>Test classes that call <see cref="ResetAsync"/> join this collection, so they never run at the same time.</summary>
+    public const string SharedDatabase = "Shared database";
+
     private const string SqlServerImage = "mcr.microsoft.com/mssql/server:2022-latest";
 
     private readonly MsSqlContainer _container = new MsSqlBuilder(SqlServerImage).Build();

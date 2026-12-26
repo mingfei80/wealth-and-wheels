@@ -4,6 +4,7 @@ using WealthAndWheels.Api.IntegrationTests.Common;
 
 namespace WealthAndWheels.Api.IntegrationTests.Persistence;
 
+[Collection(SqlServerFixture.SharedDatabase)]
 public sealed class UserIsolationTests(SqlServerFixture database) : IAsyncLifetime
 {
     private const string UserA = "user-a";
