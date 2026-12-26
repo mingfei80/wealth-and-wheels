@@ -3,6 +3,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
@@ -22,6 +23,7 @@ const DRAWER_WIDTH = 220;
 const NAV_ITEMS = [
   { label: 'Trades', path: '/trades', icon: <ShowChartIcon /> },
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
+  { label: 'Import', path: '/trades/import', icon: <UploadFileIcon /> },
   { label: 'Accounts', path: '/trades/accounts', icon: <AccountBalanceIcon /> },
   { label: 'Expenses', path: '/expenses', icon: <ReceiptLongIcon /> },
 ];

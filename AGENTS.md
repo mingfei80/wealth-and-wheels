@@ -24,6 +24,7 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 | Build (warnings are errors) | `dotnet build` |
 | Backend tests (needs Podman or Docker running) | `dotnet test` |
 | Add a migration | `dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations` |
+| Back up the development database (run by the user) | `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>` |
 | Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
 | Regenerate the API client (after changing an endpoint) | `dotnet build`, then `npm run generate:api` (in `src/web`) |
 
