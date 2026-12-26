@@ -85,10 +85,11 @@ public interface IEndpoint
 - Each `{UseCase}Endpoint` implements `IEndpoint`. It maps one route on its feature's group (`{Feature}Group.cs`, e.g. `app.MapAuthGroup()`) and calls its handler. The auth slices (`Features/Auth/`) are the reference.
 - Endpoints are discovered by a small **assembly scan** at startup (`Common/Endpoints/EndpointExtensions.cs`). No mediator library is involved.
 - A slice that only calls a framework service (like `SignInManager` in the auth slices) does the work in the endpoint, with no separate handler. A handler is added when there's real logic to test on its own.
-- A FluentValidation **endpoint filter** runs the slice's validator and returns `400 ValidationProblem` on failure.
+- A FluentValidation **endpoint filter** runs the slice's validator and returns `400 ValidationProblem` on failure. Add it with `.WithValidation<TRequest>()`.
 - Endpoints use `.WithName("CreateTrade")` so the generated TypeScript client gets clean method names.
 - **Slices don't reference other slices.** Shared code goes in `Common/`. An architecture test enforces this.
-- List endpoints page with `page`, `pageSize` (default 10, max 100), `sortBy` and `sortDirection`.
+- Entities and their configurations live in `Features/{Feature}/Entities/`.
+- List endpoints bind `PagedRequest` and return `PagedList<T>`. They page with `page`, `pageSize` (default 10, max 100), `sortBy` and `sortDirection`.
 
 ## Multi-user isolation
 

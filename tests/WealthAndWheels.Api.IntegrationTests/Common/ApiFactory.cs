@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -17,6 +18,17 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
     /// <summary>Only the lockout test uses this account, because it gets locked.</summary>
     public static readonly TestAccount Sam = new("sam@example.test", "Sam");
 
+    /// <summary>A second normal account, to test that users can't reach each other's data.</summary>
+    public static readonly TestAccount Robin = new("robin@example.test", "Robin");
+
+    public async Task<HttpClient> CreateSignedInClientAsync(TestAccount account)
+    {
+        var client = CreateApiClient();
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { account.Email, Password });
+        login.EnsureSuccessStatusCode();
+        return client;
+    }
+
     public HttpClient CreateApiClient() =>
         CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -31,7 +43,7 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
         builder.UseSetting("ConnectionStrings:wealthdb", connectionString);
         builder.UseSetting("Database:AutoMigrate", "true");
 
-        TestAccount[] accounts = [Alex, Sam];
+        TestAccount[] accounts = [Alex, Sam, Robin];
         for (var i = 0; i < accounts.Length; i++)
         {
             builder.UseSetting($"Seed:Users:{i}:Email", accounts[i].Email);

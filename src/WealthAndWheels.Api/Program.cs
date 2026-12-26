@@ -1,3 +1,4 @@
+using FluentValidation;
 using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.OpenApi;
@@ -10,6 +11,7 @@ builder.AddPersistence();
 builder.AddIdentityAuth();
 builder.Services.AddProblemDetails();
 builder.Services.AddApiDescription();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();
