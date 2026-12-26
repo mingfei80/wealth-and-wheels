@@ -37,6 +37,13 @@ export default tseslint.config(
         'error',
         { selector: 'default', format: ['camelCase'] },
         { selector: 'import', format: ['camelCase', 'PascalCase'] },
+        // TypeScript only accepts an unused parameter when its name starts with an underscore.
+        {
+          selector: 'parameter',
+          modifiers: ['unused'],
+          format: ['camelCase'],
+          leadingUnderscore: 'allow',
+        },
         // PascalCase for components, UPPER_CASE for module-level constants.
         { selector: 'variable', format: ['camelCase', 'PascalCase', 'UPPER_CASE'] },
         { selector: 'function', format: ['camelCase', 'PascalCase'] },

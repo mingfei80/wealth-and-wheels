@@ -7,6 +7,7 @@ import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { ExpensesPage } from '../features/expenses/components/ExpensesPage';
 import { AccountsPage } from '../features/trades/components/AccountsPage';
 import { TradesPage } from '../features/trades/components/TradesPage';
+import { TransactionsPage } from '../features/trades/components/TransactionsPage';
 import { AppShell } from './AppShell';
 import { queryClient } from './queryClient';
 import { theme } from './theme';
@@ -22,6 +23,7 @@ export function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
                 <Route path="trades" element={<TradesPage />} />
+                <Route path="trades/transactions" element={<TransactionsPage />} />
                 <Route path="trades/accounts" element={<AccountsPage />} />
                 <Route path="expenses" element={<ExpensesPage />} />
                 <Route path="*" element={<Navigate to="/trades" replace />} />
