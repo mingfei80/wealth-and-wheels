@@ -3,10 +3,7 @@ using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.Features.Trades.CreateTransaction;
 
-/// <summary>
-/// A transaction typed in by the user. <paramref name="AmountGbp"/> is the total cash after fees and is always
-/// positive: the type says whether it came in or went out.
-/// </summary>
+/// <summary>A transaction typed in by the user. The amount is the total after fees, always positive: the type gives the direction.</summary>
 public sealed record CreateTransactionRequest(
     Guid AccountId,
     TransactionType Type,
