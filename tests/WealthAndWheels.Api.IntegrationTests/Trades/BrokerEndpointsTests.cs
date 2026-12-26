@@ -37,12 +37,25 @@ public sealed class BrokerEndpointsTests(TradesApiFixture api) : IClassFixture<T
     }
 
     [Fact]
-    public async Task AnotherUser_CannotReadTheBroker()
+    public async Task Update_RenamesTheBroker()
+    {
+        await CreateAsync(_alex, "R1", "Old");
+        var broker = await GetAsync(_alex, "R1");
+
+        (await UpdateAsync(_alex, broker.Id, "R1", "New")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await GetAsync(_alex, "R1")).Name.ShouldBe("New");
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotReadOrChangeTheBroker()
     {
         await CreateAsync(_alex, "X1", "Alex's");
         var broker = await GetAsync(_alex, "X1");
 
         (await ListAsync(_robin)).Items.ShouldNotContain(item => item.Id == broker.Id);
+        (await UpdateAsync(_robin, broker.Id, "X1", "Stolen")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await GetAsync(_alex, "X1")).Name.ShouldBe("Alex's");
     }
 
     [Fact]
@@ -64,6 +77,9 @@ public sealed class BrokerEndpointsTests(TradesApiFixture api) : IClassFixture<T
 
     private static Task<HttpResponseMessage> CreateAsync(HttpClient client, string code, string name) =>
         client.PostAsJsonAsync("/api/trades/brokers", new { code, name }, CancellationToken);
+
+    private static Task<HttpResponseMessage> UpdateAsync(HttpClient client, Guid id, string code, string name) =>
+        client.PutAsJsonAsync($"/api/trades/brokers/{id}", new { code, name }, CancellationToken);
 
     private static async Task<PagedList<BrokerResponse>> ListAsync(HttpClient client, string query = "pageSize=100") =>
         (await client.GetFromJsonAsync<PagedList<BrokerResponse>>($"/api/trades/brokers?{query}", CancellationToken))!;
