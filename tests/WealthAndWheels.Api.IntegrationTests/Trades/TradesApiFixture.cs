@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.IntegrationTests.Common;
 
 namespace WealthAndWheels.Api.IntegrationTests.Trades;
@@ -18,6 +21,13 @@ public sealed class TradesApiFixture(SqlServerFixture database) : IAsyncLifetime
     {
         Alex = await _factory.CreateSignedInClientAsync(ApiFactory.Alex);
         Robin = await _factory.CreateSignedInClientAsync(ApiFactory.Robin);
+    }
+
+    /// <summary>For data that no endpoint can create yet.</summary>
+    public async Task ExecuteSqlAsync(FormattableString sql)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.ExecuteSqlAsync(sql);
     }
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();

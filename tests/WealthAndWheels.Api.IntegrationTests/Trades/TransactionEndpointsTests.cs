@@ -29,8 +29,8 @@ public sealed class TransactionEndpointsTests(TradesApiFixture api) : IClassFixt
 
         var saved = (await ListAsync(_alex, $"accountId={accountId}")).Items.ShouldHaveSingleItem();
         saved.ShouldBe(new TransactionResponse(
-            saved.Id, "A1", "Made-up account", "Company A", TransactionType.Buy, new DateOnly(2025, 1, 2),
-            10.0123456789m, 1.5m, "GBP", null, 1m, -16.02m, null));
+            saved.Id, accountId, "A1", "Made-up account", securityId, "Company A", TransactionType.Buy, new DateOnly(2025, 1, 2),
+            10.0123456789m, 1.5m, "GBP", null, 1m, -16.02m, null, true));
     }
 
     [Theory]
@@ -76,7 +76,50 @@ public sealed class TransactionEndpointsTests(TradesApiFixture api) : IClassFixt
     }
 
     [Fact]
-    public async Task AnotherUser_CannotReadTransactions_OrUseTheAccountOrSecurity()
+    public async Task Update_ReplacesTheValues()
+    {
+        var (accountId, securityId) = await SetUpAsync("E");
+        await CreateAsync(_alex, new { accountId, type = "Deposit", tradeDate = "2025-01-01", amountGbp = 500, note = "Wrong" });
+        var id = (await ListAsync(_alex, $"accountId={accountId}")).Items.Single().Id;
+
+        var request = new { accountId, securityId, type = "Sell", tradeDate = "2025-01-03", quantity = 2, amountGbp = 50 };
+        (await UpdateAsync(_alex, id, request)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var saved = (await ListAsync(_alex, $"accountId={accountId}")).Items.ShouldHaveSingleItem();
+        saved.ShouldBe(new TransactionResponse(
+            id, accountId, "E1", "Made-up account", securityId, "Company E", TransactionType.Sell, new DateOnly(2025, 1, 3),
+            2m, null, null, null, 0m, 50m, null, true));
+    }
+
+    [Fact]
+    public async Task Delete_RemovesTheTransaction()
+    {
+        var (accountId, _) = await SetUpAsync("F");
+        await CreateAsync(_alex, new { accountId, type = "Deposit", tradeDate = "2025-01-01", amountGbp = 500 });
+        var id = (await ListAsync(_alex, $"accountId={accountId}")).Items.Single().Id;
+
+        (await DeleteAsync(_alex, id)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await ListAsync(_alex, $"accountId={accountId}")).TotalCount.ShouldBe(0);
+        (await DeleteAsync(_alex, id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task ImportedTransaction_CannotBeChangedOrDeleted()
+    {
+        var (accountId, _) = await SetUpAsync("G");
+        var deposit = new { accountId, type = "Deposit", tradeDate = "2025-01-01", amountGbp = 500 };
+        await CreateAsync(_alex, deposit);
+        await api.ExecuteSqlAsync($"UPDATE trades.AccountTransactions SET RowHash = 'made-up' WHERE AccountId = {accountId}");
+        var saved = (await ListAsync(_alex, $"accountId={accountId}")).Items.Single();
+
+        saved.IsManual.ShouldBeFalse();
+        (await UpdateAsync(_alex, saved.Id, deposit)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await DeleteAsync(_alex, saved.Id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotReadOrChangeTransactions_OrUseTheAccountOrSecurity()
     {
         var (accountId, securityId) = await SetUpAsync("C");
         var (robinsAccountId, _) = await SetUpAsync("D", _robin);
@@ -88,10 +131,22 @@ public sealed class TransactionEndpointsTests(TradesApiFixture api) : IClassFixt
 
         var dividend = new { accountId = robinsAccountId, securityId, type = "Dividend", tradeDate = "2025-01-01", amountGbp = 5 };
         (await CreateAsync(_robin, dividend)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        var id = (await ListAsync(_alex, $"accountId={accountId}")).Items.Single().Id;
+        var robinsDeposit = new { accountId = robinsAccountId, type = "Deposit", tradeDate = "2025-01-01", amountGbp = 1 };
+        (await UpdateAsync(_robin, id, robinsDeposit)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await DeleteAsync(_robin, id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await ListAsync(_alex, $"accountId={accountId}")).Items.ShouldHaveSingleItem().AmountGbp.ShouldBe(500m);
     }
 
     private static Task<HttpResponseMessage> CreateAsync(HttpClient client, object request) =>
         client.PostAsJsonAsync("/api/trades/transactions", request, CancellationToken);
+
+    private static Task<HttpResponseMessage> UpdateAsync(HttpClient client, Guid id, object request) =>
+        client.PutAsJsonAsync($"/api/trades/transactions/{id}", request, CancellationToken);
+
+    private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid id) =>
+        client.DeleteAsync(new Uri($"/api/trades/transactions/{id}", UriKind.Relative), CancellationToken);
 
     private static async Task<PagedList<TransactionResponse>> ListAsync(HttpClient client, string query) =>
         (await client.GetFromJsonAsync<PagedList<TransactionResponse>>($"/api/trades/transactions?{query}", CancellationToken))!;

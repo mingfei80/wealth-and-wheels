@@ -29,6 +29,8 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 10b | `trades-list-b` | Transactions: add one by hand, and list them with filters, sorting and paging. |
 | 10c | `trades-list-c` | Transactions screen with filters. Adds the free MUI data grid. |
 | 10d | `trades-list-d` | Form to add a transaction by hand, and a new company from it. |
+| 10e | `trades-list-e` | Change and delete transactions that were typed in by hand (API). |
+| 10f | `trades-list-f` | Edit and delete buttons on the Transactions screen. |
 | 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
 | 12 | `import-t2` | T2 reader, and confirming company names. |
 | 13 | `import-t3` | T3 reader, with personal details removed. Two accounts share it, so it also warns when a file belongs to the other account. |

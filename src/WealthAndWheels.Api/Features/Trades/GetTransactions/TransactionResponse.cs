@@ -4,8 +4,10 @@ namespace WealthAndWheels.Api.Features.Trades.GetTransactions;
 
 public sealed record TransactionResponse(
     Guid Id,
+    Guid AccountId,
     string AccountCode,
     string AccountName,
+    Guid? SecurityId,
     string? SecurityName,
     TransactionType Type,
     DateOnly TradeDate,
@@ -15,4 +17,5 @@ public sealed record TransactionResponse(
     decimal? DisplayPriceUsd,
     decimal FeesGbp,
     decimal AmountGbp,
-    string? Note);
+    string? Note,
+    bool IsManual);
