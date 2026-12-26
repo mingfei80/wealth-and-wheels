@@ -1,6 +1,6 @@
 # Module 1: Trades
 
-> **Planned, not built yet.** PRs are listed in [../roadmap.md](../roadmap.md). Tables: [trades-database.md](trades-database.md).
+> **Partly built.** PRs are listed in [../roadmap.md](../roadmap.md). Tables: [trades-database.md](trades-database.md).
 
 ## Goal
 

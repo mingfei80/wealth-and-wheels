@@ -25,7 +25,10 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 08b | `trades-accounts-b` | Rename a broker. Accounts at a broker: table, endpoints, isolation tests. |
 | 08c | `trades-accounts-c` | Screen to add and rename brokers and accounts. |
 | 09 | `trades-transactions` | `Securities`, `SecurityAliases` and `AccountTransactions` tables with 10-decimal quantities, prices and rates. Shared price converter. |
-| 10 | `trades-list` | Transactions screen with filters, and the manual entry form. |
+| 10a | `trades-list-a` | Companies and funds: list, search and add. |
+| 10b | `trades-list-b` | Transactions: add one by hand, and list them with filters, sorting and paging. |
+| 10c | `trades-list-c` | Transactions screen with filters. Adds the free MUI data grid. |
+| 10d | `trades-list-d` | Form to add a transaction by hand, and a new company from it. |
 | 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
 | 12 | `import-t2` | T2 reader, and confirming company names. |
 | 13 | `import-t3` | T3 reader, with personal details removed. Two accounts share it, so it also warns when a file belongs to the other account. |
