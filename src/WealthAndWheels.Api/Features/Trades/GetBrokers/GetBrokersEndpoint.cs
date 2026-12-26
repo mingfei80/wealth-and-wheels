@@ -8,7 +8,7 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 
 namespace WealthAndWheels.Api.Features.Trades.GetBrokers;
 
-/// <summary>Lists brokers. Sorts by <c>code</c> (the default) or <c>name</c>.</summary>
+/// <summary>Lists brokers with their accounts. Sorts by <c>code</c> (the default) or <c>name</c>.</summary>
 public sealed class GetBrokersEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
@@ -35,7 +35,14 @@ public sealed class GetBrokersEndpoint : IEndpoint
         var items = await sorted
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
-            .Select(broker => new BrokerResponse(broker.Id, broker.Code, broker.Name))
+            .Select(broker => new BrokerResponse(
+                broker.Id,
+                broker.Code,
+                broker.Name,
+                broker.Accounts
+                    .OrderBy(account => account.Code.Length).ThenBy(account => account.Code)
+                    .Select(account => new AccountResponse(account.Id, account.Code, account.Name, account.AccountType, account.Note))
+                    .ToList()))
             .ToListAsync(cancellationToken);
 
         var totalCount = await brokers.CountAsync(cancellationToken);

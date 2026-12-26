@@ -11,5 +11,7 @@ public sealed class BrokerConfiguration : IEntityTypeConfiguration<Broker>
         builder.Property(broker => broker.Code).HasMaxLength(10);
         builder.Property(broker => broker.Name).HasMaxLength(100);
         builder.HasIndex(broker => new { broker.UserId, broker.Code }).IsUnique();
+        builder.HasMany(broker => broker.Accounts).WithOne()
+            .HasForeignKey(account => account.BrokerId).OnDelete(DeleteBehavior.Restrict);
     }
 }

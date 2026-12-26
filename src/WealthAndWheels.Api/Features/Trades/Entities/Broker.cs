@@ -12,4 +12,6 @@ public sealed class Broker : IUserOwned
     public required string Code { get; set; }
 
     public required string Name { get; set; }
+
+    public List<Account> Accounts { get; } = [];
 }
