@@ -29,7 +29,8 @@ erDiagram
         guid Id PK
         string Code
         string Name "private, can be renamed"
-        string Provider
+        string Note "optional, private"
+        string FileFormat
         string AccountType
     }
     ImportBatches {
@@ -72,7 +73,7 @@ erDiagram
     SecurityAliases {
         guid Id PK
         guid SecurityId FK
-        string Provider
+        string FileFormat
         string Name
     }
     CompanyEvents {
@@ -134,21 +135,21 @@ erDiagram
 | Table | Purpose | Added in step |
 |---|---|---|
 | `Accounts` | One broker account: its code, and the private name the user gives it | 08 |
-| `Securities`, `SecurityAliases` | One company or fund, and what each provider calls it | 09 |
+| `Securities`, `SecurityAliases` | One company or fund, and what each file format calls it | 09 |
 | `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals | 09 |
 | `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
-| `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 15 |
-| `ApprovedSales` | The saved result of a sale the user approved | 16 |
-| `YearLocks` | A year that can't be changed | 16 |
-| `SecurityPrices`, `FxRates` | Last known and typed-in prices, and daily exchange rates | 18 |
-| `SellPlans` | The user's target sell price | 18 |
+| `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
+| `ApprovedSales` | The saved result of a sale the user approved | 15 |
+| `YearLocks` | A year that can't be changed | 15 |
+| `SecurityPrices`, `FxRates` | Last known and typed-in prices, and daily exchange rates | 17 |
+| `SellPlans` | The user's target sell price | 17 |
 
 ## Rules
 
 - **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
 - **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
 - **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages and suggested sales. Profit on an approved sale is `ProceedsGbp − CostGbp`.
-- **Enums** (`Provider`, `AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
+- **Enums** (`FileFormat`, `AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
 - **An `ApprovedSales` row** comes from exactly one of a transaction or a company event (check constraint).
 - **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account, security or transaction through the user filter before linking to it. Isolation tests cover this.
 - **No cascade deletes.** An account or security with transactions can't be deleted.
@@ -157,7 +158,7 @@ erDiagram
 | Unique index | Why |
 |---|---|
 | `Accounts (UserId, Code)` | No duplicate codes |
-| `SecurityAliases (UserId, Provider, Name)` | A provider's name means one security |
+| `SecurityAliases (UserId, FileFormat, Name)` | A name in one file format means one security |
 | `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |

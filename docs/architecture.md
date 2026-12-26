@@ -2,7 +2,7 @@
 
 ## Containers and data flow
 
-A [C4 container diagram](https://c4model.com/diagrams/container). The numbers show the order data moves in for the planned [Trades module](modules/trades.md). The price provider is added in roadmap step 18.
+A [C4 container diagram](https://c4model.com/diagrams/container). The numbers show the order data moves in for the planned [Trades module](modules/trades.md). The price provider is added in roadmap step 17.
 
 ```mermaid
 C4Container

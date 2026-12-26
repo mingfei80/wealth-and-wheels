@@ -33,8 +33,10 @@ flowchart LR
 
 ### Accounts and privacy
 
-- An account has a short **code** (such as `T1`), a **name**, a provider (which file format it uses) and a type.
-- **The name is private.** The user types it in the app and can rename it at any time. It is stored only in the database, so nobody has to remember what a code means. The app shows both, for example "T1 · My first account".
+- An account has a short **code** (`A1`, `A2`, ...), a **name**, an optional **note**, a **file format** (`T1`, `T2`, ...) and a type.
+- **Several accounts can share one file format.** They share the reader, confirmed company names and company events. Transactions, average cost, P/L, approvals and cash stay separate.
+- **The name and note are private.** The user types them in the app and can change them at any time. They are stored only in the database, so nobody has to remember what a code means. The app shows both, for example "A1 · My first account".
+- **Full account numbers are not stored.** Nothing needs them. The last few digits can go in the note to tell accounts apart.
 - **Never name a broker in this repo**: not in code, docs, tests, branches, commits or PRs. File formats are called `T1`, `T2` and `T3`.
 - Company names, account details and broker files are never committed. Test files are made-up text inside the test code.
 - The import drops file headers (client name, client number) and removes account and card numbers from descriptions. File names are not stored, because some contain an account number.
@@ -42,7 +44,7 @@ flowchart LR
 ### Importing
 
 - The user picks an account and one or more files, then sees a preview before anything is saved: **new**, **already saved** (skipped) and **needs a decision**.
-- **A decision is needed for** an unknown company name, a row whose reference is already saved with different values, a date gap since the last import, or a number that doesn't fit the column. Numbers are never rounded silently.
+- **A decision is needed for** an unknown company name, a row whose reference is already saved with different values, a date gap since the last import, a file that seems to belong to another account (its fee rows name a different account type, or its references are already saved there), or a number that doesn't fit the column. Numbers are never rounded silently.
 - **Overlap is safe; gaps are not.** The next export should start on the last export's end date. The screen shows that date for each account **and file kind**, because some providers export more than one file per account, and one can be forgotten.
 - **Repeats** are found by the broker's reference. Rows without one are compared by content and counted: if a file has two identical rows for a day and one is saved, one is new.
 - **Files are sent as JSON** (the bytes as base64, with a size limit), not as a form upload. This keeps the [CSRF rule](../architecture.md#authentication) that endpoints accept only JSON.
@@ -50,7 +52,7 @@ flowchart LR
 
 ### File formats
 
-| Provider | Watch out for |
+| Format | Watch out for |
 |---|---|
 | T1 | Prices are in major units, in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. |
 | T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its dividends, interest, deposits, withdrawals and account fees are imported. |
@@ -60,7 +62,7 @@ flowchart LR
 
 ### Company names
 
-Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per provider. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
+Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per file format. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
 
 ### Company events
 
@@ -83,7 +85,7 @@ Splits, renames, mergers, buyouts, write-offs and delistings are recorded on one
 
 - Matching is **per account**. A combined view per company is for reading only.
 - **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Later buys change it only for the shares still held.
-- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates start in step 18, which adds FX rates.
+- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates start in step 17, which adds FX rates.
 - **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the profit at that price.
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.

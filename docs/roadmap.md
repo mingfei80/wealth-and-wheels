@@ -24,15 +24,14 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 08 | `trades-accounts` | Accounts with a code and a private name that can be changed: table, endpoints, screen, isolation tests. Adds a test that checks the [database naming rules](conventions.md#database). |
 | 09 | `trades-transactions` | `Securities`, `SecurityAliases` and `AccountTransactions` tables with 10-decimal quantities, prices and rates. Shared price converter. |
 | 10 | `trades-list` | Transactions screen with filters, and the manual entry form. |
-| 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the T1 reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
+| 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
 | 12 | `import-t2` | T2 reader, and confirming company names. |
-| 13 | `import-t3` | T3 reader, with personal details removed. |
-| 14 | `import-t4` | Extra row types for a second account that uses the T3 format. |
-| 15 | `company-events` | Company events screen, applying events to holdings, warnings. |
-| 16 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
-| 17 | `trades-history` | `GroupedTable` component, and History by year or by company. |
-| 18 | `trades-current` | Live prices, unrealised P/L, plan to sell. |
-| 19 | `trades-summary` | Cash, fees, interest and total return, and a check against the old spreadsheet. |
+| 13 | `import-t3` | T3 reader, with personal details removed. Two accounts share it, so it also warns when a file belongs to the other account. |
+| 14 | `company-events` | Company events screen, applying events to holdings, warnings. |
+| 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
+| 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
+| 17 | `trades-current` | Live prices, unrealised P/L, plan to sell. |
+| 18 | `trades-summary` | Cash, fees, interest and total return, and a check against the old spreadsheet. |
 
 ## Modules: planned later
 
