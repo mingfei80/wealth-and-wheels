@@ -33,6 +33,10 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Import">
+    <PackageVersion Include="CsvHelper" Version="34.1.0" />
+  </ItemGroup>
+
   <ItemGroup Label="OpenAPI">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <!-- Writes the OpenAPI document at build time; the web app's client is generated from it. -->
