@@ -794,7 +794,7 @@ export interface CreateSecurityRequest {
     isin?: string | undefined;
 }
 
-/** A transaction typed in by the user. AmountGbp is the total cash after fees and is always positive: the type says whether it came in or went out. */
+/** A transaction typed in by the user. The amount is the total after fees, always positive: the type gives the direction. */
 export interface CreateTransactionRequest {
     accountId: string;
     type: TransactionType;
