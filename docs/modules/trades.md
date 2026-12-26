@@ -1,55 +1,121 @@
-# Module 1: Trades (realized and unrealized P/L)
+# Module 1: Trades
 
-> **Draft.** This module is not planned yet. Requirements are confirmed in its own planning step after roadmap step 06 (see [../roadmap.md](../roadmap.md)).
+> **Planned, not built yet.** PRs are listed in [../roadmap.md](../roadmap.md). Tables: [trades-database.md](trades-database.md).
 
 ## Goal
 
-Record every buy and sell. For closed trades, show **realized** P/L. For open positions, fetch a live price and show **unrealized** P/L.
+Replace a hand-kept spreadsheet. Import broker files, match buys with sells, let the user approve the result, and show:
 
-Holdings span UK (LSE) and US markets, including investment trusts and funds. **GBP is the reporting currency**, and the native currency is shown too (for example, a US stock's USD P/L).
+- **History:** what was sold, and the profit or loss.
+- **Current:** what is still held, priced live.
+- **Summary:** deposits, withdrawals, fees, interest and total return.
 
-## Entity
+GBP is the reporting currency. All examples here are made up.
 
-`TradeRecord : IUserOwned`
+## How it works
 
-| Field | Type | Notes |
-|---|---|---|
-| `Id` | `Guid` | |
-| `UserId` | `string` | Set automatically; filtered globally |
-| `Ticker` | `string` | Provider symbol, e.g. `AAPL`, `SMT.L` |
-| `Currency` | `string` (ISO 4217) | Trade currency: `GBP` or `USD`. **Prices are stored in major units** (pounds, not pence). |
-| `Quantity` | `decimal` | Fractional shares allowed |
-| `BuyPrice` | `decimal` | Per share, in `Currency` |
-| `BuyDate` | `DateOnly` | |
-| `BuyFxRateToGbp` | `decimal` | 1 unit of `Currency` in GBP on `BuyDate`. Exactly 1 when `Currency` is GBP. |
-| `Fees` | `decimal` | Optional, in `Currency` |
-| `SellPrice` | `decimal?` | `null` means the position is still open |
-| `SellDate` | `DateOnly?` | |
-| `SellFxRateToGbp` | `decimal?` | |
+```mermaid
+flowchart LR
+    F[Broker file] --> P[Preview]
+    M[Manual entry] --> T[(Transactions)]
+    P -->|new rows| T
+    P -->|already saved| X[Skipped]
+    P -->|needs a decision| D[User decides]
+    D --> T
+    T --> E[Apply company events]
+    E --> S[Suggested sales]
+    E --> C[Current]
+    S -->|user approves| H[History, locked]
+    L[Live price and FX rate] --> C
+```
 
-A partial sale is recorded by splitting the lot into a sold record and an open record.
+## Rules
 
-## P/L rules
+### Brokers, accounts and privacy
 
-Native currency:
+- A **broker** has a code (`T1`, `T2`, ...) and a name. The code picks the file reader. A broker without a reader works too, with manual entry only.
+- An **account** belongs to one broker. It has a code (`A1`, `A2`, ...), a name, an optional note and a type.
+- **A broker can have several accounts.** They share the file reader, confirmed company names and company events. Transactions, average cost, P/L, approvals and cash stay separate.
+- **Names and notes are private.** The user types them in the app and can change them at any time. They are stored only in the database, so nobody has to remember what a code means. The app shows both, for example "A1 · My first account".
+- **Full account numbers are not stored.** Nothing needs them. The last few digits can go in the note to tell accounts apart.
+- **Never name a broker in this repo**: not in code, docs, tests, branches, commits or PRs. Use the codes.
+- Company names, account details and broker files are never committed. Test files are made-up text inside the test code.
+- The import drops file headers (client name, client number) and removes account and card numbers from descriptions. File names are not stored, because some contain an account number.
 
-- Realized: `(SellPrice − BuyPrice) × Quantity − Fees`
-- Unrealized: `(CurrentPrice − BuyPrice) × Quantity − Fees`
+### Importing
 
-GBP:
+- The user picks an account and one or more files, then sees a preview before anything is saved: **new**, **already saved** (skipped) and **needs a decision**.
+- **A decision is needed for** an unknown company name, a row whose reference is already saved with different values, a date gap since the last import, a file that seems to belong to another account (its fee rows name a different account type, or its references are already saved there), or a number that doesn't fit the column. Numbers are never rounded silently.
+- **Overlap is safe; gaps are not.** The next export should start on the last export's end date. The screen shows that date for each account **and file kind**, because some providers export more than one file per account, and one can be forgotten.
+- **Repeats** are found by the broker's reference. Rows without one are compared by content and counted: if a file has two identical rows for a day and one is saved, one is new.
+- **Files are sent as JSON** (the bytes as base64, with a size limit), not as a form upload. This keeps the [CSRF rule](../architecture.md#authentication) that endpoints accept only JSON.
+- Imports can happen at any interval. Everything works from transaction dates, not import dates.
 
-- Cost in GBP: `BuyPrice × Quantity × BuyFxRateToGbp`
-- Value in GBP: `Price × Quantity × FxRateToGbp` (the sell FX rate, or today's rate)
-- **P/L in GBP:** `Value in GBP − Cost in GBP − Fees in GBP`
+### File formats
 
-The GBP P/L is split into two parts so the effect of currency moves on US holdings is visible:
+| Broker | Watch out for |
+|---|---|
+| T1 | Prices are in major units, in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. |
+| T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its dividends, interest, deposits, withdrawals and account fees are imported. |
+| T3 | Latin-1 text, with a header block above the columns. Prices are in pence, also for US shares. Fees aren't listed: they are the difference between the total and price × quantity. Splits and delistings are missing. Transfers between the capital and income accounts cancel out and are skipped; one without its other half means a file is missing, so the import warns. |
 
-- **Price effect:** `(Price − BuyPrice) × Quantity × BuyFxRateToGbp`
-- **FX effect:** `Price × Quantity × (FxRateToGbp − BuyFxRateToGbp)`
+**One price converter** is shared by all readers and the live price provider. The caller states the unit (pence, cents, pounds, dollars); it is never guessed from the size of the number. Prices are stored in major units.
 
-Totals are calculated **in the API**: the free DataGrid has no aggregation (see [../frontend.md](../frontend.md)).
+### Company names
 
-## Price provider
+Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per broker. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
+
+### Company events
+
+Splits, renames, mergers, buyouts, write-offs and delistings are recorded on one screen. **The original trades are never edited**; events are applied when holdings are calculated.
+
+| Event | Effect |
+|---|---|
+| Split (20 for 1) | Earlier quantities × 20 and prices ÷ 20. The cost doesn't change. |
+| Rename | Adds a name. Nothing else changes. |
+| Merger | The shares and their cost move to another security. |
+| Buyout | Treated as a sale at the cash received. |
+| Write-off | Treated as a sale at £0. |
+| Delisted | Records the date and stops live pricing. The holding stays open until it is sold, bought out or written off. |
+
+- The screen shows the effect before saving.
+- Where a file contains an event (T2 lists a split as two zero-price rows), the import suggests it instead of saving trades.
+- The app warns when more shares are sold than are held, or when a buyout is paid but the shares are still open.
+
+### Profit and loss
+
+- Matching is **per account**. A combined view per company is for reading only.
+- **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Later buys change it only for the shares still held.
+- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates start in step 17, which adds FX rates.
+- **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the profit at that price.
+
+Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
+
+### Dividends
+
+A dividend is saved once and shown in two ways:
+
+- **By year:** dividends paid in that year, next to that year's sale profits.
+- **By company:** sale P/L + dividends = total P/L.
+
+Example: bought for £100, four dividends of £5, sold for £80. Sale P/L is −£20, dividends are +£20, and the total is £0.
+
+### Approving and locking
+
+```mermaid
+stateDiagram-v2
+    [*] --> Suggested: sale found
+    Suggested --> Approved: user approves
+    Approved --> NeedsReview: a later change affects it
+    NeedsReview --> Approved: user approves again
+```
+
+- Suggestions are calculated and not stored. Approving stores the figures.
+- Sales are approved one at a time, or all sales in a year that have no warnings. Older sales of the same holding come first.
+- A year can be locked once every account is imported past 31 December. In a locked year nothing changes until the user unlocks it; a late import that affects it is flagged.
+- Years are calendar years. Dates are stored, so a UK tax-year view can be added later.
+
+### Live prices
 
 ```csharp
 public interface IPriceProvider
@@ -60,12 +126,30 @@ public interface IPriceProvider
 public sealed record Quote(string Ticker, decimal Price, string Currency, DateTimeOffset AsOf);
 ```
 
-- **First implementation: Yahoo Finance.** It needs no API key and covers LSE (`.L` suffix), US tickers and FX pairs (`GBPUSD=X`). It's an unofficial API and may break, so it stays behind the interface and can be swapped out.
-- **Pence trap.** LSE quotes are usually in **GBp / GBX (pence)**. The provider must convert GBp to GBP by dividing by 100 and return `Currency = "GBP"`. A unit test covers this.
-- **Caching:** `IMemoryCache`, about 5–15 minutes per ticker during market hours. Calls go through `Microsoft.Extensions.Http.Resilience` (retry and timeout).
-- If a quote isn't available, show the last known price with its `AsOf` time. If there is none, show "price unavailable". Never show 0.
-- **Later:** an ISIN-based fallback for OEIC / unit-trust funds that Yahoo doesn't cover.
+- **First implementation: Yahoo Finance.** It is unofficial and may break, so it stays behind the interface. Check its coverage before building on it.
+- Prices are cached for about 15 minutes. If there is no quote, show the last known price and its time, or "price unavailable". Never show 0.
+- A price can be typed in, for funds and delisted shares.
 
-## Planned slices
+## Real data and backups
 
-`CreateTrade`, `UpdateTrade`, `DeleteTrade`, `SellTrade`, `GetTrades` (paged), `GetPortfolioSummary` (totals: native and GBP, price and FX effect).
+- **For now, real files are imported into the development database**, by the user. A live database is set up later, as its own step. Tests always use made-up data in a throwaway database.
+- The development database lives in a container volume. **Never delete or reset that volume**: files can be imported again, but approvals, manual entries and company events would be lost.
+- Back up the database before each import, before unlocking a year, and before a migration that changes existing tables. Keep a backup and the original broker files, encrypted, on another drive or in the cloud.
+
+## Screens
+
+| Screen | Contents |
+|---|---|
+| Accounts | Add and rename brokers and their accounts, and see the date each account is imported up to |
+| Transactions | Free MUI data grid with filters. "Add" opens a form for manual entry. Correcting an imported row keeps the original values. |
+| Import | Files, preview, decisions |
+| Company events | List, add, edit, delete, warnings |
+| History | Grouped by year, by company, or by the year a holding was fully sold (to compare with the old spreadsheet). Filters: year, account, company. Shows percent and days held. |
+| Current | Live price, plan to sell, dividends so far, percent and days held |
+| Summary | Cash in and out, fees, interest, total return |
+
+History and Current share a `GroupedTable` component built on free MUI `Table` and `Collapse`. The API does all calculations; React only displays them.
+
+## Not planned now
+
+Broker APIs, watch lists, pensions and tax reports.

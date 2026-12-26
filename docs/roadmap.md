@@ -14,8 +14,27 @@ We work **one PR at a time**. A PR is merged before the next one starts. Only wh
 | 06a | `api-client-a` | OpenAPI document written at build time, NSwag-generated TypeScript client with a CI check that it is up to date, react-query setup. |
 | 06b | `api-client-b` | Login page, signed-in user, protected pages, logout. (The login page moved here from 05, so it uses the generated client from the start.) |
 
+## Module 1: Trades
+
+Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](modules/trades-database.md). Later steps may change as earlier ones are built, and any step over the size budget is split.
+
+| # | Branch | Scope |
+|---|---|---|
+| 07 | `trades-plan` | This plan, the table design, and `.csv` / Excel files blocked from Git. **No code.** |
+| 08 | `trades-accounts` | Brokers and their accounts, each with a code and a private name that can be changed: tables, endpoints, screen, isolation tests. Adds a test that checks the [database naming rules](conventions.md#database). |
+| 09 | `trades-transactions` | `Securities`, `SecurityAliases` and `AccountTransactions` tables with 10-decimal quantities, prices and rates. Shared price converter. |
+| 10 | `trades-list` | Transactions screen with filters, and the manual entry form. |
+| 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
+| 12 | `import-t2` | T2 reader, and confirming company names. |
+| 13 | `import-t3` | T3 reader, with personal details removed. Two accounts share it, so it also warns when a file belongs to the other account. |
+| 14 | `company-events` | Company events screen, applying events to holdings, warnings. |
+| 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
+| 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
+| 17 | `trades-current` | Live prices, unrealised P/L, plan to sell. |
+| 18 | `trades-summary` | Cash, fees, interest and total return, and a check against the old spreadsheet. |
+
 ## Modules: planned later
 
-Trades, Expenses and Vehicles are **not planned yet**. The module docs ([trades](modules/trades.md), [expenses](modules/expenses.md), [vehicles](modules/vehicles.md)) are early drafts.
+Expenses and Vehicles are **not planned yet**. The module docs ([expenses](modules/expenses.md), [vehicles](modules/vehicles.md)) are early drafts.
 
-After step 06, each module gets its own planning step: requirements are confirmed, its doc is updated, and its PRs are added to this table. Only then does building start.
+Each module gets its own planning step: requirements are confirmed, its doc is updated, and its PRs are added to this page. Only then does building start.

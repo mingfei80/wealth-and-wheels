@@ -39,6 +39,10 @@ secrets.json
 # Root-anchored: on Windows, git ignores case, so a bare "data/" would also hide code folders named Data/.
 /data/
 /imports/
+*.csv
+*.xls
+*.xlsx
+*.xlsm
 *.ofx
 *.qif
 *.bak
