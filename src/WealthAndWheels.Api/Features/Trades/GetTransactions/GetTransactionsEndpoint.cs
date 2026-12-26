@@ -42,8 +42,10 @@ public sealed class GetTransactionsEndpoint : IEndpoint
             .Take(request.PageSize)
             .Select(transaction => new TransactionResponse(
                 transaction.Id,
+                transaction.AccountId,
                 transaction.Account.Code,
                 transaction.Account.Name,
+                transaction.SecurityId,
                 transaction.Security!.Name,
                 transaction.Type,
                 transaction.TradeDate,
@@ -53,7 +55,8 @@ public sealed class GetTransactionsEndpoint : IEndpoint
                 transaction.DisplayPriceUsd,
                 transaction.FeesGbp,
                 transaction.AmountGbp,
-                transaction.Note))
+                transaction.Note,
+                transaction.SourceReference == null && transaction.RowHash == null))
             .ToListAsync(cancellationToken);
 
         var totalCount = await transactions.CountAsync(cancellationToken);

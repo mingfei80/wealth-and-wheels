@@ -5,6 +5,78 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/trades/transactions/{id}": {
+      "put": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "UpdateTransaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "DeleteTransaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trades/brokers/{id}": {
       "put": {
         "tags": [
@@ -1015,8 +1087,10 @@
       "TransactionResponse": {
         "required": [
           "id",
+          "accountId",
           "accountCode",
           "accountName",
+          "securityId",
           "securityName",
           "type",
           "tradeDate",
@@ -1026,11 +1100,16 @@
           "displayPriceUsd",
           "feesGbp",
           "amountGbp",
-          "note"
+          "note",
+          "isManual"
         ],
         "type": "object",
         "properties": {
           "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
             "type": "string",
             "format": "uuid"
           },
@@ -1039,6 +1118,11 @@
           },
           "accountName": {
             "type": "string"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "securityName": {
             "type": "string",
@@ -1081,6 +1165,9 @@
           "note": {
             "type": "string",
             "nullable": true
+          },
+          "isManual": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
