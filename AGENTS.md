@@ -8,9 +8,10 @@ This repository is **public**. Never commit:
 
 - Personal data about household members: names, emails, addresses, account or card numbers, real holdings, amounts or statement extracts.
 - Exception: the **author credit** (name and GitHub link in `README.md` and `LICENSE`) is intended. Keep it, and never add an email address to it.
+- Broker or bank names. File formats have codes (`T1`, `T2`, ...); see [docs/modules/trades.md](docs/modules/trades.md).
 - Machine details: local file paths, machine or SQL instance names, usernames.
 - Secrets: connection strings, passwords, API keys. These live in .NET **user-secrets** (or environment variables) only.
-- Real import files (`*.csv`, `*.ofx`, `*.qif`) or database files.
+- Real import files (`*.csv`, `*.xlsx`, `*.ofx`, `*.qif`) or database files.
 
 Examples, seed data and test fixtures must use **made-up** data. Before committing, check the diff for anything that looks personal.
 
@@ -39,7 +40,7 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 - **Every user-owned entity implements `IUserOwned`.** The named query filter `AppDbContext.UserOwnedFilter` scopes every query to the signed-in user. Never bypass it with `IgnoreQueryFilters()` unless a code comment explains why. Never set `UserId` yourself: `SaveChanges` does it.
 - **Register entities with an `IEntityTypeConfiguration<T>` class** in the Api project. `AppDbContext` picks them up automatically; don't edit `OnModelCreating` for each entity.
 - **Each new user-owned entity gets an isolation test**: user B can't read it, and can't change it.
-- **Money and quantities are `decimal`**, never `float` or `double`. The database maps them as `decimal(18,6)`.
+- **Money and quantities are `decimal`**, never `float` or `double`. The database maps them as `decimal(18,6)` by default; trade quantities, prices and FX rates use `decimal(28,10)` ([docs/modules/trades-database.md](docs/modules/trades-database.md)).
 - **List endpoints page** (`page`, `pageSize`, `sortBy`, `sortDirection`).
 - Validation uses FluentValidation, mapping uses Riok.Mapperly, and CSV parsing uses CsvHelper.
 
@@ -60,6 +61,7 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 ## Database safety
 
 - Development and tests use the **containerised** SQL Server that Aspire / Testcontainers start (Podman or Docker).
+- The development database may hold the user's **real data**. Never delete or reset it or its container volume, and never copy its contents into code, tests, docs, logs or PRs.
 - The **live** database is a separately installed SQL Server. Agents must **never** connect to it, run migrations against it, or change its connection settings.
 - Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script ([docs/architecture.md](docs/architecture.md#applying-migrations-to-the-live-database)).
 - `dotnet build` starts the API to write its OpenAPI document. Startup work that touches a database must stay inside the `IsDescribingApi` check in `Program.cs`, so a build never connects to one.
@@ -75,9 +77,11 @@ Full detail: [docs/frontend.md](docs/frontend.md).
 
 ## Naming and style
 
-Full detail: [docs/conventions.md](docs/conventions.md). Linters enforce these, so a build or lint failure means the rule was broken.
+Full detail: [docs/conventions.md](docs/conventions.md). Linters enforce the C# and TypeScript rules, so a build or lint failure means a rule was broken.
 
 - C#: `PascalCase` types and members, `_camelCase` private fields, `I` prefix on interfaces, `Async` suffix on async methods.
+- Database: one schema per module and plural tables (`trades.Accounts`), set with `ToTable` in the entity configuration.
+- Diagrams: Mermaid only. One C4 container diagram for the app, one table diagram per module. Update them in the same PR as the change.
 - TypeScript: `PascalCase.tsx` components, `useCamelCase.ts` hooks, booleans prefixed with `is` / `has` / `should` / `can`.
 
 ## Pull requests

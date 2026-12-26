@@ -1,0 +1,166 @@
+# Trades: database design
+
+> **Planned.** Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+
+This page describes structure only. Never add real names, holdings or amounts to it.
+
+## Diagram
+
+All tables are in the `trades` schema, for example `trades.Accounts`. Names follow [../conventions.md](../conventions.md#database). Every table except `FxRates` also has a `UserId` and implements `IUserOwned`.
+
+```mermaid
+erDiagram
+    Accounts ||--o{ ImportBatches : "has"
+    Accounts ||--o{ AccountTransactions : "has"
+    ImportBatches |o--o{ AccountTransactions : "adds"
+    Securities ||--o{ SecurityAliases : "is known as"
+    Securities |o--o{ AccountTransactions : "is traded in"
+    Securities ||--o{ CompanyEvents : "has"
+    Securities ||--o{ SecurityPrices : "has"
+    Accounts |o--o{ CompanyEvents : "limits"
+    Accounts ||--o{ ApprovedSales : "has"
+    Securities ||--o{ ApprovedSales : "has"
+    AccountTransactions |o--o| ApprovedSales : "is approved as"
+    CompanyEvents |o--o| ApprovedSales : "is approved as"
+    Accounts ||--o{ SellPlans : "has"
+    Securities ||--o{ SellPlans : "has"
+
+    Accounts {
+        guid Id PK
+        string Code
+        string Name "private, can be renamed"
+        string Provider
+        string AccountType
+    }
+    ImportBatches {
+        guid Id PK
+        guid AccountId FK
+        string FileKind
+        string FileHash
+        date PeriodStartDate
+        date PeriodEndDate
+        datetimeoffset ImportedAt
+    }
+    AccountTransactions {
+        guid Id PK
+        guid AccountId FK
+        guid SecurityId FK "null for cash rows"
+        guid ImportBatchId FK "null if manual"
+        string Type
+        date TradeDate
+        date SettleDate "optional"
+        decimal Quantity "optional"
+        decimal UnitPrice "optional, major units"
+        string PriceCurrency "optional"
+        decimal DisplayPriceUsd "optional, typed in, display only"
+        decimal FxRateToGbp "optional"
+        decimal FeesGbp
+        decimal AmountGbp "signed, after fees"
+        string SourceReference "optional"
+        string RowHash "optional"
+        string OriginalValues "set when corrected"
+        string Note "optional"
+    }
+    Securities {
+        guid Id PK
+        string Name
+        string Ticker "optional"
+        string Isin "optional"
+        string QuoteCurrency
+        date DelistedDate "optional"
+    }
+    SecurityAliases {
+        guid Id PK
+        guid SecurityId FK
+        string Provider
+        string Name
+    }
+    CompanyEvents {
+        guid Id PK
+        guid SecurityId FK
+        guid AccountId FK "null means all accounts"
+        string Type
+        date EffectiveDate
+        decimal SharesBefore "optional"
+        decimal SharesAfter "optional"
+        guid NewSecurityId FK "mergers only"
+        guid CashAccountTransactionId FK "buyouts only"
+        string Note "optional"
+    }
+    ApprovedSales {
+        guid Id PK
+        guid AccountId FK
+        guid SecurityId FK
+        guid AccountTransactionId FK "or CompanyEventId"
+        guid CompanyEventId FK "or AccountTransactionId"
+        date SaleDate
+        decimal Quantity
+        decimal ProceedsGbp
+        decimal CostGbp
+        int DaysHeld
+        datetimeoffset ApprovedAt
+        bool NeedsReview
+    }
+    YearLocks {
+        guid Id PK
+        int Year
+        datetimeoffset LockedAt
+    }
+    SellPlans {
+        guid Id PK
+        guid AccountId FK
+        guid SecurityId FK
+        decimal TargetPrice
+        string Currency
+    }
+    SecurityPrices {
+        guid Id PK
+        guid SecurityId FK
+        decimal Price
+        string Currency
+        datetimeoffset QuotedAt
+        string Source
+    }
+    FxRates {
+        guid Id PK
+        string Currency
+        date RateDate
+        decimal RateToGbp
+    }
+```
+
+## What each table is for
+
+| Table | Purpose | Added in step |
+|---|---|---|
+| `Accounts` | One broker account: its code, and the private name the user gives it | 08 |
+| `Securities`, `SecurityAliases` | One company or fund, and what each provider calls it | 09 |
+| `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals | 09 |
+| `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
+| `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 15 |
+| `ApprovedSales` | The saved result of a sale the user approved | 16 |
+| `YearLocks` | A year that can't be changed | 16 |
+| `SecurityPrices`, `FxRates` | Last known and typed-in prices, and daily exchange rates | 18 |
+| `SellPlans` | The user's target sell price | 18 |
+
+## Rules
+
+- **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
+- **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
+- **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages and suggested sales. Profit on an approved sale is `ProceedsGbp − CostGbp`.
+- **Enums** (`Provider`, `AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
+- **An `ApprovedSales` row** comes from exactly one of a transaction or a company event (check constraint).
+- **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account, security or transaction through the user filter before linking to it. Isolation tests cover this.
+- **No cascade deletes.** An account or security with transactions can't be deleted.
+- **`FxRates`** is public market data with no owner, so it's shared by all users.
+
+| Unique index | Why |
+|---|---|
+| `Accounts (UserId, Code)` | No duplicate codes |
+| `SecurityAliases (UserId, Provider, Name)` | A provider's name means one security |
+| `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
+| `YearLocks (UserId, Year)` | A year is locked once |
+| `FxRates (Currency, RateDate)` | One rate per currency per day |
+| `SellPlans (AccountId, SecurityId)` | One target per holding |
+
+`AccountTransactions` has a normal, **non-unique** index on `(AccountId, SourceReference)` and on `(AccountId, RowHash)`. Two genuine rows can be identical, so the import counts repeats instead of the database rejecting them.

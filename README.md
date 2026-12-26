@@ -30,6 +30,7 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
 | [docs/conventions.md](docs/conventions.md) | Naming and linting rules (C# and TypeScript) |
 | [docs/frontend.md](docs/frontend.md) | React structure and MUI usage rules |
 | [docs/modules/trades.md](docs/modules/trades.md) | Trades module design |
+| [docs/modules/trades-database.md](docs/modules/trades-database.md) | Trades table design, with a diagram |
 | [docs/modules/expenses.md](docs/modules/expenses.md) | Expenses module design |
 | [docs/modules/vehicles.md](docs/modules/vehicles.md) | Vehicles module (future) |
 | [docs/pr-workflow.md](docs/pr-workflow.md) | One PR at a time, the size budget, and splitting big steps |

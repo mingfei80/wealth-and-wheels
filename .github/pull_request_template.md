@@ -19,4 +19,4 @@
 - [ ] Only free MUI packages are used (no `*-pro` / `*-premium`)
 - [ ] New user-owned entities implement `IUserOwned`, and isolation is tested
 - [ ] No personal data, real statements, local paths or secrets in the diff
-- [ ] Docs are updated if behaviour or conventions changed
+- [ ] Docs and diagrams are updated if behaviour or conventions changed

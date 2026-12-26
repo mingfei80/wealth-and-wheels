@@ -1,5 +1,35 @@
 # Architecture
 
+## Containers and data flow
+
+A [C4 container diagram](https://c4model.com/diagrams/container). The numbers show the order data moves in for the planned [Trades module](modules/trades.md). The price provider is added in roadmap step 18.
+
+```mermaid
+C4Container
+    title Wealth and Wheels: containers and data flow
+
+    Person(user, "Household member", "Imports files, approves sales")
+    System_Ext(broker, "Broker websites", "Export transaction files")
+
+    System_Boundary(app, "Wealth and Wheels") {
+        Container(web, "Web app", "React, TypeScript, MUI", "Shows the data. No calculations.")
+        Container(api, "API", "ASP.NET Core, .NET 10", "Reads files, matches sales, calculates P/L")
+        ContainerDb(db, "Database", "SQL Server", "Transactions, events, approved sales")
+    }
+
+    System_Ext(prices, "Price provider", "Live prices and FX rates")
+
+    Rel(user, broker, "1. Downloads files")
+    Rel(user, web, "2. Uploads files, approves", "HTTPS")
+    Rel(web, api, "3. Sends files and decisions, gets results", "JSON")
+    Rel(api, db, "4. Saves and reads", "EF Core")
+    Rel(api, prices, "5. Gets prices and rates", "HTTPS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
+
+In development, Aspire starts all three containers. The web app never talks to the database or the price provider directly.
+
 ## Solution layout (target)
 
 ```
@@ -90,6 +120,7 @@ protected override void ConfigureConventions(ModelConfigurationBuilder builder)
 ```
 
 - Prices, quantities, amounts and FX rates are all `decimal`.
+- Trade quantities, prices and FX rates override the default with `decimal(28,10)` in their entity configuration ([modules/trades-database.md](modules/trades-database.md)).
 - Each amount is stored next to its **currency code** (see [modules/trades.md](modules/trades.md)).
 
 ## Authentication
