@@ -13,17 +13,20 @@ interface FormDialogProps {
   children: ReactNode;
   error: Error | null;
   isSaving: boolean;
+  /** The text on the main button. */
+  submitLabel?: string;
   /** Called with a function that reads a field by its name. */
   onSubmit: (getValue: (field: string) => string) => void;
   onClose: () => void;
 }
 
-/** A dialog with a form, Cancel and Save. Render it only while it is open, so each use starts fresh. */
+/** A dialog with a form, Cancel and a main button. Render it only while it is open, so each use starts fresh. */
 export function FormDialog({
   title,
   children,
   error,
   isSaving,
+  submitLabel = 'Save',
   onSubmit,
   onClose,
 }: FormDialogProps) {
@@ -49,7 +52,7 @@ export function FormDialog({
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained" loading={isSaving}>
-            Save
+            {submitLabel}
           </Button>
         </DialogActions>
       </form>
