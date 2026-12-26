@@ -2,10 +2,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
-import { TransactionType, type SecurityResponse } from '../../../api/generated/client';
+import { TransactionType } from '../../../api/generated/client';
 import type { TransactionFilters } from '../api/useTransactions';
 import { AccountSelect } from './AccountSelect';
-import { SecurityPicker } from './SecurityPicker';
+import { SecurityPicker, type SecurityOption } from './SecurityPicker';
 
 interface TransactionFilterBarProps {
   filters: TransactionFilters;
@@ -13,7 +13,7 @@ interface TransactionFilterBarProps {
 }
 
 export function TransactionFilterBar({ filters, onChange }: TransactionFilterBarProps) {
-  const [security, setSecurity] = useState<SecurityResponse | null>(null);
+  const [security, setSecurity] = useState<SecurityOption | null>(null);
 
   return (
     <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap' }}>

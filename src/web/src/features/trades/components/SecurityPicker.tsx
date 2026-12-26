@@ -4,9 +4,12 @@ import { useState } from 'react';
 import type { SecurityResponse } from '../../../api/generated/client';
 import { useSecurities } from '../api/useSecurities';
 
+/** The parts of a company the picker needs. */
+export type SecurityOption = Pick<SecurityResponse, 'id' | 'name'>;
+
 interface SecurityPickerProps {
-  value: SecurityResponse | null;
-  onChange: (security: SecurityResponse | null) => void;
+  value: SecurityOption | null;
+  onChange: (security: SecurityOption | null) => void;
   isRequired?: boolean;
 }
 
@@ -16,7 +19,7 @@ export function SecurityPicker({ value, onChange, isRequired = false }: Security
   const { data: securities = [], isFetching } = useSecurities(search);
 
   return (
-    <Autocomplete
+    <Autocomplete<SecurityOption>
       value={value}
       onChange={(_event, security) => {
         onChange(security);
