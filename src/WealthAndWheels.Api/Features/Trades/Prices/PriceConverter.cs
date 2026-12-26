@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WealthAndWheels.Api.Features.Trades.Prices;
 
 /// <summary>
@@ -16,6 +18,7 @@ public static class PriceConverter
     };
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<PriceUnit>))]
 public enum PriceUnit
 {
     Pounds,
