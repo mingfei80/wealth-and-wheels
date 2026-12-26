@@ -1,4 +1,5 @@
 import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { DataGrid, type GridSortModel } from '@mui/x-data-grid';
@@ -6,10 +7,12 @@ import { useState } from 'react';
 import { SortDirection } from '../../../api/generated/client';
 import { useTransactions, type TransactionFilters } from '../api/useTransactions';
 import { TRANSACTION_COLUMNS } from './transactionColumns';
+import { TransactionDialog } from './TransactionDialog';
 import { TransactionFilterBar } from './TransactionFilterBar';
 
 /** Every transaction, newest first. The API filters, sorts and pages. */
 export function TransactionsPage() {
+  const [isAdding, setIsAdding] = useState(false);
   const [filters, setFilters] = useState<TransactionFilters>({});
   const [paging, setPaging] = useState({ page: 0, pageSize: 25 });
   const [sorting, setSorting] = useState<GridSortModel>([{ field: 'tradeDate', sort: 'desc' }]);
@@ -25,9 +28,19 @@ export function TransactionsPage() {
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h4" component="h1">
-        Transactions
-      </Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="h4" component="h1">
+          Transactions
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={() => {
+            setIsAdding(true);
+          }}
+        >
+          Add
+        </Button>
+      </Stack>
       <TransactionFilterBar
         filters={filters}
         onChange={(changed) => {
@@ -55,6 +68,13 @@ export function TransactionsPage() {
         localeText={{ noRowsLabel: 'No transactions' }}
         sx={{ minHeight: 300 }}
       />
+      {isAdding && (
+        <TransactionDialog
+          onClose={() => {
+            setIsAdding(false);
+          }}
+        />
+      )}
     </Stack>
   );
 }
