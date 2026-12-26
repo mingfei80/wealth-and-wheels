@@ -270,6 +270,99 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.ToTable("Accounts", "trades");
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.AccountTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AmountGbp")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal?>("DisplayPriceUsd")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<decimal>("FeesGbp")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal?>("FxRateToGbp")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("OriginalValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PriceCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<string>("RowHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid?>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("SettleDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly>("TradeDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("AccountId", "RowHash");
+
+                    b.HasIndex("AccountId", "SourceReference");
+
+                    b.ToTable("AccountTransactions", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccountTransactions_FeesAreNotNegative", "[FeesGbp] >= 0");
+
+                            t.HasCheckConstraint("CK_AccountTransactions_PriceHasCurrency", "[UnitPrice] IS NULL OR [PriceCurrency] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_AccountTransactions_QuantityIsPositive", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_AccountTransactions_TradeHasSecurityAndQuantity", "[Type] NOT IN ('Buy', 'Sell') OR ([SecurityId] IS NOT NULL AND [Quantity] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Broker", b =>
                 {
                     b.Property<Guid>("Id")
@@ -299,6 +392,79 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Brokers", "trades");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Security", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("DelistedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Isin")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("QuoteCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("Ticker")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Securities", "trades");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityAlias", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BrokerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("BrokerId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("SecurityAliases", "trades");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -361,9 +527,43 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.AccountTransaction", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
+                        .WithMany()
+                        .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityAlias", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Broker", null)
+                        .WithMany()
+                        .HasForeignKey("BrokerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
+                        .WithMany("Aliases")
+                        .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Broker", b =>
                 {
                     b.Navigation("Accounts");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Security", b =>
+                {
+                    b.Navigation("Aliases");
                 });
 #pragma warning restore 612, 618
         }
