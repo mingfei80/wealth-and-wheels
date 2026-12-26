@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 and 09). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 11). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -145,7 +145,7 @@ erDiagram
 | `Accounts` | One account at a broker: its code, and the private name the user gives it | 08 |
 | `Securities`, `SecurityAliases` | One company or fund, and what each broker calls it | 09 |
 | `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals | 09 |
-| `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. Adds `ImportBatchId` to `AccountTransactions`. | 11 |
+| `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
 | `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
 | `ApprovedSales` | The saved result of a sale the user approved | 15 |
 | `YearLocks` | A year that can't be changed | 15 |

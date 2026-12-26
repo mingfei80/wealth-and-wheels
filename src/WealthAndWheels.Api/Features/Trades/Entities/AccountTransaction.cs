@@ -19,6 +19,9 @@ public sealed class AccountTransaction : IUserOwned
 
     public Security? Security { get; set; }
 
+    /// <summary>The imported file this came from. Null when typed in by hand.</summary>
+    public Guid? ImportBatchId { get; set; }
+
     public TransactionType Type { get; set; }
 
     public DateOnly TradeDate { get; set; }

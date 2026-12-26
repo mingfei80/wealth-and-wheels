@@ -31,9 +31,13 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 10d | `trades-list-d` | Form to add a transaction by hand, and a new company from it. |
 | 10e | `trades-list-e` | Change and delete transactions that were typed in by hand (API). |
 | 10f | `trades-list-f` | Edit and delete buttons on the Transactions screen. |
-| 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
-| 12 | `import-t2` | T2 reader, and confirming company names. |
-| 13 | `import-t3` | T3 reader, with personal details removed. Two accounts share it, so it also warns when a file belongs to the other account. |
+| 11a | `import-t1-a` | Import table, and what every file reader returns. |
+| 11b | `import-t1-b` | `T1` file reader. |
+| 11c | `import-t1-c` | Preview of an import (API): repeat detection and gap warnings. Nothing is saved. |
+| 11d | `import-t1-d` | Save an import (API). |
+| 11e | `import-t1-e` | Import screen, and a script to back up the development database. First real import, into the development database, by the user. |
+| 12 | `import-t3` | T3 reader, with personal details removed, and confirming company names. Two accounts share it, so it also warns when a file belongs to the other account. It has the most history, so it is the best check against the old spreadsheet. |
+| 13 | `import-t2` | T2 reader. |
 | 14 | `company-events` | Company events screen, applying events to holdings, warnings. |
 | 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
 | 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
