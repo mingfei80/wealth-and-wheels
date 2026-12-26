@@ -295,6 +295,9 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .HasPrecision(28, 10)
                         .HasColumnType("decimal(28,10)");
 
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -342,6 +345,8 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
 
                     b.HasIndex("SecurityId");
 
@@ -392,6 +397,51 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Brokers", "trades");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("FileKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("PeriodEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ImportBatches", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_ImportBatches_PeriodIsInOrder", "[PeriodStartDate] <= [PeriodEndDate]");
+                        });
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Security", b =>
@@ -529,16 +579,34 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.AccountTransaction", b =>
                 {
-                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", null)
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.ImportBatch", null)
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", "Security")
                         .WithMany()
                         .HasForeignKey("SecurityId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Security");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ImportBatch", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityAlias", b =>

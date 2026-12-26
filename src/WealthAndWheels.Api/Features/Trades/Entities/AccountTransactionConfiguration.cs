@@ -36,6 +36,9 @@ public sealed class AccountTransactionConfiguration : IEntityTypeConfiguration<A
         builder.HasOne(transaction => transaction.Security).WithMany()
             .HasForeignKey(transaction => transaction.SecurityId).OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne<ImportBatch>().WithMany()
+            .HasForeignKey(transaction => transaction.ImportBatchId).OnDelete(DeleteBehavior.Restrict);
+
         // Not unique: two genuine rows can be identical, so the import counts repeats instead.
         builder.HasIndex(transaction => new { transaction.AccountId, transaction.SourceReference });
         builder.HasIndex(transaction => new { transaction.AccountId, transaction.RowHash });

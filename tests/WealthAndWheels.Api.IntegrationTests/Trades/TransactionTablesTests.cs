@@ -97,6 +97,10 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
     public async Task AnotherUser_CannotReadOrChangeTransactions() =>
         await ShouldBeIsolatedAsync<AccountTransaction>();
 
+    [Fact]
+    public async Task AnotherUser_CannotReadOrChangeImportBatches() =>
+        await ShouldBeIsolatedAsync<ImportBatch>();
+
     private async Task ShouldBeIsolatedAsync<TEntity>() where TEntity : class, IUserOwned
     {
         await SeedAsync();
@@ -131,10 +135,20 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
         dbContext.Add(account);
         dbContext.Add(new SecurityAlias { SecurityId = security.Id, BrokerId = broker.Id, Name = "EXAMPLE PLC ORD" });
 
+        var batch = new ImportBatch
+        {
+            AccountId = account.Id,
+            FileHash = "made-up",
+            PeriodStartDate = new DateOnly(2025, 1, 1),
+            PeriodEndDate = new DateOnly(2025, 1, 31),
+        };
+        dbContext.Add(batch);
+
         var transaction = new AccountTransaction
         {
             AccountId = account.Id,
             SecurityId = security.Id,
+            ImportBatchId = batch.Id,
             Type = TransactionType.Buy,
             TradeDate = new DateOnly(2025, 1, 2),
             Quantity = 10m,
