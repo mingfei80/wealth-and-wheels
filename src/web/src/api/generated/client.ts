@@ -212,6 +212,57 @@ export class TradesClient {
     }
 
     /**
+     * @return OK
+     */
+    previewImport(body: ImportRequest, signal?: AbortSignal): Promise<ImportPreviewResponse> {
+        let url_ = this.baseUrl + "/api/trades/imports/preview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreviewImport(_response);
+        });
+    }
+
+    protected processPreviewImport(response: Response): Promise<ImportPreviewResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ImportPreviewResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ImportPreviewResponse>(null as any);
+    }
+
+    /**
      * @param page (optional) 
      * @param pageSize (optional) 
      * @param sortBy (optional) 
@@ -829,6 +880,36 @@ export interface HttpValidationProblemDetails {
     errors?: { [key: string]: string[]; };
 }
 
+/** The content is base64 in JSON, not a form upload (docs/architecture.md#authentication). */
+export interface ImportFile {
+    name: string;
+    content: string;
+}
+
+/** Dates between two files that no file covers. */
+export interface ImportGap {
+    afterDate: string;
+    beforeDate: string;
+}
+
+export interface ImportPreviewResponse {
+    files: PreviewFileResponse[];
+    rows: PreviewRowResponse[];
+    gaps: ImportGap[];
+}
+
+/** Files to import into one account. They are sent again to save them, so the server never trusts a preview. */
+export interface ImportRequest {
+    accountId: string;
+    files: ImportFile[];
+}
+
+export enum ImportRowStatus {
+    New = "New",
+    AlreadySaved = "AlreadySaved",
+    Problem = "Problem",
+}
+
 export interface LoginRequest {
     email: string;
     password: string;
@@ -854,6 +935,25 @@ export interface PagedListOfTransactionResponse {
     page: number;
     pageSize: number;
     totalCount: number;
+}
+
+export interface PreviewFileResponse {
+    name: string;
+    periodStartDate: string;
+    periodEndDate: string;
+}
+
+/** One line of a file. Only the message is set when the line can't be read. */
+export interface PreviewRowResponse {
+    fileName: string;
+    lineNumber: number;
+    status: ImportRowStatus;
+    message: string | undefined;
+    type: string | undefined;
+    tradeDate: string | undefined;
+    securityName: string | undefined;
+    quantity: number | undefined;
+    amountGbp: number | undefined;
 }
 
 export enum PriceUnit {
