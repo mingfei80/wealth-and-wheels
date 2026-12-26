@@ -171,6 +171,49 @@
         }
       }
     },
+    "/api/trades/imports/preview": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "PreviewImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/transactions": {
       "get": {
         "tags": [
@@ -902,6 +945,100 @@
         },
         "additionalProperties": false
       },
+      "ImportFile": {
+        "required": [
+          "name",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "format": "byte"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The content is base64 in JSON, not a form upload (docs/architecture.md#authentication)."
+      },
+      "ImportGap": {
+        "required": [
+          "afterDate",
+          "beforeDate"
+        ],
+        "type": "object",
+        "properties": {
+          "afterDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "beforeDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Dates between two files that no file covers."
+      },
+      "ImportPreviewResponse": {
+        "required": [
+          "files",
+          "rows",
+          "gaps"
+        ],
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewFileResponse"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewRowResponse"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportGap"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRequest": {
+        "required": [
+          "accountId",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportFile"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Files to import into one account. They are sent again to save them, so the server never trusts a preview."
+      },
+      "ImportRowStatus": {
+        "enum": [
+          "New",
+          "AlreadySaved",
+          "Problem"
+        ]
+      },
       "LoginRequest": {
         "required": [
           "email",
@@ -1011,6 +1148,83 @@
           }
         },
         "additionalProperties": false
+      },
+      "PreviewFileResponse": {
+        "required": [
+          "name",
+          "periodStartDate",
+          "periodEndDate"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "periodStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEndDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreviewRowResponse": {
+        "required": [
+          "fileName",
+          "lineNumber",
+          "status",
+          "message",
+          "type",
+          "tradeDate",
+          "securityName",
+          "quantity",
+          "amountGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportRowStatus"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "tradeDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "securityName": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One line of a file. Only the message is set when the line can't be read."
       },
       "PriceUnit": {
         "enum": [
