@@ -1,3 +1,4 @@
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
@@ -19,6 +20,7 @@ const DRAWER_WIDTH = 220;
 
 const NAV_ITEMS = [
   { label: 'Trades', path: '/trades', icon: <ShowChartIcon /> },
+  { label: 'Accounts', path: '/trades/accounts', icon: <AccountBalanceIcon /> },
   { label: 'Expenses', path: '/expenses', icon: <ReceiptLongIcon /> },
 ];
 
@@ -35,6 +37,7 @@ export function AppShell() {
             key={item.path}
             component={NavLink}
             to={item.path}
+            end
             onClick={() => {
               setIsMenuOpen(false);
             }}

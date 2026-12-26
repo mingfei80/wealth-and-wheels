@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { ExpensesPage } from '../features/expenses/components/ExpensesPage';
+import { AccountsPage } from '../features/trades/components/AccountsPage';
 import { TradesPage } from '../features/trades/components/TradesPage';
 import { AppShell } from './AppShell';
 import { queryClient } from './queryClient';
@@ -21,6 +22,7 @@ export function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
                 <Route path="trades" element={<TradesPage />} />
+                <Route path="trades/accounts" element={<AccountsPage />} />
                 <Route path="expenses" element={<ExpensesPage />} />
                 <Route path="*" element={<Navigate to="/trades" replace />} />
               </Route>
