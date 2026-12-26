@@ -10,6 +10,8 @@ All tables are in the `trades` schema, for example `trades.Accounts`. Names foll
 
 ```mermaid
 erDiagram
+    Brokers ||--o{ Accounts : "has"
+    Brokers ||--o{ SecurityAliases : "names"
     Accounts ||--o{ ImportBatches : "has"
     Accounts ||--o{ AccountTransactions : "has"
     ImportBatches |o--o{ AccountTransactions : "adds"
@@ -25,12 +27,17 @@ erDiagram
     Accounts ||--o{ SellPlans : "has"
     Securities ||--o{ SellPlans : "has"
 
+    Brokers {
+        guid Id PK
+        string Code "T1, T2, ..."
+        string Name "private, can be renamed"
+    }
     Accounts {
         guid Id PK
-        string Code
+        guid BrokerId FK
+        string Code "A1, A2, ..."
         string Name "private, can be renamed"
         string Note "optional, private"
-        string FileFormat
         string AccountType
     }
     ImportBatches {
@@ -73,7 +80,7 @@ erDiagram
     SecurityAliases {
         guid Id PK
         guid SecurityId FK
-        string FileFormat
+        guid BrokerId FK
         string Name
     }
     CompanyEvents {
@@ -134,8 +141,9 @@ erDiagram
 
 | Table | Purpose | Added in step |
 |---|---|---|
-| `Accounts` | One broker account: its code, and the private name the user gives it | 08 |
-| `Securities`, `SecurityAliases` | One company or fund, and what each file format calls it | 09 |
+| `Brokers` | One broker: its code, which picks the file reader, and its private name | 08 |
+| `Accounts` | One account at a broker: its code, and the private name the user gives it | 08 |
+| `Securities`, `SecurityAliases` | One company or fund, and what each broker calls it | 09 |
 | `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals | 09 |
 | `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
 | `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
@@ -149,7 +157,7 @@ erDiagram
 - **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
 - **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
 - **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages and suggested sales. Profit on an approved sale is `ProceedsGbp − CostGbp`.
-- **Enums** (`FileFormat`, `AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
+- **Enums** (`AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
 - **An `ApprovedSales` row** comes from exactly one of a transaction or a company event (check constraint).
 - **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account, security or transaction through the user filter before linking to it. Isolation tests cover this.
 - **No cascade deletes.** An account or security with transactions can't be deleted.
@@ -157,8 +165,8 @@ erDiagram
 
 | Unique index | Why |
 |---|---|
-| `Accounts (UserId, Code)` | No duplicate codes |
-| `SecurityAliases (UserId, FileFormat, Name)` | A name in one file format means one security |
+| `Brokers (UserId, Code)`, `Accounts (UserId, Code)` | No duplicate codes |
+| `SecurityAliases (BrokerId, Name)` | A broker's name for a company means one security |
 | `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |

@@ -8,7 +8,7 @@ This repository is **public**. Never commit:
 
 - Personal data about household members: names, emails, addresses, account or card numbers, real holdings, amounts or statement extracts.
 - Exception: the **author credit** (name and GitHub link in `README.md` and `LICENSE`) is intended. Keep it, and never add an email address to it.
-- Broker or bank names. File formats have codes (`T1`, `T2`, ...); see [docs/modules/trades.md](docs/modules/trades.md).
+- Broker or bank names. Brokers have codes (`T1`, `T2`, ...); see [docs/modules/trades.md](docs/modules/trades.md).
 - Machine details: local file paths, machine or SQL instance names, usernames.
 - Secrets: connection strings, passwords, API keys. These live in .NET **user-secrets** (or environment variables) only.
 - Real import files (`*.csv`, `*.xlsx`, `*.ofx`, `*.qif`) or database files.

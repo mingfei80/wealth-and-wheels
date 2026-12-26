@@ -31,13 +31,14 @@ flowchart LR
 
 ## Rules
 
-### Accounts and privacy
+### Brokers, accounts and privacy
 
-- An account has a short **code** (`A1`, `A2`, ...), a **name**, an optional **note**, a **file format** (`T1`, `T2`, ...) and a type.
-- **Several accounts can share one file format.** They share the reader, confirmed company names and company events. Transactions, average cost, P/L, approvals and cash stay separate.
-- **The name and note are private.** The user types them in the app and can change them at any time. They are stored only in the database, so nobody has to remember what a code means. The app shows both, for example "A1 · My first account".
+- A **broker** has a code (`T1`, `T2`, ...) and a name. The code picks the file reader. A broker without a reader works too, with manual entry only.
+- An **account** belongs to one broker. It has a code (`A1`, `A2`, ...), a name, an optional note and a type.
+- **A broker can have several accounts.** They share the file reader, confirmed company names and company events. Transactions, average cost, P/L, approvals and cash stay separate.
+- **Names and notes are private.** The user types them in the app and can change them at any time. They are stored only in the database, so nobody has to remember what a code means. The app shows both, for example "A1 · My first account".
 - **Full account numbers are not stored.** Nothing needs them. The last few digits can go in the note to tell accounts apart.
-- **Never name a broker in this repo**: not in code, docs, tests, branches, commits or PRs. File formats are called `T1`, `T2` and `T3`.
+- **Never name a broker in this repo**: not in code, docs, tests, branches, commits or PRs. Use the codes.
 - Company names, account details and broker files are never committed. Test files are made-up text inside the test code.
 - The import drops file headers (client name, client number) and removes account and card numbers from descriptions. File names are not stored, because some contain an account number.
 
@@ -52,7 +53,7 @@ flowchart LR
 
 ### File formats
 
-| Format | Watch out for |
+| Broker | Watch out for |
 |---|---|
 | T1 | Prices are in major units, in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. |
 | T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its dividends, interest, deposits, withdrawals and account fees are imported. |
@@ -62,7 +63,7 @@ flowchart LR
 
 ### Company names
 
-Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per file format. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
+Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per broker. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
 
 ### Company events
 
@@ -139,7 +140,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 
 | Screen | Contents |
 |---|---|
-| Accounts | Add and rename accounts, and see the date each account is imported up to |
+| Accounts | Add and rename brokers and their accounts, and see the date each account is imported up to |
 | Transactions | Free MUI data grid with filters. "Add" opens a form for manual entry. Correcting an imported row keeps the original values. |
 | Import | Files, preview, decisions |
 | Company events | List, add, edit, delete, warnings |

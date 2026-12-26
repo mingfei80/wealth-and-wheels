@@ -21,7 +21,7 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | # | Branch | Scope |
 |---|---|---|
 | 07 | `trades-plan` | This plan, the table design, and `.csv` / Excel files blocked from Git. **No code.** |
-| 08 | `trades-accounts` | Accounts with a code and a private name that can be changed: table, endpoints, screen, isolation tests. Adds a test that checks the [database naming rules](conventions.md#database). |
+| 08 | `trades-accounts` | Brokers and their accounts, each with a code and a private name that can be changed: tables, endpoints, screen, isolation tests. Adds a test that checks the [database naming rules](conventions.md#database). |
 | 09 | `trades-transactions` | `Securities`, `SecurityAliases` and `AccountTransactions` tables with 10-decimal quantities, prices and rates. Shared price converter. |
 | 10 | `trades-list` | Transactions screen with filters, and the manual entry form. |
 | 11 | `import-t1` | Import with preview, repeat detection and gap warnings, and the `T1` file reader. First real import, into the development database, by the user. Adds the backup steps to the docs. |
