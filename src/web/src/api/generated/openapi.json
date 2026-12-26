@@ -99,6 +99,143 @@
         }
       }
     },
+    "/api/trades/transactions": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetTransactions",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "AccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "SecurityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TransactionType"
+            }
+          },
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedListOfTransactionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "CreateTransaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/securities": {
       "get": {
         "tags": [
@@ -554,6 +691,89 @@
         },
         "additionalProperties": false
       },
+      "CreateTransactionRequest": {
+        "required": [
+          "accountId",
+          "type",
+          "tradeDate",
+          "amountGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "tradeDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "feesGbp": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitPrice": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/EnteredPrice"
+              }
+            ]
+          },
+          "displayPriceUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A transaction typed in by the user. AmountGbp is the total cash after fees and is always\r\npositive: the type says whether it came in or went out."
+      },
+      "EnteredPrice": {
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PriceUnit"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A price as the user reads it, for example 150 pence."
+      },
       "GetCurrentUserResponse": {
         "required": [
           "id",
@@ -690,6 +910,44 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfTransactionResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PriceUnit": {
+        "enum": [
+          "Pounds",
+          "Pence",
+          "Dollars",
+          "Cents"
+        ]
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -752,6 +1010,92 @@
         "enum": [
           "Asc",
           "Desc"
+        ]
+      },
+      "TransactionResponse": {
+        "required": [
+          "id",
+          "accountCode",
+          "accountName",
+          "securityName",
+          "type",
+          "tradeDate",
+          "quantity",
+          "unitPrice",
+          "priceCurrency",
+          "displayPriceUsd",
+          "feesGbp",
+          "amountGbp",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "securityName": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "tradeDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayPriceUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "feesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransactionType": {
+        "enum": [
+          "Buy",
+          "Sell",
+          "Dividend",
+          "Interest",
+          "Fee",
+          "Tax",
+          "Bonus",
+          "Deposit",
+          "Withdrawal"
         ]
       },
       "UpdateAccountRequest": {

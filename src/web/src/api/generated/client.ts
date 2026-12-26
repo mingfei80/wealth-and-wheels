@@ -124,6 +124,142 @@ export class TradesClient {
      * @param pageSize (optional) 
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
+     * @param accountId (optional) 
+     * @param securityId (optional) 
+     * @param type (optional) 
+     * @param fromDate (optional) 
+     * @param toDate (optional) 
+     * @return OK
+     */
+    getTransactions(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, accountId?: string | undefined, securityId?: string | undefined, type?: TransactionType | undefined, fromDate?: string | undefined, toDate?: string | undefined, signal?: AbortSignal): Promise<PagedListOfTransactionResponse> {
+        let url_ = this.baseUrl + "/api/trades/transactions?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        if (securityId === null)
+            throw new globalThis.Error("The parameter 'securityId' cannot be null.");
+        else if (securityId !== undefined)
+            url_ += "SecurityId=" + encodeURIComponent("" + securityId) + "&";
+        if (type === null)
+            throw new globalThis.Error("The parameter 'type' cannot be null.");
+        else if (type !== undefined)
+            url_ += "Type=" + encodeURIComponent("" + type) + "&";
+        if (fromDate === null)
+            throw new globalThis.Error("The parameter 'fromDate' cannot be null.");
+        else if (fromDate !== undefined)
+            url_ += "FromDate=" + encodeURIComponent("" + fromDate) + "&";
+        if (toDate === null)
+            throw new globalThis.Error("The parameter 'toDate' cannot be null.");
+        else if (toDate !== undefined)
+            url_ += "ToDate=" + encodeURIComponent("" + toDate) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetTransactions(_response);
+        });
+    }
+
+    protected processGetTransactions(response: Response): Promise<PagedListOfTransactionResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfTransactionResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfTransactionResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    createTransaction(body: CreateTransactionRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/transactions";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateTransaction(_response);
+        });
+    }
+
+    protected processCreateTransaction(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
      * @param search (optional) 
      * @return OK
      */
@@ -566,6 +702,26 @@ export interface CreateSecurityRequest {
     isin?: string | undefined;
 }
 
+/** A transaction typed in by the user. AmountGbp is the total cash after fees and is always positive: the type says whether it came in or went out. */
+export interface CreateTransactionRequest {
+    accountId: string;
+    type: TransactionType;
+    tradeDate: string;
+    amountGbp: number;
+    feesGbp?: number;
+    securityId?: string | undefined;
+    quantity?: number | undefined;
+    unitPrice?: EnteredPrice | undefined;
+    displayPriceUsd?: number | undefined;
+    note?: string | undefined;
+}
+
+/** A price as the user reads it, for example 150 pence. */
+export interface EnteredPrice {
+    amount: number;
+    unit: PriceUnit;
+}
+
 export interface GetCurrentUserResponse {
     id: string;
     email: string;
@@ -601,6 +757,20 @@ export interface PagedListOfSecurityResponse {
     totalCount: number;
 }
 
+export interface PagedListOfTransactionResponse {
+    items: TransactionResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
+export enum PriceUnit {
+    Pounds = "Pounds",
+    Pence = "Pence",
+    Dollars = "Dollars",
+    Cents = "Cents",
+}
+
 export interface ProblemDetails {
     type?: string | undefined;
     title?: string | undefined;
@@ -620,6 +790,34 @@ export interface SecurityResponse {
 export enum SortDirection {
     Asc = "Asc",
     Desc = "Desc",
+}
+
+export interface TransactionResponse {
+    id: string;
+    accountCode: string;
+    accountName: string;
+    securityName: string | undefined;
+    type: TransactionType;
+    tradeDate: string;
+    quantity: number | undefined;
+    unitPrice: number | undefined;
+    priceCurrency: string | undefined;
+    displayPriceUsd: number | undefined;
+    feesGbp: number;
+    amountGbp: number;
+    note: string | undefined;
+}
+
+export enum TransactionType {
+    Buy = "Buy",
+    Sell = "Sell",
+    Dividend = "Dividend",
+    Interest = "Interest",
+    Fee = "Fee",
+    Tax = "Tax",
+    Bonus = "Bonus",
+    Deposit = "Deposit",
+    Withdrawal = "Withdrawal",
 }
 
 export interface UpdateAccountRequest {

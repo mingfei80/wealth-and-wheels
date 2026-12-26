@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WealthAndWheels.Api.Common.Interfaces;
 
 namespace WealthAndWheels.Api.Features.Trades.Entities;
@@ -11,8 +12,12 @@ public sealed class AccountTransaction : IUserOwned
 
     public Guid AccountId { get; set; }
 
+    public Account Account { get; set; } = null!;
+
     /// <summary>Null for cash rows, such as deposits.</summary>
     public Guid? SecurityId { get; set; }
+
+    public Security? Security { get; set; }
 
     public TransactionType Type { get; set; }
 
@@ -51,6 +56,7 @@ public sealed class AccountTransaction : IUserOwned
     public string? Note { get; set; }
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<TransactionType>))]
 public enum TransactionType
 {
     Buy,

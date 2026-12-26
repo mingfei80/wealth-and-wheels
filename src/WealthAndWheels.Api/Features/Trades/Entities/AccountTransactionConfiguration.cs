@@ -31,9 +31,9 @@ public sealed class AccountTransactionConfiguration : IEntityTypeConfiguration<A
         builder.Property(transaction => transaction.RowHash).HasMaxLength(64);
         builder.Property(transaction => transaction.Note).HasMaxLength(500);
 
-        builder.HasOne<Account>().WithMany()
+        builder.HasOne(transaction => transaction.Account).WithMany()
             .HasForeignKey(transaction => transaction.AccountId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Security>().WithMany()
+        builder.HasOne(transaction => transaction.Security).WithMany()
             .HasForeignKey(transaction => transaction.SecurityId).OnDelete(DeleteBehavior.Restrict);
 
         // Not unique: two genuine rows can be identical, so the import counts repeats instead.
