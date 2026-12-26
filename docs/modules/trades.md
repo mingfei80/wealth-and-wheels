@@ -55,9 +55,11 @@ flowchart LR
 
 | Broker | Watch out for |
 |---|---|
-| T1 | Prices are in major units, in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. |
+| T1 | Prices are in major units (or `GBX`), in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. **The exchange rate is used both ways:** trades divide by it, dividends multiply. Buy totals include the fees; dividend totals are after tax. |
 | T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its dividends, interest, deposits, withdrawals and account fees are imported. |
 | T3 | Latin-1 text, with a header block above the columns. Prices are in pence, also for US shares. Fees aren't listed: they are the difference between the total and price × quantity. Splits and delistings are missing. Transfers between the capital and income accounts cancel out and are skipped; one without its other half means a file is missing, so the import warns. |
+
+**Every trade is checked:** the reader works out the total again from the quantity, price, rate and fees. A row that doesn't add up, or that has an unknown type or column, is shown as a problem and never saved or skipped silently.
 
 **One price converter** is shared by all readers and the live price provider. The caller states the unit (pence, cents, pounds, dollars); it is never guessed from the size of the number. Prices are stored in major units.
 
@@ -134,6 +136,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 
 - **For now, real files are imported into the development database**, by the user. A live database is set up later, as its own step. Tests always use made-up data in a throwaway database.
 - The development database lives in a container volume. **Never delete or reset that volume**: files can be imported again, but approvals, manual entries and company events would be lost.
+- [scripts/backup-dev-database.ps1](../../scripts/backup-dev-database.ps1) backs up the development database, and can restore a backup. Start the app first, then run `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>`.
 - Back up the database before each import, before unlocking a year, and before a migration that changes existing tables. Keep a backup and the original broker files, encrypted, on another drive or in the cloud.
 
 ## Screens

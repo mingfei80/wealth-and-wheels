@@ -8,6 +8,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import type { AccountResponse, BrokerResponse } from '../../../api/generated/client';
+import { formatDate } from '../../../lib/format';
 import { ACCOUNT_TYPE_LABELS } from '../accountTypeLabels';
 
 interface BrokerCardProps {
@@ -49,7 +50,11 @@ export function BrokerCard({ broker, onEditBroker, onAddAccount, onEditAccount }
           >
             <ListItemText
               primary={`${account.code} · ${account.name}`}
-              secondary={[ACCOUNT_TYPE_LABELS[account.accountType], account.note]
+              secondary={[
+                ACCOUNT_TYPE_LABELS[account.accountType],
+                account.importedToDate && `Imported up to ${formatDate(account.importedToDate)}`,
+                account.note,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             />
