@@ -41,7 +41,9 @@ public sealed class GetBrokersEndpoint : IEndpoint
                 broker.Name,
                 broker.Accounts
                     .OrderBy(account => account.Code.Length).ThenBy(account => account.Code)
-                    .Select(account => new AccountResponse(account.Id, account.Code, account.Name, account.AccountType, account.Note))
+                    .Select(account => new AccountResponse(
+                        account.Id, account.Code, account.Name, account.AccountType, account.Note,
+                        dbContext.Set<ImportBatch>().Where(batch => batch.AccountId == account.Id).Max(batch => (DateOnly?)batch.PeriodEndDate)))
                     .ToList()))
             .ToListAsync(cancellationToken);
 
