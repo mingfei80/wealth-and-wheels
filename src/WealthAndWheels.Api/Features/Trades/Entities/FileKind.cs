@@ -14,4 +14,10 @@ public enum FileKind
 
     /// <summary>Dividends and bonuses, before they are moved to the capital account.</summary>
     Income,
+
+    /// <summary>Trades only.</summary>
+    Trades,
+
+    /// <summary>Every payment. Those of trades are skipped, because the trades file has them.</summary>
+    Cash,
 }

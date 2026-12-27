@@ -998,7 +998,9 @@
         "enum": [
           "Transactions",
           "Capital",
-          "Income"
+          "Income",
+          "Trades",
+          "Cash"
         ],
         "description": "Some brokers export more than one kind of file for an account."
       },
@@ -1170,7 +1172,8 @@
         "enum": [
           "New",
           "AlreadySaved",
-          "Problem"
+          "Problem",
+          "CompanyEvent"
         ]
       },
       "LoginRequest": {
@@ -1214,7 +1217,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Cash moved to or from this kind of file between these dates, but no such file covers them all."
+        "description": "Payments between these dates are also in this kind of file, but no such file covers them all."
       },
       "PagedListOfBrokerResponse": {
         "required": [
@@ -1561,6 +1564,7 @@
         "required": [
           "name",
           "suggestedNewName",
+          "quoteCurrency",
           "suggestion"
         ],
         "type": "object",
@@ -1569,6 +1573,9 @@
             "type": "string"
           },
           "suggestedNewName": {
+            "type": "string"
+          },
+          "quoteCurrency": {
             "type": "string"
           },
           "suggestion": {

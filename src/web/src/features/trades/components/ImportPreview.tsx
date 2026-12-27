@@ -14,6 +14,7 @@ const STATUSES = {
   [ImportRowStatus.New]: { label: 'New', color: 'success' },
   [ImportRowStatus.AlreadySaved]: { label: 'Already saved', color: 'default' },
   [ImportRowStatus.Problem]: { label: 'Problem', color: 'error' },
+  [ImportRowStatus.CompanyEvent]: { label: 'Company event', color: 'info' },
 } as const;
 
 const COLUMNS: GridColDef<PreviewRowResponse>[] = [
@@ -69,7 +70,7 @@ export function ImportPreview({ preview }: { preview: ImportPreviewResponse }) {
       {preview.missingFiles.map((missing) => (
         <Alert key={missing.kind} severity="warning">
           Also import the {missing.kind.toLowerCase()} files from {formatDate(missing.fromDate)} to{' '}
-          {formatDate(missing.toDate)}. Cash moved between them and these files.
+          {formatDate(missing.toDate)}. These files need them to be complete.
         </Alert>
       ))}
       <Stack direction="row" spacing={1}>

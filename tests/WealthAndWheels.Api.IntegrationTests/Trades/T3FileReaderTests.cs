@@ -86,6 +86,7 @@ public sealed class T3FileReaderTests
     [Theory]
     [InlineData("Example plc Ordinary 25p", "EXAMPLE PLC Ordinary Shares 32 17/19 pence", true)]
     [InlineData("Example Group Inc USD0.01", "Example Inc Cash Assented Line", true)]
+    [InlineData("Example.com Inc (US)", "Example", true)]
     [InlineData("Example Fund Class A - Income (GBP)", "Example Fund Class B - Income (GBP)", false)]
     public void CompanyNames_MatchWithoutTheShareDetails(string first, string second, bool isSame) =>
         (CompanyNames.GetKey(first) == CompanyNames.GetKey(second)).ShouldBe(isSame);

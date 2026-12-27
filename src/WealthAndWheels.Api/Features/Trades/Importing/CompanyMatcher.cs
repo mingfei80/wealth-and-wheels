@@ -5,8 +5,8 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 namespace WealthAndWheels.Api.Features.Trades.Importing;
 
 /// <summary>
-/// Finds the companies in a file. An ISIN identifies one exactly. A name doesn't, so a new name is confirmed by the
-/// user once, and then remembered for that broker.
+/// Finds the companies in a file. A saved ISIN identifies one exactly. A name doesn't, so a new name is confirmed by
+/// the user once, and then remembered for that broker.
 /// </summary>
 public sealed class CompanyMatcher(AppDbContext dbContext)
 {
@@ -14,18 +14,23 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
     public async Task<List<UnknownCompany>> FindUnknownAsync(Guid accountId, ImportPlan plan, CancellationToken cancellationToken)
     {
         var aliases = await GetAliasesAsync(await GetBrokerIdAsync(accountId, cancellationToken), cancellationToken);
-        var names = GetSecurities(plan).Where(item => item.Isin is null && !aliases.ContainsKey(item.Name)).Select(item => item.Name);
         var securities = await dbContext.Set<Security>().AsNoTracking()
             .OrderBy(security => security.Name)
-            .Select(security => new CompanySuggestion(security.Id, security.Name))
             .ToListAsync(cancellationToken);
         var byKey = securities.ToLookup(security => CompanyNames.GetKey(security.Name));
+        var unknown = GetSecurities(plan).Where(item => item.Isin is null
+            ? !aliases.ContainsKey(item.Name)
+            : FindSameName(item, securities) is not null);
 
         // Names with the same key get the same new name, so they become one company.
-        return [.. names
-            .GroupBy(CompanyNames.GetKey)
-            .SelectMany(group => group.Select(name =>
-                new UnknownCompany(name, CompanyNames.Clean(group.First()), byKey[group.Key].FirstOrDefault())))
+        return [.. unknown
+            .GroupBy(item => CompanyNames.GetKey(item.Name))
+            .SelectMany(group => group.Select(item => new UnknownCompany(
+                item.Name,
+                CompanyNames.Clean(group.First().Name),
+                item.QuoteCurrency,
+                byKey[group.Key].Where(security => item.Isin is null || security.Isin is null)
+                    .Select(security => new CompanySuggestion(security.Id, security.Name)).FirstOrDefault())))
             .OrderBy(company => company.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -54,37 +59,58 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
 
     public static string GetKey(FileSecurity security) => security.Isin ?? security.Name;
 
+    /// <summary>
+    /// A company saved by name only, that may be the one with this new ISIN. Without asking, it would be added twice.
+    /// </summary>
+    private static Security? FindSameName(FileSecurity item, List<Security> securities) =>
+        securities.Exists(security => security.Isin == item.Isin)
+            ? null
+            : securities.Find(security => security.Isin is null && CompanyNames.GetKey(security.Name) == CompanyNames.GetKey(item.Name));
+
     private Security GetOrAdd(FileSecurity item, IReadOnlyList<CompanyChoice>? choices, List<Security> securities)
     {
-        var added = new Security { Name = item.Name, Ticker = item.Ticker, Isin = item.Isin, QuoteCurrency = item.QuoteCurrency };
-        Security? existing;
-        if (item.Isin is not null)
+        if (item.Isin is not null && securities.Find(security => security.Isin == item.Isin) is { } sameIsin)
         {
-            existing = securities.Find(security => security.Isin == item.Isin);
+            return sameIsin;
         }
-        else
+
+        var added = new Security { Name = item.Name, Ticker = item.Ticker, Isin = item.Isin, QuoteCurrency = item.QuoteCurrency };
+        if (item.Isin is null || FindSameName(item, securities) is not null)
         {
             var choice = choices?.FirstOrDefault(choice => string.Equals(choice.Name, item.Name, StringComparison.OrdinalIgnoreCase))
                 ?? throw new BrokerFileException($"Confirm which company \"{item.Name}\" is.");
-            if (choice.SecurityId is { } id)
+            added.Name = choice.NewName?.Trim() ?? "";
+            added.QuoteCurrency = choice.QuoteCurrency ?? "";
+            var chosen = securities.Find(security => choice.SecurityId is { } id
+                ? security.Id == id
+                : string.Equals(security.Name, added.Name, StringComparison.OrdinalIgnoreCase));
+            if (chosen is null && choice.SecurityId is not null)
             {
-                return securities.Find(security => security.Id == id)
-                    ?? throw new BrokerFileException($"The company chosen for \"{item.Name}\" isn't found.");
+                throw new BrokerFileException($"The company chosen for \"{item.Name}\" isn't found.");
             }
 
-            added.Name = choice.NewName!.Trim();
-            added.QuoteCurrency = choice.QuoteCurrency!;
-            existing = securities.Find(security => string.Equals(security.Name, added.Name, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (existing is not null)
-        {
-            return existing;
+            if (chosen is not null)
+            {
+                return AddIsin(chosen, item);
+            }
         }
 
         dbContext.Add(added);
         securities.Add(added);
         return added;
+    }
+
+    /// <summary>From now on, the ISIN finds this company without asking.</summary>
+    private static Security AddIsin(Security security, FileSecurity item)
+    {
+        if (item.Isin is not null && security.Isin is not null)
+        {
+            throw new BrokerFileException($"\"{security.Name}\" has another ISIN than \"{item.Name}\", so they are different companies.");
+        }
+
+        security.Isin ??= item.Isin;
+        security.Ticker ??= item.Ticker;
+        return security;
     }
 
     private static IEnumerable<FileSecurity> GetSecurities(ImportPlan plan) => plan.Files
@@ -107,6 +133,6 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
 }
 
 /// <summary>A name this broker hasn't used before.</summary>
-public sealed record UnknownCompany(string Name, string SuggestedNewName, CompanySuggestion? Suggestion);
+public sealed record UnknownCompany(string Name, string SuggestedNewName, string QuoteCurrency, CompanySuggestion? Suggestion);
 
 public sealed record CompanySuggestion(Guid Id, string Name);

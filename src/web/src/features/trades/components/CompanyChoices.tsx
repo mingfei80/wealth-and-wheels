@@ -19,7 +19,7 @@ export const toSuggestedAnswer = (company: UnknownCompany): CompanyAnswer => ({
   name: company.name,
   security: company.suggestion ?? null,
   newName: company.suggestedNewName,
-  quoteCurrency: 'GBP',
+  quoteCurrency: company.quoteCurrency,
 });
 
 export const toChoice = ({

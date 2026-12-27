@@ -40,8 +40,11 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 12b | `import-t3-b` | T3 file reader, with personal details removed. |
 | 12c | `import-t3-c` | Confirming company names (API), and warnings when a file belongs to another type of account or its other half is missing. |
 | 12d | `import-t3-d` | Company names on the Import screen. T3 has the most history, so it is the best check against the old spreadsheet. |
-| 13 | `import-t2` | T2 reader. |
-| 14 | `company-events` | Company events screen, applying events to holdings, warnings. |
+| 13a | `import-t2-a` | Company names: ask before an ISIN is added to a company saved by name, and suggest the currency. Also the types and labels that the T2 import needs. |
+| 13b | `import-t2-b` | T2 file reader. |
+| 13c | `import-t2-c` | T2 files in the import: a warning when one of the two kinds is missing, and company events shown apart from problems. |
+| 14a | `company-names` | A Companies screen: see a company's other names, add or move one, and join two companies saved by mistake. The company search also finds old names. |
+| 14b | `company-events` | Company events screen, applying events to holdings, warnings. |
 | 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
 | 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
 | 17 | `trades-current` | Live prices, unrealised P/L, plan to sell. |

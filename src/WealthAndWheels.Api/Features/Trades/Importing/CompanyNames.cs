@@ -13,9 +13,9 @@ public static partial class CompanyNames
     public static string GetKey(string name) =>
         IgnoredPattern().Replace(Clean(name).ToUpperInvariant(), "");
 
-    [GeneratedRegex(@" (Ordinary|Ord|Com|USD[\d.]*|GBP[\d.]+|ADS|NPV|Cash Assented|Tender Offer)\b.*$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"( (Ordinary|Ord|Com|USD[\d.]*|GBP[\d.]+|ADS|NPV|Cash Assented|Tender Offer)\b.*| \(US\))$", RegexOptions.IgnoreCase)]
     private static partial Regex ShareDetailsPattern();
 
-    [GeneratedRegex(@"\b(PLC|INC|LTD|LIMITED|CORPORATION|CORP|CO|GROUP|HOLDINGS?|THE)\b|[^A-Z0-9]")]
+    [GeneratedRegex(@"\b(PLC|INC|LTD|LIMITED|CORPORATION|CORP|CO|COM|GROUP|HOLDINGS?|THE)\b|[^A-Z0-9]")]
     private static partial Regex IgnoredPattern();
 }

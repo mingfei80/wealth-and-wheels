@@ -22,7 +22,7 @@ public sealed record BrokerFile(
     /// <summary>The kind of account the file says it is from. Null when it doesn't say.</summary>
     public AccountType? AccountType { get; init; }
 
-    /// <summary>When cash moved to or from the account's other kind of file. Not saved: the two halves cancel out.</summary>
+    /// <summary>The dates of payments that are also in the account's other kind of file.</summary>
     public IReadOnlyList<DateOnly> TransferDates { get; init; } = [];
 }
 
@@ -53,7 +53,11 @@ public sealed record FileTransaction(int LineNumber, TransactionType Type, DateO
 
 public sealed record FileSecurity(string Name, string? Ticker, string? Isin, string QuoteCurrency);
 
-public sealed record FileProblem(int LineNumber, string Message);
+public sealed record FileProblem(int LineNumber, string Message)
+{
+    /// <summary>The row is understood, but it is a company event and not a transaction.</summary>
+    public bool IsCompanyEvent { get; init; }
+}
 
 /// <summary>The whole file can't be read. The message is shown to the user.</summary>
 public sealed class BrokerFileException(string message) : Exception(message);

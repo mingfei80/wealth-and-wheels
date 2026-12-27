@@ -939,6 +939,8 @@ export enum FileKind {
     Transactions = "Transactions",
     Capital = "Capital",
     Income = "Income",
+    Trades = "Trades",
+    Cash = "Cash",
 }
 
 export interface GetCurrentUserResponse {
@@ -987,6 +989,7 @@ export enum ImportRowStatus {
     New = "New",
     AlreadySaved = "AlreadySaved",
     Problem = "Problem",
+    CompanyEvent = "CompanyEvent",
 }
 
 export interface LoginRequest {
@@ -995,7 +998,7 @@ export interface LoginRequest {
     rememberMe?: boolean;
 }
 
-/** Cash moved to or from this kind of file between these dates, but no such file covers them all. */
+/** Payments between these dates are also in this kind of file, but no such file covers them all. */
 export interface MissingFile {
     kind: FileKind;
     fromDate: string;
@@ -1106,6 +1109,7 @@ export enum TransactionType {
 export interface UnknownCompany {
     name: string;
     suggestedNewName: string;
+    quoteCurrency: string;
     suggestion: CompanySuggestion | undefined;
 }
 
