@@ -2,21 +2,21 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 
 namespace WealthAndWheels.Api.Features.Trades.Holdings;
 
-/// <summary>Works out the shares held in each account, from the trades and the company events.</summary>
+/// <summary>Works out the shares held in each account, their cost and every sale, from the trades and the company events.</summary>
 public static class HoldingCalculator
 {
-    /// <summary>Returns the open holdings, and closed ones with a warning.</summary>
-    public static List<Holding> Calculate(IReadOnlyList<AccountTransaction> transactions, IReadOnlyList<CompanyEvent> events)
+    public static HoldingResult Calculate(IReadOnlyList<AccountTransaction> transactions, IReadOnlyList<CompanyEvent> events)
     {
         var holdings = new Dictionary<(Guid AccountId, Guid SecurityId), Holding>();
+        var sales = new List<Sale>();
 
-        // On one day: events first, then buys, then sells.
+        // On one day: events first, then buys, then sells. The id keeps the order, and so the pennies, always the same.
         var steps = events
-            .Select(item => (Date: item.EffectiveDate, Order: 0, Apply: (Action)(() => Apply(item))))
+            .Select(item => (Date: item.EffectiveDate, Order: 0, item.Id, Apply: (Action)(() => Apply(item))))
             .Concat(transactions
                 .Where(item => item.Type is TransactionType.Buy or TransactionType.Sell)
-                .Select(item => (Date: item.TradeDate, Order: item.Type == TransactionType.Buy ? 1 : 2, Apply: (Action)(() => ApplyTrade(item)))));
-        foreach (var step in steps.OrderBy(step => step.Date).ThenBy(step => step.Order))
+                .Select(item => (Date: item.TradeDate, Order: item.Type == TransactionType.Buy ? 1 : 2, item.Id, Apply: (Action)(() => ApplyTrade(item)))));
+        foreach (var step in steps.OrderBy(step => step.Date).ThenBy(step => step.Order).ThenBy(step => step.Id))
         {
             step.Apply();
         }
@@ -34,47 +34,70 @@ public static class HoldingCalculator
             };
         }
 
-        return [.. holdings.Values.Where(item => item.Quantity != 0 || item.HasWarning)];
+        return new HoldingResult([.. holdings.Values.Where(item => item.Quantity != 0 || item.HasWarning)], sales);
 
-        void ApplyTrade(AccountTransaction trade) => Add(
-            trade.AccountId, trade.SecurityId!.Value,
-            trade.Type == TransactionType.Buy ? trade.Quantity!.Value : -trade.Quantity!.Value,
-            trade.TradeDate);
+        void ApplyTrade(AccountTransaction trade)
+        {
+            var holding = Get(trade.AccountId, trade.SecurityId!.Value);
+            if (trade.Type == TransactionType.Buy)
+            {
+                Add(holding, trade.Quantity!.Value, -trade.AmountGbp, trade.TradeDate);
+            }
+            else
+            {
+                Sell(holding, trade.Quantity!.Value, trade.AmountGbp, trade.TradeDate, transactionId: trade.Id);
+            }
+        }
 
         void Apply(CompanyEvent item)
         {
-            foreach (var holding in holdings.Values.Where(holding => holding.SecurityId == item.SecurityId && holding.Quantity != 0).ToList())
+            foreach (var holding in holdings.Values.Where(holding => holding.SecurityId == item.SecurityId && holding.Quantity > 0).ToList())
             {
-                var (accountId, securityId, quantity) = (holding.AccountId, holding.SecurityId, holding.Quantity);
                 switch (item.Type)
                 {
                     case CompanyEventType.Split:
-                        Add(accountId, securityId, Exchange(quantity, item) - quantity, item.EffectiveDate);
+                        Save(holding with { Quantity = Exchange(holding.Quantity, item) });
                         break;
                     case CompanyEventType.Merger:
-                        Add(accountId, securityId, -quantity, item.EffectiveDate);
-                        Add(accountId, item.NewSecurityId!.Value, Exchange(quantity, item), item.EffectiveDate);
+                        Save(holding with { Quantity = 0, CostGbp = 0 });
+                        Add(Get(holding.AccountId, item.NewSecurityId!.Value), Exchange(holding.Quantity, item), holding.CostGbp, holding.OpenedDate);
                         break;
-                    case CompanyEventType.Buyout when accountId == item.CashAccountTransaction!.AccountId:
-                        Add(accountId, securityId, -(item.Quantity ?? quantity), item.EffectiveDate);
+                    case CompanyEventType.Buyout when holding.AccountId == item.CashAccountTransaction!.AccountId:
+                        Sell(
+                            holding, item.Quantity ?? holding.Quantity, item.CashAccountTransaction.AmountGbp, item.EffectiveDate, companyEventId: item.Id);
                         break;
                     case CompanyEventType.WriteOff:
-                        Add(accountId, securityId, -quantity, item.EffectiveDate);
+                        Sell(holding, holding.Quantity, 0, item.EffectiveDate, companyEventId: item.Id);
                         break;
                 }
             }
         }
 
-        void Add(Guid accountId, Guid securityId, decimal change, DateOnly date)
+        void Add(Holding holding, decimal quantity, decimal costGbp, DateOnly openedDate) => Save(holding with
         {
-            var holding = Get(accountId, securityId);
-            var quantity = holding.Quantity + change;
-            holdings[(accountId, securityId)] = holding with
+            Quantity = holding.Quantity + quantity,
+            CostGbp = holding.CostGbp + costGbp,
+            OpenedDate = holding.Quantity > 0 && holding.OpenedDate < openedDate ? holding.OpenedDate : openedDate,
+        });
+
+        void Sell(
+            Holding holding, decimal quantity, decimal proceedsGbp, DateOnly date, Guid? transactionId = null, Guid? companyEventId = null)
+        {
+            // Average cost. The last shares take what is left, so no pennies are lost to rounding.
+            var costGbp = quantity >= holding.Quantity ? holding.CostGbp : Math.Round(holding.CostGbp * quantity / holding.Quantity, 6);
+            var after = holding with
             {
-                Quantity = quantity,
-                OversoldDate = holding.OversoldDate ?? (quantity < 0 ? date : null),
+                Quantity = holding.Quantity - quantity,
+                CostGbp = holding.CostGbp - costGbp,
+                OversoldDate = holding.OversoldDate ?? (quantity > holding.Quantity ? date : null),
             };
+            Save(after);
+            sales.Add(new Sale(
+                holding.AccountId, holding.SecurityId, transactionId, companyEventId, date, quantity, proceedsGbp, costGbp,
+                holding.Quantity > 0 ? date.DayNumber - holding.OpenedDate.DayNumber : 0, after.OversoldDate is not null));
         }
+
+        void Save(Holding holding) => holdings[(holding.AccountId, holding.SecurityId)] = holding;
 
         Holding Get(Guid accountId, Guid securityId) =>
             holdings.GetValueOrDefault((accountId, securityId)) ?? new Holding(accountId, securityId, 0);
@@ -85,8 +108,18 @@ public static class HoldingCalculator
         Math.Round(quantity * item.SharesAfter!.Value / item.SharesBefore!.Value, 10);
 }
 
+/// <param name="Holdings">The open holdings, and closed ones with a warning.</param>
+/// <param name="Sales">Every sale, buyout and write-off, oldest first.</param>
+public sealed record HoldingResult(List<Holding> Holdings, List<Sale> Sales);
+
 public sealed record Holding(Guid AccountId, Guid SecurityId, decimal Quantity)
 {
+    /// <summary>What the shares still held cost, including buying fees.</summary>
+    public decimal CostGbp { get; init; }
+
+    /// <summary>The first buy since the holding was last empty.</summary>
+    public DateOnly OpenedDate { get; init; }
+
     /// <summary>The first day on which more shares had gone than were held. An event or a file is probably missing.</summary>
     public DateOnly? OversoldDate { get; init; }
 
@@ -97,3 +130,19 @@ public sealed record Holding(Guid AccountId, Guid SecurityId, decimal Quantity)
 }
 
 public sealed record OpenPayment(Guid TransactionId, DateOnly Date, decimal AmountGbp);
+
+/// <summary>
+/// Comes from a sell transaction, or from a buyout or write-off. A write-off gives one sale in each account. The days are
+/// counted from the first buy of the holding. A warning means that more was sold than held, so the cost can't be right.
+/// </summary>
+public sealed record Sale(
+    Guid AccountId,
+    Guid SecurityId,
+    Guid? TransactionId,
+    Guid? CompanyEventId,
+    DateOnly Date,
+    decimal Quantity,
+    decimal ProceedsGbp,
+    decimal CostGbp,
+    int DaysHeld,
+    bool HasWarning);
