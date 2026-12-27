@@ -1069,6 +1069,7 @@ export enum TransactionType {
     Bonus = "Bonus",
     Deposit = "Deposit",
     Withdrawal = "Withdrawal",
+    CompanyPayment = "CompanyPayment",
 }
 
 export interface UpdateAccountRequest {

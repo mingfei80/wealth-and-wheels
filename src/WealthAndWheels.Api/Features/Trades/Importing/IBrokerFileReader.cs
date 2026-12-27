@@ -17,11 +17,20 @@ public sealed record BrokerFile(
     DateOnly PeriodStartDate,
     DateOnly PeriodEndDate,
     IReadOnlyList<FileTransaction> Transactions,
-    IReadOnlyList<FileProblem> Problems);
+    IReadOnlyList<FileProblem> Problems)
+{
+    /// <summary>The kind of account the file says it is from. Null when it doesn't say.</summary>
+    public AccountType? AccountType { get; init; }
+
+    /// <summary>When cash moved to or from the account's other kind of file. Not saved: the two halves cancel out.</summary>
+    public IReadOnlyList<DateOnly> TransferDates { get; init; } = [];
+}
 
 /// <summary>One row, already in the units the database stores: prices in major units, and a signed amount after fees.</summary>
 public sealed record FileTransaction(int LineNumber, TransactionType Type, DateOnly TradeDate, decimal AmountGbp)
 {
+    public DateOnly? SettleDate { get; init; }
+
     public FileSecurity? Security { get; init; }
 
     public decimal? Quantity { get; init; }

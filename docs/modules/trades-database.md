@@ -144,7 +144,7 @@ erDiagram
 | `Brokers` | One broker: its code, which picks the file reader, and its private name | 08 |
 | `Accounts` | One account at a broker: its code, and the private name the user gives it | 08 |
 | `Securities`, `SecurityAliases` | One company or fund, and what each broker calls it | 09 |
-| `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals | 09 |
+| `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals, company payments | 09 |
 | `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
 | `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
 | `ApprovedSales` | The saved result of a sale the user approved | 15 |

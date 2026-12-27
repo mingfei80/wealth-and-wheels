@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 using CsvHelper;
 using WealthAndWheels.Api.Features.Trades.Entities;
@@ -20,15 +18,6 @@ public sealed partial class T1FileReader : IBrokerFileReader
         "Currency conversion fee", "French transaction tax", "Stamp duty reserve tax", "Stamp duty", "PTM levy",
         "Transaction fee", "Finra fee",
     ];
-
-    // A damaged file is refused: guessing could change an amount.
-    private static readonly CsvReaderOptions _options = new()
-    {
-        Separator = ',',
-        TrackLineNumbers = true,
-        MalformedData = CsvMalformedDataHandling.Throw,
-        FieldCountMismatch = CsvFieldCountHandling.Throw,
-    };
 
     // "Notes" is known but never read: it can contain bank details.
     private static readonly HashSet<string> _knownColumns =
@@ -53,7 +42,7 @@ public sealed partial class T1FileReader : IBrokerFileReader
 
     private static BrokerFile ReadFile(string fileName, byte[] content)
     {
-        using var csv = CsvReader.Create(content, _options);
+        using var csv = CsvReader.Create(content, FileParsing.CsvOptions);
         if (_requiredColumns.Except(csv.Headers).Any())
         {
             throw new BrokerFileException("This isn't a T1 file: the expected columns are missing.");
@@ -73,7 +62,7 @@ public sealed partial class T1FileReader : IBrokerFileReader
             }
         }
 
-        var (start, end) = ReadPeriod(fileName, transactions);
+        var (start, end) = FileParsing.ReadPeriod(PeriodPattern().Match(fileName), transactions.Select(row => row.TradeDate));
         return new BrokerFile(FileKind.Transactions, start, end, transactions, problems);
     }
 
@@ -186,28 +175,11 @@ public sealed partial class T1FileReader : IBrokerFileReader
         _ => throw new FormatException($"The action \"{action}\" isn't supported yet."),
     };
 
-    /// <summary>The file name states the period. A renamed file falls back to its first and last row.</summary>
-    private static (DateOnly Start, DateOnly End) ReadPeriod(string fileName, List<FileTransaction> transactions)
-    {
-        var match = PeriodPattern().Match(fileName);
-        if (match.Success
-            && DateOnly.TryParseExact(match.Groups[1].Value, "yyyy-MM-dd", out var start)
-            && DateOnly.TryParseExact(match.Groups[2].Value, "yyyy-MM-dd", out var end)
-            && start <= end)
-        {
-            return (start, end);
-        }
-
-        return transactions.Count > 0
-            ? (transactions.Min(row => row.TradeDate), transactions.Max(row => row.TradeDate))
-            : throw new BrokerFileException("The file has no rows that can be read, and its name doesn't state the dates.");
-    }
-
     private static string HashRow(CsvReader csv, DateTimeOffset tradedAt)
     {
         string[] columns = ["Action", "ISIN", "No. of shares", "Price / share", "Currency (Price / share)", "Total"];
         var row = string.Join('|', columns.Select(column => Text(csv, column)).Prepend(tradedAt.UtcDateTime.ToString("O")));
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(row)));
+        return FileParsing.Hash(row);
     }
 
     private static void RequireGbp(CsvReader csv, string column)
@@ -218,26 +190,10 @@ public sealed partial class T1FileReader : IBrokerFileReader
         }
     }
 
-    private static string? Text(CsvReader csv, string column) =>
-        csv.TryGetFieldIndex(column, out var index) && csv.GetString(index).Trim() is { Length: > 0 } text ? text : null;
+    private static string? Text(CsvReader csv, string column) => csv.GetText(column);
 
-    /// <summary>A number that doesn't fit the database column is refused, never rounded.</summary>
-    private static decimal? Number(CsvReader csv, string column, int precision, int scale)
-    {
-        if (Text(csv, column) is not { } text)
-        {
-            return null;
-        }
-
-        if (!decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
-        {
-            throw new FormatException($"\"{column}\" isn't a number.");
-        }
-
-        return decimal.Round(value, scale) == value && Math.Abs(value) < (decimal)Math.Pow(10, precision - scale)
-            ? value
-            : throw new FormatException($"\"{column}\" has too many digits.");
-    }
+    private static decimal? Number(CsvReader csv, string column, int precision, int scale) =>
+        FileParsing.ParseNumber(csv.GetText(column), column, precision, scale);
 
     [GeneratedRegex(@"from_(\d{4}-\d{2}-\d{2})_to_(\d{4}-\d{2}-\d{2})")]
     private static partial Regex PeriodPattern();

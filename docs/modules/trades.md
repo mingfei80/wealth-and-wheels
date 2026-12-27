@@ -69,6 +69,8 @@ Brokers name the same company differently, and names change. Each company is one
 
 ### Company events
 
+Cash paid by a company for its shares (a takeover or tender offer) is imported as a `CompanyPayment`. The event that removes the shares is added on this screen.
+
 Splits, renames, mergers, buyouts, write-offs and delistings are recorded on one screen. **The original trades are never edited**; events are applied when holdings are calculated.
 
 | Event | Effect |
