@@ -32,6 +32,9 @@ public static class TradesRules
     public static ValidationProblem EventProblem(string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["CompanyEvent"] = [message] });
 
+    public static ValidationProblem SaleProblem(string message) =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Sale"] = [message] });
+
     public static ValidationProblem CodeInUse(string code) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Code"] = [$"{code} is already in use."] });
 }

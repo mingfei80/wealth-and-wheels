@@ -28,9 +28,9 @@ public sealed class UpdateTransactionEndpoint : IEndpoint
             return TypedResults.NotFound();
         }
 
-        if (await dbContext.IsUsedByEventAsync(id, cancellationToken))
+        if (await dbContext.FindUseAsync(id, cancellationToken) is { } problem)
         {
-            return TradesRules.EventProblem("A company event uses this payment. Delete the event first.");
+            return problem;
         }
 
         request.CopyTo(transaction);
