@@ -71,4 +71,7 @@ public enum TransactionType
     Bonus,
     Deposit,
     Withdrawal,
+
+    /// <summary>Cash for shares the company took back, for example in a takeover. A company event removes the shares.</summary>
+    CompanyPayment,
 }

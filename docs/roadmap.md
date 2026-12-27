@@ -36,7 +36,10 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 11c | `import-t1-c` | Preview of an import (API): repeat detection and gap warnings. Nothing is saved. |
 | 11d | `import-t1-d` | Save an import (API). |
 | 11e | `import-t1-e` | Import screen, and a script to back up the development database. First real import, into the development database, by the user. |
-| 12 | `import-t3` | T3 reader, with personal details removed, and confirming company names. Two accounts share it, so it also warns when a file belongs to the other account. It has the most history, so it is the best check against the old spreadsheet. |
+| 12a | `import-t3-a` | Code shared by the file readers, and what the T3 files need: two kinds of file, and cash paid by a company for its shares. |
+| 12b | `import-t3-b` | T3 file reader, with personal details removed. |
+| 12c | `import-t3-c` | Confirming company names (API), and warnings when a file belongs to another type of account or its other half is missing. |
+| 12d | `import-t3-d` | Company names on the Import screen. T3 has the most history, so it is the best check against the old spreadsheet. |
 | 13 | `import-t2` | T2 reader. |
 | 14 | `company-events` | Company events screen, applying events to holdings, warnings. |
 | 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |

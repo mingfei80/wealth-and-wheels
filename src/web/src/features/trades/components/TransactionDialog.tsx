@@ -15,7 +15,7 @@ import { NumberField } from './NumberField';
 import { SecurityDialog } from './SecurityDialog';
 import { SecurityPicker, type SecurityOption } from './SecurityPicker';
 
-const { Buy, Sell, Dividend, Bonus } = TransactionType;
+const { Buy, Sell, Dividend, Bonus, CompanyPayment } = TransactionType;
 
 interface TransactionDialogProps {
   /** The transaction to change. Leave out to add a new one. */
@@ -35,7 +35,7 @@ export function TransactionDialog({ transaction, onClose }: TransactionDialogPro
   const [isAddingSecurity, setIsAddingSecurity] = useState(false);
 
   const isTrade = type === Buy || type === Sell;
-  const hasSecurity = isTrade || type === Dividend || type === Bonus;
+  const hasSecurity = isTrade || type === Dividend || type === Bonus || type === CompanyPayment;
 
   return (
     <>

@@ -1458,7 +1458,8 @@
           "Tax",
           "Bonus",
           "Deposit",
-          "Withdrawal"
+          "Withdrawal",
+          "CompanyPayment"
         ]
       },
       "UpdateAccountRequest": {

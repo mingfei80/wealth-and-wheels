@@ -30,7 +30,8 @@ public sealed class CreateTransactionRequestValidator : AbstractValidator<Create
         }).When(request => request.UnitPrice is not null);
 
         RuleFor(request => request.SecurityId).NotNull().WithMessage("Choose a company.")
-            .When(request => request.Type is TransactionType.Buy or TransactionType.Sell or TransactionType.Dividend);
+            .When(request => request.Type is TransactionType.Buy or TransactionType.Sell or TransactionType.Dividend
+                or TransactionType.CompanyPayment);
         RuleFor(request => request.Quantity).NotNull()
             .When(request => request.Type is TransactionType.Buy or TransactionType.Sell);
         RuleFor(request => request.Note).MaximumLength(500);
