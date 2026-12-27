@@ -17,7 +17,14 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
         var securities = await dbContext.Set<Security>().AsNoTracking()
             .OrderBy(security => security.Name)
             .ToListAsync(cancellationToken);
-        var byKey = securities.ToLookup(security => CompanyNames.GetKey(security.Name));
+        var otherNames = await dbContext.Set<SecurityAlias>().AsNoTracking()
+            .Select(alias => new { alias.SecurityId, alias.Name })
+            .ToListAsync(cancellationToken);
+
+        // A company's own name comes first. Its old names, and its names at other brokers, are good suggestions too.
+        var byKey = securities.Select(security => (security.Name, Security: security))
+            .Concat(otherNames.Join(securities, name => name.SecurityId, security => security.Id, (name, security) => (name.Name, Security: security)))
+            .ToLookup(item => CompanyNames.GetKey(item.Name), item => item.Security);
         var unknown = GetSecurities(plan).Where(item => item.Isin is null
             ? !aliases.ContainsKey(item.Name)
             : FindSameName(item, securities) is not null);

@@ -19,6 +19,9 @@ public static class TradesRules
     public static ValidationProblem FileProblem(BrokerFileException exception) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Files"] = [exception.Message] });
 
+    public static ValidationProblem NameProblem(string message) =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Name"] = [message] });
+
     public static ValidationProblem CodeInUse(string code) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Code"] = [$"{code} is already in use."] });
 }

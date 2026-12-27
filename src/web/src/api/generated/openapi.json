@@ -214,6 +214,68 @@
         }
       }
     },
+    "/api/trades/securities/names/{nameId}": {
+      "put": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "MoveSecurityName",
+        "parameters": [
+          {
+            "name": "nameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSecurityNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "DeleteSecurityName",
+        "parameters": [
+          {
+            "name": "nameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trades/transactions": {
       "get": {
         "tags": [
@@ -634,6 +696,53 @@
         }
       }
     },
+    "/api/trades/securities/{id}/names": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "AddSecurityName",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSecurityNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/logout": {
       "post": {
         "tags": [
@@ -757,6 +866,18 @@
           "Isa",
           "LifetimeIsa"
         ]
+      },
+      "AddSecurityNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "BrokerResponse": {
         "required": [
@@ -1219,6 +1340,19 @@
         "additionalProperties": false,
         "description": "Payments between these dates are also in this kind of file, but no such file covers them all."
       },
+      "MoveSecurityNameRequest": {
+        "required": [
+          "securityId"
+        ],
+        "type": "object",
+        "properties": {
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfBrokerResponse": {
         "required": [
           "items",
@@ -1421,13 +1555,38 @@
         },
         "additionalProperties": false
       },
+      "SecurityNameResponse": {
+        "required": [
+          "id",
+          "name",
+          "brokerCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brokerCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The broker that uses the name, or null when the user added it."
+      },
       "SecurityResponse": {
         "required": [
           "id",
           "name",
           "ticker",
           "isin",
-          "quoteCurrency"
+          "quoteCurrency",
+          "transactionCount",
+          "otherNames"
         ],
         "type": "object",
         "properties": {
@@ -1448,6 +1607,16 @@
           },
           "quoteCurrency": {
             "type": "string"
+          },
+          "transactionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "otherNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityNameResponse"
+            }
           }
         },
         "additionalProperties": false

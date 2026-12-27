@@ -43,7 +43,7 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 13a | `import-t2-a` | Company names: ask before an ISIN is added to a company saved by name, and suggest the currency. Also the types and labels that the T2 import needs. |
 | 13b | `import-t2-b` | T2 file reader. |
 | 13c | `import-t2-c` | T2 files in the import: a warning when one of the two kinds is missing, and company events shown apart from problems. |
-| 14a | `company-names` | A Companies screen: see a company's other names, add or move one, and join two companies saved by mistake. The company search also finds old names. |
+| 14a | `company-names` | A Companies screen: see a company's other names, add or move one, and join two companies saved by mistake. The company search also finds old names. In three parts: `company-names-a` (names API), `-b` (join API) and `-c` (screen). |
 | 14b | `company-events` | Company events screen, applying events to holdings, warnings. |
 | 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
 | 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |

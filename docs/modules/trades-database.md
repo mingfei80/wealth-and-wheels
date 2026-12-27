@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 to 13). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 14a). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -11,7 +11,7 @@ All tables are in the `trades` schema, for example `trades.Accounts`. Names foll
 ```mermaid
 erDiagram
     Brokers ||--o{ Accounts : "has"
-    Brokers ||--o{ SecurityAliases : "names"
+    Brokers |o--o{ SecurityAliases : "names"
     Accounts ||--o{ ImportBatches : "has"
     Accounts ||--o{ AccountTransactions : "has"
     ImportBatches |o--o{ AccountTransactions : "adds"
@@ -80,7 +80,7 @@ erDiagram
     SecurityAliases {
         guid Id PK
         guid SecurityId FK
-        guid BrokerId FK
+        guid BrokerId FK "null if the user added it"
         string Name
     }
     CompanyEvents {
@@ -143,7 +143,7 @@ erDiagram
 |---|---|---|
 | `Brokers` | One broker: its code, which picks the file reader, and its private name | 08 |
 | `Accounts` | One account at a broker: its code, and the private name the user gives it | 08 |
-| `Securities`, `SecurityAliases` | One company or fund, and what each broker calls it | 09 |
+| `Securities`, `SecurityAliases` | One company or fund, and its other names: what each broker calls it, and old names the user adds | 09 |
 | `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals, company payments | 09 |
 | `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
 | `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
@@ -167,7 +167,7 @@ erDiagram
 | Unique index | Why |
 |---|---|
 | `Brokers (UserId, Code)`, `Accounts (UserId, Code)` | No duplicate codes |
-| `SecurityAliases (BrokerId, Name)` | A broker's name for a company means one security |
+| `SecurityAliases (UserId, BrokerId, Name)` | A broker's name for a company means one security. So does a name without a broker. |
 | `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |

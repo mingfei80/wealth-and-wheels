@@ -29,8 +29,7 @@ public sealed class CreateSecurityEndpoint : IEndpoint
             .FirstOrDefaultAsync(cancellationToken);
         if (existing is not null)
         {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]> { ["Name"] = [$"{existing} already exists."] });
+            return TradesRules.NameProblem($"{existing} already exists.");
         }
 
         var security = new Security
@@ -44,6 +43,6 @@ public sealed class CreateSecurityEndpoint : IEndpoint
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(new SecurityResponse(
-            security.Id, security.Name, security.Ticker, security.Isin, security.QuoteCurrency));
+            security.Id, security.Name, security.Ticker, security.Isin, security.QuoteCurrency, 0, []));
     }
 }

@@ -18,7 +18,7 @@ public sealed class SecurityEndpointsTests(TradesApiFixture api) : IClassFixture
         var response = await CreateAsync(_alex, new { name = " Acorn plc ", quoteCurrency = "GBP", ticker = "acn", isin = "gb00made0001" });
 
         var security = (await response.Content.ReadFromJsonAsync<SecurityResponse>(CancellationToken))!;
-        security.ShouldBe(new SecurityResponse(security.Id, "Acorn plc", "ACN", "GB00MADE0001", "GBP"));
+        (security.Name, security.Ticker, security.Isin, security.QuoteCurrency).ShouldBe(("Acorn plc", "ACN", "GB00MADE0001", "GBP"));
     }
 
     [Theory]
