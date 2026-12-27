@@ -14,6 +14,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddApiDescription();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddSingleton<IBrokerFileReader, T1FileReader>();
+builder.Services.AddSingleton<IBrokerFileReader, T2FileReader>();
 builder.Services.AddSingleton<IBrokerFileReader, T3FileReader>();
 builder.Services.AddScoped<ImportPlanner>();
 builder.Services.AddScoped<CompanyMatcher>();

@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 to 12). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 13). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 

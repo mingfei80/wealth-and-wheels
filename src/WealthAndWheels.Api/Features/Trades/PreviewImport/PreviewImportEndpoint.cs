@@ -36,7 +36,8 @@ public sealed class PreviewImportEndpoint : IEndpoint
                 file.Name, row.Transaction.LineNumber, row.Status, row.Message, row.Transaction.Type.ToString(), row.Transaction.TradeDate,
                 row.Transaction.Security?.Name, row.Transaction.Quantity, row.Transaction.AmountGbp))
             .Concat(file.Content.Problems.Select(problem => new PreviewRowResponse(
-                file.Name, problem.LineNumber, ImportRowStatus.Problem, problem.Message, null, null, null, null, null)))
+                file.Name, problem.LineNumber, problem.IsCompanyEvent ? ImportRowStatus.CompanyEvent : ImportRowStatus.Problem,
+                problem.Message, null, null, null, null, null)))
             .OrderBy(row => row.LineNumber))],
         plan.Gaps,
         plan.MissingFiles,
