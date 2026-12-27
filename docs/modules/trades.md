@@ -90,7 +90,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 - The screen shows the effect before saving, and saves only what it has shown. An event can be deleted and added again, but not edited.
 - Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades, and the user records it on the screen.
-- The app warns when more shares are sold than are held, or when a company payment has no event. The warning opens the form with everything that is already known.
+- The app warns when more shares are sold than are held, or when a company payment has no event. The warning opens the form with everything that is already known. A buyout is refused on a day when the account held no shares.
 
 ### Profit and loss
 

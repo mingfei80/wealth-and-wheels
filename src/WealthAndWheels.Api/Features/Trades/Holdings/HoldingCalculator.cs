@@ -21,7 +21,9 @@ public static class HoldingCalculator
             step.Apply();
         }
 
-        var usedPayments = events.Select(item => item.CashAccountTransactionId).ToHashSet();
+        // A buyout that found no shares used nothing, so its payment still needs attention.
+        var soldByEvent = sales.Select(sale => sale.CompanyEventId).ToHashSet();
+        var usedPayments = events.Where(item => soldByEvent.Contains(item.Id)).Select(item => item.CashAccountTransactionId).ToHashSet();
         foreach (var payment in transactions
             .Where(item => item.Type == TransactionType.CompanyPayment && item.SecurityId is not null && !usedPayments.Contains(item.Id))
             .OrderByDescending(item => item.TradeDate))
@@ -60,7 +62,11 @@ public static class HoldingCalculator
                         break;
                     case CompanyEventType.Merger:
                         Save(holding with { Quantity = 0, CostGbp = 0 });
-                        Add(Get(holding.AccountId, item.NewSecurityId!.Value), Exchange(holding.Quantity, item), holding.CostGbp, holding.OpenedDate);
+                        // The cost moves, so a warning about it moves too.
+                        var replacement = Get(holding.AccountId, item.NewSecurityId!.Value);
+                        Add(
+                            replacement with { OversoldDate = replacement.OversoldDate ?? holding.OversoldDate },
+                            Exchange(holding.Quantity, item), holding.CostGbp, holding.OpenedDate);
                         break;
                     case CompanyEventType.Buyout when holding.AccountId == item.CashAccountTransaction!.AccountId:
                         Sell(
@@ -123,7 +129,7 @@ public sealed record Holding(Guid AccountId, Guid SecurityId, decimal Quantity)
     /// <summary>The first day on which more shares had gone than were held. An event or a file is probably missing.</summary>
     public DateOnly? OversoldDate { get; init; }
 
-    /// <summary>A company payment that no event uses, so the shares it was for may still be counted.</summary>
+    /// <summary>A company payment that no event has turned into a sale, so the shares it was for may still be counted.</summary>
     public OpenPayment? OpenPayment { get; init; }
 
     public bool HasWarning => OversoldDate is not null || OpenPayment is not null;
