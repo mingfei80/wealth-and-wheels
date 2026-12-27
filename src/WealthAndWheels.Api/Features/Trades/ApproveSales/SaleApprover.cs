@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Holdings;
@@ -11,12 +12,24 @@ public sealed class SaleApprover(AppDbContext dbContext, SaleReader reader)
     /// <returns>How many were approved, and why each of the others was not.</returns>
     public async Task<(int Approved, List<string> Problems)> ApproveAsync(Func<Sale, bool> isChosen, CancellationToken cancellationToken)
     {
+        var mergers = new Queue<CompanyEvent>(await dbContext.Set<CompanyEvent>().AsNoTracking()
+            .Where(item => item.Type == CompanyEventType.Merger)
+            .OrderBy(item => item.EffectiveDate)
+            .ToListAsync(cancellationToken));
         var waiting = new HashSet<(Guid AccountId, Guid SecurityId)>();
         var approved = 0;
         var problems = new List<string>();
         foreach (var item in (await reader.GetSalesAsync(cancellationToken)).Where(item => item.Status != SaleStatus.Approved))
         {
             var sale = item.Sale;
+
+            // After a merger, the sales of the new company wait for those of the old one.
+            while (mergers.TryPeek(out var merger) && merger.EffectiveDate <= sale.Date)
+            {
+                mergers.Dequeue();
+                waiting.UnionWith([.. waiting.Where(key => key.SecurityId == merger.SecurityId).Select(key => (key.AccountId, merger.NewSecurityId!.Value))]);
+            }
+
             var problem = !isChosen(sale) ? string.Empty
                 : sale.HasWarning ? "This sale doesn't add up. Check the warnings on the Company events screen first."
                 : waiting.Contains((sale.AccountId, sale.SecurityId)) ? "Approve the older sales of this holding first."
