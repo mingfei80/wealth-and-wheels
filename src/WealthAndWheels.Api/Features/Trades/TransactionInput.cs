@@ -21,6 +21,10 @@ public static class TransactionInput
         && (request.SecurityId is null
             || await dbContext.Set<Security>().AnyAsync(security => security.Id == request.SecurityId, cancellationToken));
 
+    /// <summary>A buyout takes its account and amount from its payment, so the payment must not change or disappear.</summary>
+    public static Task<bool> IsUsedByEventAsync(this AppDbContext dbContext, Guid transactionId, CancellationToken cancellationToken) =>
+        dbContext.Set<CompanyEvent>().AnyAsync(item => item.CashAccountTransactionId == transactionId, cancellationToken);
+
     public static void CopyTo(this CreateTransactionRequest request, AccountTransaction transaction)
     {
         var price = request.UnitPrice is { } entered ? PriceConverter.Convert(entered.Amount, entered.Unit) : null;
