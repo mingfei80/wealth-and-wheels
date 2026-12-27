@@ -88,7 +88,8 @@ export function SalesPage() {
       </Stack>
       <Typography color="text.secondary">
         The cost is the average cost of the shares in that account, including buying fees. Dividends
-        aren’t included. If a later change gives other figures, the sale is shown for review.
+        aren’t included. If a later change gives other figures, the sale is shown for review. A
+        locked year keeps its approved total.
       </Typography>
       {(sales.isError || isYearsError) && (
         <Alert severity="error">The sales can’t be loaded. Please try again.</Alert>
