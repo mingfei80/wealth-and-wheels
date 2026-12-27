@@ -95,7 +95,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 ### Profit and loss
 
 - Matching is **per account**. A combined view per company is for reading only.
-- **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Later buys change it only for the shares still held.
+- **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Days held count from the first buy since the holding was last empty. Later buys change it only for the shares still held.
 - **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates start in step 17, which adds FX rates.
 - **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the profit at that price.
 

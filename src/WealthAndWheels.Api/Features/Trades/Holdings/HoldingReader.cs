@@ -12,15 +12,26 @@ public sealed class HoldingReader(AppDbContext dbContext)
     /// <returns>The holdings now, and with the extra event.</returns>
     public async Task<(List<Holding> Now, List<Holding> After)> CalculateAsync(CompanyEvent? extra, CancellationToken cancellationToken)
     {
+        var (transactions, events) = await LoadAsync(cancellationToken);
+        var now = HoldingCalculator.Calculate(transactions, events).Holdings;
+        return (now, extra is null ? now : HoldingCalculator.Calculate(transactions, [.. events, extra]).Holdings);
+    }
+
+    public async Task<List<Sale>> CalculateSalesAsync(CancellationToken cancellationToken)
+    {
+        var (transactions, events) = await LoadAsync(cancellationToken);
+        return HoldingCalculator.Calculate(transactions, events).Sales;
+    }
+
+    private async Task<(List<AccountTransaction> Transactions, List<CompanyEvent> Events)> LoadAsync(CancellationToken cancellationToken)
+    {
         var transactions = await dbContext.Set<AccountTransaction>().AsNoTracking()
             .Where(item => item.Type == TransactionType.Buy || item.Type == TransactionType.Sell || item.Type == TransactionType.CompanyPayment)
             .ToListAsync(cancellationToken);
         var events = await dbContext.Set<CompanyEvent>().AsNoTracking()
             .Include(item => item.CashAccountTransaction)
             .ToListAsync(cancellationToken);
-
-        var now = HoldingCalculator.Calculate(transactions, events);
-        return (now, extra is null ? now : HoldingCalculator.Calculate(transactions, [.. events, extra]));
+        return (transactions, events);
     }
 
     public async Task<HoldingNames> GetNamesAsync(CancellationToken cancellationToken) => new(

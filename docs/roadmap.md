@@ -45,7 +45,7 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 13c | `import-t2-c` | T2 files in the import: a warning when one of the two kinds is missing, and company events shown apart from problems. |
 | 14a | `company-names` | A Companies screen: see a company's other names, add or move one, and join two companies saved by mistake. The company search also finds old names. In three parts: `company-names-a` (names API), `-b` (join API) and `-c` (screen). |
 | 14b | `company-events` | Company events (splits, mergers, buyouts, write-offs), the shares held as a result, and warnings. In five parts: `company-events-a` (table and holdings calculation), `-b` and `-c` (API), `-d` and `-e` (screen). |
-| 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. |
+| 15 | `trades-matching` | Average cost, suggested sales, approve one or all, lock a year. In five parts: `trades-matching-a` (calculation), `-b` (approvals table and list of sales), `-c` (approve), `-d` (totals by year, lock a year) and `-e` (screen). |
 | 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
 | 17 | `trades-current` | Live prices, unrealised P/L, plan to sell. |
 | 18 | `trades-summary` | Cash, fees, interest and total return, and a check against the old spreadsheet. |
