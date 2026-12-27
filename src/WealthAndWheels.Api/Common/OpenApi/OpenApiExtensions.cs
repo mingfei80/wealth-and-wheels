@@ -25,6 +25,9 @@ public static class OpenApiExtensions
 
         return services.AddOpenApi(options => options.AddSchemaTransformer((schema, _, _) =>
         {
+            // Comments have the line endings of the source file, which differ between systems.
+            schema.Description = schema.Description?.ReplaceLineEndings("\n");
+
             // Without this, the client's types accept any property name, so typos aren't caught.
             if (schema.Type?.HasFlag(JsonSchemaType.Object) == true && schema.AdditionalProperties is null)
             {

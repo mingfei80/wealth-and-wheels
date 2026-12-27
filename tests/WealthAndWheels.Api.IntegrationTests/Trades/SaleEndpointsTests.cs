@@ -76,10 +76,56 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
         await SellAsync(accountId, securityId, "2004-02-01", 1, 90);
         await ShouldFailAsync(await ApproveAsync((await SalesAsync(accountId))[0]), "2004 is locked");
         var year = await YearAsync(2004);
-        (year.IsLocked, year.SaleCount, year.ApprovedCount).ShouldBe((true, 2, 1));
+        (year.IsLocked, year.SaleCount, year.ApprovedCount, year.ProfitGbp).ShouldBe((true, 2, 1, 100));
 
         (await DeleteAsync("sales/years/2004/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await PostAsync("sales/undo-approval", KeyOf(sale))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task LockedYear_KeepsItsTotal_WhenALateBuyChangesTheCost()
+    {
+        var (accountId, securityId) = await BuyAsync("S8", 2007);
+        await SellAsync(accountId, securityId, "2007-03-01", 5, 600);
+        await PostAsync("sales/approve-all", new { year = 2007 });
+        (await PostAsync("sales/years/2007/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        await AddAsync(new { accountId, securityId, type = "Buy", tradeDate = "2007-02-01", quantity = 10, amountGbp = 2000 });
+
+        var year = await YearAsync(2007);
+        (year.ProfitGbp, year.NeedsReviewCount).ShouldBe((100, 1));
+        (await DeleteAsync("sales/years/2007/lock")).EnsureSuccessStatusCode();
+        (await YearAsync(2007)).ProfitGbp.ShouldBe(-150);
+    }
+
+    /// <summary>In the last year of this class, because the payment also stops later years.</summary>
+    [Fact]
+    public async Task Lock_Waits_ForTheEventOfAPayment()
+    {
+        var (accountId, securityId) = await BuyAsync("S9", 2020);
+        await SellAsync(accountId, securityId, "2020-03-01", 5, 600);
+        await AddAsync(new { accountId, securityId, type = "CompanyPayment", tradeDate = "2020-06-01", amountGbp = 700 });
+        await PostAsync("sales/approve-all", new { year = 2020 });
+
+        await ShouldFailAsync(await PostAsync("sales/years/2020/lock"), "Add the company event for the Company S9 payment first");
+    }
+
+    [Fact]
+    public async Task Approve_Waits_ForTheSalesOfTheOldCompany_AfterAMerger()
+    {
+        var (accountId, securityId) = await BuyAsync("S10", 2008);
+        var newId = (await BuyAsync("S11", 2008)).SecurityId;
+        await SellAsync(accountId, securityId, "2008-02-01", 5, 600);
+        (await PostAsync("company-events", new
+        {
+            type = "Merger", securityId, newSecurityId = newId, effectiveDate = "2008-04-01", sharesBefore = 1, sharesAfter = 1,
+        })).EnsureSuccessStatusCode();
+        await SellAsync(accountId, newId, "2008-05-01", 5, 700);
+        var sales = await SalesAsync(accountId);
+
+        await ShouldFailAsync(await ApproveAsync(sales[1]), "older sales");
+        (await ApproveAsync(sales[0])).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await ApproveAsync(sales[1])).StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
     [Fact]
