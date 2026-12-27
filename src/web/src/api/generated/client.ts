@@ -263,6 +263,92 @@ export class TradesClient {
     }
 
     /**
+     * @return No Content
+     */
+    moveSecurityName(nameId: string, body: MoveSecurityNameRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/securities/names/{nameId}";
+        if (nameId === undefined || nameId === null)
+            throw new globalThis.Error("The parameter 'nameId' must be defined.");
+        url_ = url_.replace("{nameId}", encodeURIComponent("" + nameId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processMoveSecurityName(_response);
+        });
+    }
+
+    protected processMoveSecurityName(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    deleteSecurityName(nameId: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/securities/names/{nameId}";
+        if (nameId === undefined || nameId === null)
+            throw new globalThis.Error("The parameter 'nameId' must be defined.");
+        url_ = url_.replace("{nameId}", encodeURIComponent("" + nameId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteSecurityName(_response);
+        });
+    }
+
+    protected processDeleteSecurityName(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * @param page (optional) 
      * @param pageSize (optional) 
      * @param sortBy (optional) 
@@ -718,6 +804,57 @@ export class TradesClient {
         }
         return Promise.resolve<void>(null as any);
     }
+
+    /**
+     * @return No Content
+     */
+    addSecurityName(id: string, body: AddSecurityNameRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/securities/{id}/names";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAddSecurityName(_response);
+        });
+    }
+
+    protected processAddSecurityName(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
 }
 
 export class AuthClient {
@@ -870,6 +1007,10 @@ export enum AccountType {
     LifetimeIsa = "LifetimeIsa",
 }
 
+export interface AddSecurityNameRequest {
+    name: string;
+}
+
 export interface BrokerResponse {
     id: string;
     code: string;
@@ -1005,6 +1146,10 @@ export interface MissingFile {
     toDate: string;
 }
 
+export interface MoveSecurityNameRequest {
+    securityId: string;
+}
+
 export interface PagedListOfBrokerResponse {
     items: BrokerResponse[];
     page: number;
@@ -1060,12 +1205,21 @@ export interface ProblemDetails {
     instance?: string | undefined;
 }
 
+/** The broker that uses the name, or null when the user added it. */
+export interface SecurityNameResponse {
+    id: string;
+    name: string;
+    brokerCode: string | undefined;
+}
+
 export interface SecurityResponse {
     id: string;
     name: string;
     ticker: string | undefined;
     isin: string | undefined;
     quoteCurrency: string;
+    transactionCount: number;
+    otherNames: SecurityNameResponse[];
 }
 
 export enum SortDirection {

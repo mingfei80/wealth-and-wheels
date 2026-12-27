@@ -11,7 +11,7 @@ public sealed class SecurityAliasConfiguration : IEntityTypeConfiguration<Securi
         builder.Property(alias => alias.Name).HasMaxLength(200);
         builder.HasOne<Broker>().WithMany().HasForeignKey(alias => alias.BrokerId).OnDelete(DeleteBehavior.Restrict);
 
-        // A broker's name for a company means one security.
-        builder.HasIndex(alias => new { alias.BrokerId, alias.Name }).IsUnique();
+        // A broker's name for a company means one security. So does a name without a broker, for each user.
+        builder.HasIndex(alias => new { alias.UserId, alias.BrokerId, alias.Name }).IsUnique().HasFilter(null);
     }
 }

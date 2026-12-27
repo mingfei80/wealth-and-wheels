@@ -489,7 +489,7 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("BrokerId")
+                    b.Property<Guid?>("BrokerId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
@@ -507,11 +507,13 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BrokerId");
+
                     b.HasIndex("SecurityId");
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("BrokerId", "Name")
+                    b.HasIndex("UserId", "BrokerId", "Name")
                         .IsUnique();
 
                     b.ToTable("SecurityAliases", "trades");
@@ -614,8 +616,7 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Broker", null)
                         .WithMany()
                         .HasForeignKey("BrokerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
                         .WithMany("Aliases")
