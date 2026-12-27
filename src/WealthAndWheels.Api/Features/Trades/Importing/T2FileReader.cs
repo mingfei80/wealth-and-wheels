@@ -94,7 +94,7 @@ public sealed partial class T2FileReader : IBrokerFileReader
         var quantity = Number(csv, "Quantity", 28, 10) ?? throw new FormatException("The quantity is missing.");
         var change = $"{Math.Abs(quantity).ToString("0.##########", CultureInfo.InvariantCulture)} shares {(quantity < 0 ? "removed" : "added")}";
         return $"{ReadName(csv.GetText("Market"))}: {change} on {ReadDate(csv, "TextDate", "dd-MM-yyyy"):yyyy-MM-dd} " +
-            "without a payment, for example in a split or a merger. Not saved: it needs a company event.";
+            "without a payment, for example in a split or a merger. Not saved: record it on the Company events screen.";
     }
 
     private static FileTransaction ReadTrade(CsvReader csv, int line)

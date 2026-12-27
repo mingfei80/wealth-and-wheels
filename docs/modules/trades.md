@@ -77,20 +77,20 @@ The Companies screen shows every name of a company:
 
 Cash paid by a company for its shares (a takeover or tender offer) is imported as a `CompanyPayment`. The event that removes the shares is added on this screen.
 
-Splits, renames, mergers, buyouts, write-offs and delistings are recorded on one screen. **The original trades are never edited**; events are applied when holdings are calculated.
+Splits, mergers, buyouts and write-offs are recorded on one screen. **The original trades are never edited**; events are applied when holdings are calculated. An event applies to every account that holds the company, except a buyout, which applies to the account that was paid. On its day, an event counts before the trades.
 
 | Event | Effect |
 |---|---|
 | Split (20 for 1) | Earlier quantities × 20 and prices ÷ 20. The cost doesn't change. |
-| Rename | Adds a name. Nothing else changes. |
 | Merger | The shares and their cost move to another security. |
-| Buyout | Treated as a sale at the cash received. |
+| Buyout | Treated as a sale at the cash received, for all shares or only some (a tender offer). It uses a saved `CompanyPayment`. |
 | Write-off | Treated as a sale at £0. |
-| Delisted | Records the date and stops live pricing. The holding stays open until it is sold, bought out or written off. |
 
-- The screen shows the effect before saving.
-- Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades. Suggesting the event comes with this screen.
-- The app warns when more shares are sold than are held, or when a buyout is paid but the shares are still open.
+A **rename** isn't an event: the new name is added on the Companies screen. A **delisting** changes no shares, so its date comes with live prices (step 17). The holding stays open until it is sold, bought out or written off.
+
+- The screen shows the effect before saving, and saves only what it has shown. An event can be deleted and added again, but not edited.
+- Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades, and the user records it on the screen.
+- The app warns when more shares are sold than are held, or when a company payment has no event. The warning opens the form with everything that is already known.
 
 ### Profit and loss
 
@@ -154,7 +154,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 | Accounts | Add and rename brokers and their accounts, and see the date each account is imported up to |
 | Transactions | Free MUI data grid with filters. "Add" opens a form for manual entry. Correcting an imported row keeps the original values. |
 | Import | Files, preview, decisions |
-| Company events | List, add, edit, delete, warnings |
+| Company events | List, add, delete, warnings, and the shares held in each account |
 | History | Grouped by year, by company, or by the year a holding was fully sold (to compare with the old spreadsheet). Filters: year, account, company. Shows percent and days held. |
 | Current | Live price, plan to sell, dividends so far, percent and days held |
 | Summary | Cash in and out, fees, interest, total return |

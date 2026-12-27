@@ -1,5 +1,6 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import BusinessIcon from '@mui/icons-material/Business';
+import CallSplitIcon from '@mui/icons-material/CallSplit';
 import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
   { label: 'Import', path: '/trades/import', icon: <UploadFileIcon /> },
   { label: 'Companies', path: '/trades/companies', icon: <BusinessIcon /> },
+  { label: 'Company events', path: '/trades/company-events', icon: <CallSplitIcon /> },
   { label: 'Accounts', path: '/trades/accounts', icon: <AccountBalanceIcon /> },
   { label: 'Expenses', path: '/expenses', icon: <ReceiptLongIcon /> },
 ];
