@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 to 14a). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 14b). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -19,7 +19,8 @@ erDiagram
     Securities |o--o{ AccountTransactions : "is traded in"
     Securities ||--o{ CompanyEvents : "has"
     Securities ||--o{ SecurityPrices : "has"
-    Accounts |o--o{ CompanyEvents : "limits"
+    Securities |o--o{ CompanyEvents : "replaces the old one in"
+    AccountTransactions |o--o| CompanyEvents : "pays for"
     Accounts ||--o{ ApprovedSales : "has"
     Securities ||--o{ ApprovedSales : "has"
     AccountTransactions |o--o| ApprovedSales : "is approved as"
@@ -86,13 +87,13 @@ erDiagram
     CompanyEvents {
         guid Id PK
         guid SecurityId FK
-        guid AccountId FK "null means all accounts"
         string Type
         date EffectiveDate
-        decimal SharesBefore "optional"
-        decimal SharesAfter "optional"
+        decimal SharesBefore "splits and mergers"
+        decimal SharesAfter "splits and mergers"
         guid NewSecurityId FK "mergers only"
-        guid CashAccountTransactionId FK "buyouts only"
+        guid CashAccountTransactionId FK "buyouts only, gives the account"
+        decimal Quantity "buyouts only, null means all shares"
         string Note "optional"
     }
     ApprovedSales {
@@ -146,7 +147,7 @@ erDiagram
 | `Securities`, `SecurityAliases` | One company or fund, and its other names: what each broker calls it, and old names the user adds | 09 |
 | `AccountTransactions` | Everything that happened: buys, sells, dividends, interest, fees, tax, bonuses, deposits, withdrawals, company payments | 09 |
 | `ImportBatches` | Which file was imported and the dates it covers. Used to find gaps. | 11 |
-| `CompanyEvents` | Splits, renames, mergers, buyouts, write-offs, delistings | 14 |
+| `CompanyEvents` | Splits, mergers, buyouts and write-offs | 14b |
 | `ApprovedSales` | The saved result of a sale the user approved | 15 |
 | `YearLocks` | A year that can't be changed | 15 |
 | `SecurityPrices`, `FxRates` | Last known and typed-in prices, and daily exchange rates | 17 |
@@ -159,6 +160,7 @@ erDiagram
 - **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages and suggested sales. Profit on an approved sale is `ProceedsGbp − CostGbp`.
 - **Enums** (`AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
 - **`AccountTransactions` checks:** a buy or sell needs a security and a quantity, a quantity is always positive (`Type` gives the direction), fees are never negative, and a price needs a currency.
+- **`CompanyEvents` checks:** a split or merger needs both share numbers, all numbers are positive, only a merger has a new security, and only a buyout has a payment.
 - **An `ApprovedSales` row** comes from exactly one of a transaction or a company event (check constraint).
 - **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account, security or transaction through the user filter before linking to it. Isolation tests cover this.
 - **No cascade deletes.** An account or security with transactions can't be deleted.
@@ -168,6 +170,7 @@ erDiagram
 |---|---|
 | `Brokers (UserId, Code)`, `Accounts (UserId, Code)` | No duplicate codes |
 | `SecurityAliases (UserId, BrokerId, Name)` | A broker's name for a company means one security. So does a name without a broker. |
+| `CompanyEvents (CashAccountTransactionId)`, where not null | A payment belongs to one buyout |
 | `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |
