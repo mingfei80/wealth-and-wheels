@@ -83,6 +83,24 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
     }
 
     [Fact]
+    public async Task Approve_Waits_ForTheSalesOfTheOldCompany_AfterAMerger()
+    {
+        var (accountId, securityId) = await BuyAsync("S10", 2008);
+        var newId = (await BuyAsync("S11", 2008)).SecurityId;
+        await SellAsync(accountId, securityId, "2008-02-01", 5, 600);
+        (await PostAsync("company-events", new
+        {
+            type = "Merger", securityId, newSecurityId = newId, effectiveDate = "2008-04-01", sharesBefore = 1, sharesAfter = 1,
+        })).EnsureSuccessStatusCode();
+        await SellAsync(accountId, newId, "2008-05-01", 5, 700);
+        var sales = await SalesAsync(accountId);
+
+        await ShouldFailAsync(await ApproveAsync(sales[1]), "older sales");
+        (await ApproveAsync(sales[0])).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await ApproveAsync(sales[1])).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
     public async Task WriteOff_IsApprovedPerAccount_AndItsEventCannotBeDeletedThen()
     {
         var (accountId, securityId) = await BuyAsync("S5", 2005);

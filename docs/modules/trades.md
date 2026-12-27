@@ -90,7 +90,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 - The screen shows the effect before saving, and saves only what it has shown. An event can be deleted and added again, but not edited.
 - Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades, and the user records it on the screen.
-- The app warns when more shares are sold than are held, or when a company payment has no event. The warning opens the form with everything that is already known.
+- The app warns when more shares are sold than are held, or when a company payment has no event. The warning opens the form with everything that is already known. A buyout is refused on a day when the account held no shares.
 
 ### Profit and loss
 
@@ -124,7 +124,7 @@ stateDiagram-v2
 - Suggestions are calculated and not stored. Approving stores the figures. A sale needs a review when the calculation no longer gives the stored figures.
 - A buyout or write-off is a sale too. A write-off is approved separately in each account.
 - An approved sale, or the event it comes from, can't be changed or deleted until the approval is undone.
-- Sales are approved one at a time, all sales in a year, or all years. Sales with a warning are left out. Older sales of the same holding come first.
+- Sales are approved one at a time, all sales in a year, or all years. Sales with a warning are left out. Older sales of the same holding come first, also those from before a merger.
 - A year can be locked once it is over, all its sales are approved, and every imported account and file kind is imported past 31 December. In a locked year nothing changes until the user unlocks it; a late import that affects it is flagged.
 - Years are calendar years. Dates are stored, so a UK tax-year view can be added later.
 

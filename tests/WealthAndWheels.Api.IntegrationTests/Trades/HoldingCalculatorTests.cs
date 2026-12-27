@@ -152,6 +152,34 @@ public sealed class HoldingCalculatorTests
         HoldingCalculator.Calculate([Trade(TransactionType.Buy, 1, 2), Trade(TransactionType.Sell, 3, 40)], [])
             .Sales.ShouldHaveSingleItem().HasWarning.ShouldBeTrue();
 
+    [Fact]
+    public void Merger_KeepsTheWarning_WhenTheCostItMovesCannotBeRight()
+    {
+        var merger = Event(CompanyEventType.Merger, 5, before: 1, after: 1);
+        merger.NewSecurityId = _newCompany;
+
+        var sales = HoldingCalculator.Calculate(
+            [
+                Trade(TransactionType.Buy, 1, 2), Trade(TransactionType.Sell, 2, 5), Trade(TransactionType.Buy, 3, 10),
+                Trade(TransactionType.Sell, 6, 7, _newCompany),
+            ],
+            [merger]).Sales;
+
+        sales.Select(sale => sale.HasWarning).ShouldBe([true, true]);
+    }
+
+    [Fact]
+    public void Buyout_LeavesItsPaymentOpen_WhenNoSharesWereHeldThatDay()
+    {
+        var payment = Trade(TransactionType.CompanyPayment, 6, null);
+        var buyout = Event(CompanyEventType.Buyout, 1);
+        (buyout.CashAccountTransactionId, buyout.CashAccountTransaction) = (payment.Id, payment);
+
+        var holding = Holdings([Trade(TransactionType.Buy, 2, 5), payment], [buyout]).ShouldHaveSingleItem();
+
+        (holding.Quantity, holding.OpenPayment?.TransactionId).ShouldBe((5, payment.Id));
+    }
+
     private static List<Holding> Holdings(IReadOnlyList<AccountTransaction> transactions, IReadOnlyList<CompanyEvent> events) =>
         HoldingCalculator.Calculate(transactions, events).Holdings;
 
