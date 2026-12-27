@@ -15,12 +15,12 @@ public sealed class PreviewImportEndpoint : IEndpoint
             .WithValidation<ImportRequest>();
 
     private static async Task<Results<Ok<ImportPreviewResponse>, NotFound, ValidationProblem>> HandleAsync(
-        ImportRequest request, ImportPlanner planner, CancellationToken cancellationToken)
+        ImportRequest request, ImportPlanner planner, CompanyMatcher companies, CancellationToken cancellationToken)
     {
         try
         {
             return await planner.PlanAsync(request, cancellationToken) is { } plan
-                ? TypedResults.Ok(ToResponse(plan))
+                ? TypedResults.Ok(ToResponse(plan, await companies.FindUnknownAsync(request.AccountId, plan, cancellationToken)))
                 : TypedResults.NotFound();
         }
         catch (BrokerFileException exception)
@@ -29,7 +29,7 @@ public sealed class PreviewImportEndpoint : IEndpoint
         }
     }
 
-    private static ImportPreviewResponse ToResponse(ImportPlan plan) => new(
+    private static ImportPreviewResponse ToResponse(ImportPlan plan, List<UnknownCompany> unknownCompanies) => new(
         [.. plan.Files.Select(file => new PreviewFileResponse(file.Name, file.Content.PeriodStartDate, file.Content.PeriodEndDate))],
         [.. plan.Files.SelectMany(file => file.Rows
             .Select(row => new PreviewRowResponse(
@@ -38,5 +38,7 @@ public sealed class PreviewImportEndpoint : IEndpoint
             .Concat(file.Content.Problems.Select(problem => new PreviewRowResponse(
                 file.Name, problem.LineNumber, ImportRowStatus.Problem, problem.Message, null, null, null, null, null)))
             .OrderBy(row => row.LineNumber))],
-        plan.Gaps);
+        plan.Gaps,
+        plan.MissingFiles,
+        unknownCompanies);
 }

@@ -12,21 +12,26 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
     /// <exception cref="BrokerFileException">A file can't be read.</exception>
     public async Task<ImportPlan?> PlanAsync(ImportRequest request, CancellationToken cancellationToken)
     {
-        var brokerCode = await dbContext.Set<Account>()
+        var account = await dbContext.Set<Account>()
             .Where(account => account.Id == request.AccountId)
-            .Join(dbContext.Set<Broker>(), account => account.BrokerId, broker => broker.Id, (account, broker) => broker.Code)
+            .Join(dbContext.Set<Broker>(), account => account.BrokerId, broker => broker.Id, (account, broker) => new { broker.Code, account.AccountType })
             .SingleOrDefaultAsync(cancellationToken);
-        if (brokerCode is null)
+        if (account is null)
         {
             return null;
         }
 
-        var reader = readers.SingleOrDefault(item => item.BrokerCode == brokerCode)
-            ?? throw new BrokerFileException($"Files from {brokerCode} can't be imported yet.");
+        var reader = readers.SingleOrDefault(item => item.BrokerCode == account.Code)
+            ?? throw new BrokerFileException($"Files from {account.Code} can't be imported yet.");
         var files = request.Files
             .Select(file => (file.Name, Hash: Convert.ToHexString(SHA256.HashData(file.Content)), Content: Read(reader, file)))
             .OrderBy(file => file.Content.PeriodStartDate)
             .ToList();
+        if (files.Find(file => file.Content.AccountType is { } type && type != account.AccountType) is { Content: not null } wrong)
+        {
+            throw new BrokerFileException(
+                $"{wrong.Name}: This file is from another type of account. Check that you picked the right one.");
+        }
 
         var rows = files.SelectMany(file => file.Content.Transactions).ToList();
         var savedByReference = await GetSavedByReferenceAsync(rows, cancellationToken);
@@ -50,7 +55,14 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
             }
         }
 
-        return new ImportPlan(planned, await FindGapsAsync(request.AccountId, files.ConvertAll(file => file.Content), cancellationToken));
+        var contents = files.ConvertAll(file => file.Content);
+        var periods = (await dbContext.Set<ImportBatch>()
+            .Where(batch => batch.AccountId == request.AccountId)
+            .Select(batch => new Period(batch.FileKind, batch.PeriodStartDate, batch.PeriodEndDate))
+            .ToListAsync(cancellationToken))
+            .Concat(contents.Select(file => new Period(file.Kind, file.PeriodStartDate, file.PeriodEndDate)))
+            .ToList();
+        return new ImportPlan(planned, FindGaps(periods), FindMissingFiles(contents, periods));
     }
 
     private static BrokerFile Read(IBrokerFileReader reader, ImportFile file)
@@ -120,31 +132,37 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
     /// <summary>
     /// A file must start on or before the last day already covered: that day may have been exported before it ended.
     /// </summary>
-    private async Task<List<ImportGap>> FindGapsAsync(Guid accountId, List<BrokerFile> files, CancellationToken cancellationToken)
+    private static List<ImportGap> FindGaps(List<Period> periods)
     {
-        var saved = await dbContext.Set<ImportBatch>()
-            .Where(batch => batch.AccountId == accountId)
-            .Select(batch => new { batch.FileKind, batch.PeriodStartDate, batch.PeriodEndDate })
-            .ToListAsync(cancellationToken);
         var gaps = new List<ImportGap>();
-        foreach (var kind in saved
-            .Concat(files.Select(file => new { FileKind = file.Kind, file.PeriodStartDate, file.PeriodEndDate }))
-            .GroupBy(period => period.FileKind))
+        foreach (var kind in periods.GroupBy(period => period.Kind))
         {
             var coveredTo = DateOnly.MaxValue;
-            foreach (var period in kind.OrderBy(period => period.PeriodStartDate))
+            foreach (var period in kind.OrderBy(period => period.StartDate))
             {
-                if (period.PeriodStartDate > coveredTo)
+                if (period.StartDate > coveredTo)
                 {
-                    gaps.Add(new ImportGap(coveredTo, period.PeriodStartDate));
+                    gaps.Add(new ImportGap(coveredTo, period.StartDate));
                 }
 
-                coveredTo = coveredTo == DateOnly.MaxValue || period.PeriodEndDate > coveredTo ? period.PeriodEndDate : coveredTo;
+                coveredTo = coveredTo == DateOnly.MaxValue || period.EndDate > coveredTo ? period.EndDate : coveredTo;
             }
         }
 
         return gaps;
     }
+
+    /// <summary>A transfer is in both kinds of file, so its date must be covered by both.</summary>
+    private static List<MissingFile> FindMissingFiles(List<BrokerFile> files, List<Period> periods) =>
+        [.. files
+            .Select(file => (Other: file.Kind == FileKind.Capital ? FileKind.Income : FileKind.Capital, file.TransferDates))
+            .SelectMany(file => file.TransferDates
+                .Where(date => !periods.Exists(period => period.Kind == file.Other && period.StartDate <= date && date <= period.EndDate))
+                .Select(date => (file.Other, Date: date)))
+            .GroupBy(missing => missing.Other, missing => missing.Date)
+            .Select(group => new MissingFile(group.Key, group.Min(), group.Max()))];
+
+    private sealed record Period(FileKind Kind, DateOnly StartDate, DateOnly EndDate);
 
     private sealed record SavedRow(Guid AccountId, TransactionType Type, DateOnly TradeDate, decimal? Quantity, decimal AmountGbp);
 }
