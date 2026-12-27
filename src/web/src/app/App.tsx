@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { ExpensesPage } from '../features/expenses/components/ExpensesPage';
 import { AccountsPage } from '../features/trades/components/AccountsPage';
+import { CompaniesPage } from '../features/trades/components/CompaniesPage';
 import { ImportPage } from '../features/trades/components/ImportPage';
 import { TradesPage } from '../features/trades/components/TradesPage';
 import { TransactionsPage } from '../features/trades/components/TransactionsPage';
@@ -26,6 +27,7 @@ export function App() {
                 <Route path="trades" element={<TradesPage />} />
                 <Route path="trades/transactions" element={<TransactionsPage />} />
                 <Route path="trades/import" element={<ImportPage />} />
+                <Route path="trades/companies" element={<CompaniesPage />} />
                 <Route path="trades/accounts" element={<AccountsPage />} />
                 <Route path="expenses" element={<ExpensesPage />} />
                 <Route path="*" element={<Navigate to="/trades" replace />} />
