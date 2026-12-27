@@ -263,6 +263,57 @@ export class TradesClient {
     }
 
     /**
+     * @return OK
+     */
+    previewCompanyEvent(body: CreateCompanyEventRequest, signal?: AbortSignal): Promise<HoldingChangeResponse[]> {
+        let url_ = this.baseUrl + "/api/trades/company-events/preview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreviewCompanyEvent(_response);
+        });
+    }
+
+    protected processPreviewCompanyEvent(response: Response): Promise<HoldingChangeResponse[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HoldingChangeResponse[];
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<HoldingChangeResponse[]>(null as any);
+    }
+
+    /**
      * @return No Content
      */
     moveSecurityName(nameId: string, body: MoveSecurityNameRequest, signal?: AbortSignal): Promise<void> {
@@ -657,6 +708,69 @@ export class TradesClient {
      * @param sortDirection (optional) 
      * @return OK
      */
+    getHoldings(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfHoldingResponse> {
+        let url_ = this.baseUrl + "/api/trades/holdings?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetHoldings(_response);
+        });
+    }
+
+    protected processGetHoldings(response: Response): Promise<PagedListOfHoldingResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfHoldingResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfHoldingResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @return OK
+     */
     getBrokers(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfBrokerResponse> {
         let url_ = this.baseUrl + "/api/trades/brokers?";
         if (page === null)
@@ -806,6 +920,54 @@ export class TradesClient {
             });
         }
         return Promise.resolve<CreateImportResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    createCompanyEvent(body: CreateCompanyEventRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/company-events";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateCompanyEvent(_response);
+        });
+    }
+
+    protected processCreateCompanyEvent(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
     }
 
     /**
@@ -1077,6 +1239,13 @@ export interface CompanyChoice {
     quoteCurrency?: string | undefined;
 }
 
+export enum CompanyEventType {
+    Split = "Split",
+    Merger = "Merger",
+    Buyout = "Buyout",
+    WriteOff = "WriteOff",
+}
+
 export interface CompanySuggestion {
     id: string;
     name: string;
@@ -1093,6 +1262,19 @@ export interface CreateAccountRequest {
 export interface CreateBrokerRequest {
     code: string;
     name: string;
+}
+
+/** Fields that the type doesn't use are ignored; see CompanyEvent. */
+export interface CreateCompanyEventRequest {
+    type: CompanyEventType;
+    securityId: string;
+    effectiveDate: string;
+    sharesBefore?: number | undefined;
+    sharesAfter?: number | undefined;
+    newSecurityId?: string | undefined;
+    cashAccountTransactionId?: string | undefined;
+    quantity?: number | undefined;
+    note?: string | undefined;
 }
 
 export interface CreateImportResponse {
@@ -1139,6 +1321,26 @@ export interface GetCurrentUserResponse {
     id: string;
     email: string;
     displayName: string;
+}
+
+/** The shares held today, before and after the event is saved. */
+export interface HoldingChangeResponse {
+    accountCode: string;
+    securityName: string;
+    quantityBefore: number;
+    quantityAfter: number;
+}
+
+/** The last two are warnings; see Holding. */
+export interface HoldingResponse {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    securityId: string;
+    securityName: string;
+    quantity: number;
+    oversoldDate: string | undefined;
+    openPayment: OpenPayment | undefined;
 }
 
 export interface HttpValidationProblemDetails {
@@ -1206,8 +1408,21 @@ export interface MoveSecurityNameRequest {
     securityId: string;
 }
 
+export interface OpenPayment {
+    transactionId: string;
+    date: string;
+    amountGbp: number;
+}
+
 export interface PagedListOfBrokerResponse {
     items: BrokerResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
+export interface PagedListOfHoldingResponse {
+    items: HoldingResponse[];
     page: number;
     pageSize: number;
     totalCount: number;

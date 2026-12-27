@@ -3,6 +3,7 @@ using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
+using WealthAndWheels.Api.Features.Trades.Holdings;
 using WealthAndWheels.Api.Features.Trades.Importing;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,7 @@ builder.Services.AddSingleton<IBrokerFileReader, T2FileReader>();
 builder.Services.AddSingleton<IBrokerFileReader, T3FileReader>();
 builder.Services.AddScoped<ImportPlanner>();
 builder.Services.AddScoped<CompanyMatcher>();
+builder.Services.AddScoped<HoldingReader>();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();
