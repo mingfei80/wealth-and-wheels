@@ -214,6 +214,52 @@
         }
       }
     },
+    "/api/trades/company-events/preview": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "PreviewCompanyEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HoldingChangeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/securities/names/{nameId}": {
       "put": {
         "tags": [
@@ -569,6 +615,70 @@
         }
       }
     },
+    "/api/trades/holdings": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetHoldings",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedListOfHoldingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/brokers": {
       "get": {
         "tags": [
@@ -690,6 +800,42 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trades/company-events": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "CreateCompanyEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found"
@@ -980,6 +1126,14 @@
         "additionalProperties": false,
         "description": "The user's answer for a name in the file: a saved company, or a new one."
       },
+      "CompanyEventType": {
+        "enum": [
+          "Split",
+          "Merger",
+          "Buyout",
+          "WriteOff"
+        ]
+      },
       "CompanySuggestion": {
         "required": [
           "id",
@@ -1041,6 +1195,58 @@
           }
         },
         "additionalProperties": false
+      },
+      "CreateCompanyEventRequest": {
+        "required": [
+          "type",
+          "securityId",
+          "effectiveDate"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/CompanyEventType"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "sharesBefore": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "sharesAfter": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "newSecurityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cashAccountTransactionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Fields that the type doesn't use are ignored; see CompanyEvent."
       },
       "CreateImportResponse": {
         "required": [
@@ -1191,6 +1397,89 @@
           }
         },
         "additionalProperties": false
+      },
+      "HoldingChangeResponse": {
+        "required": [
+          "accountCode",
+          "securityName",
+          "quantityBefore",
+          "quantityAfter"
+        ],
+        "type": "object",
+        "properties": {
+          "accountCode": {
+            "type": "string"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "quantityBefore": {
+            "type": "number",
+            "format": "double"
+          },
+          "quantityAfter": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The shares held today, before and after the event is saved."
+      },
+      "HoldingResponse": {
+        "required": [
+          "accountId",
+          "accountCode",
+          "accountName",
+          "securityId",
+          "securityName",
+          "quantity",
+          "oversoldDate",
+          "openPayment"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "oversoldDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "openPayment": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/OpenPayment"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "The last two are warnings; see Holding."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -1414,6 +1703,29 @@
         },
         "additionalProperties": false
       },
+      "OpenPayment": {
+        "required": [
+          "transactionId",
+          "date",
+          "amountGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfBrokerResponse": {
         "required": [
           "items",
@@ -1427,6 +1739,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrokerResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PagedListOfHoldingResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingResponse"
             }
           },
           "page": {
