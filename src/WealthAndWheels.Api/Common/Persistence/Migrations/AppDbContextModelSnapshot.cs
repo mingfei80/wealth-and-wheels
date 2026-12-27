@@ -399,6 +399,74 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.ToTable("Brokers", "trades");
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.CompanyEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CashAccountTransactionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("EffectiveDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("NewSecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("SharesAfter")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<decimal?>("SharesBefore")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashAccountTransactionId")
+                        .IsUnique()
+                        .HasFilter("[CashAccountTransactionId] IS NOT NULL");
+
+                    b.HasIndex("NewSecurityId");
+
+                    b.HasIndex("SecurityId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CompanyEvents", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_CompanyEvents_OnlyBuyoutHasCash", "([Type] = 'Buyout' AND [CashAccountTransactionId] IS NOT NULL) OR ([Type] <> 'Buyout' AND [CashAccountTransactionId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_CompanyEvents_OnlyMergerHasNewSecurity", "([Type] = 'Merger' AND [NewSecurityId] IS NOT NULL) OR ([Type] <> 'Merger' AND [NewSecurityId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_CompanyEvents_SharesArePositive", "[SharesBefore] > 0 AND [SharesAfter] > 0 AND [Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_CompanyEvents_SplitOrMergerHasShares", "[Type] NOT IN ('Split', 'Merger') OR ([SharesBefore] IS NOT NULL AND [SharesAfter] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ImportBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -598,6 +666,31 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Account");
+
+                    b.Navigation("Security");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.CompanyEvent", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.AccountTransaction", "CashAccountTransaction")
+                        .WithOne()
+                        .HasForeignKey("WealthAndWheels.Api.Features.Trades.Entities.CompanyEvent", "CashAccountTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", "NewSecurity")
+                        .WithMany()
+                        .HasForeignKey("NewSecurityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", "Security")
+                        .WithMany()
+                        .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CashAccountTransaction");
+
+                    b.Navigation("NewSecurity");
 
                     b.Navigation("Security");
                 });

@@ -5,16 +5,10 @@ namespace WealthAndWheels.Api.Features.Trades.CreateTransaction;
 
 public sealed class CreateTransactionRequestValidator : AbstractValidator<CreateTransactionRequest>
 {
-    private static readonly DateOnly _earliestDate = new(1990, 1, 1);
-
     public CreateTransactionRequestValidator()
     {
         RuleFor(request => request.Type).IsInEnum();
-
-        // One day ahead is allowed, because the server's date is UTC.
-        RuleFor(request => request.TradeDate)
-            .Must(date => date >= _earliestDate && date <= DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1))
-            .WithMessage("The date must be between 1990 and today.");
+        RuleFor(request => request.TradeDate).IsPastDate();
 
         // Numbers that don't fit the column are refused, never rounded.
         RuleFor(request => request.AmountGbp).GreaterThanOrEqualTo(0).PrecisionScale(18, 6, true);
