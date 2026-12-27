@@ -110,6 +110,10 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
         await ShouldBeIsolatedAsync<ApprovedSale>();
 
     [Fact]
+    public async Task AnotherUser_CannotReadOrChangeYearLocks() =>
+        await ShouldBeIsolatedAsync<YearLock>();
+
+    [Fact]
     public async Task CompanyEvent_IsRejected_WhenASplitHasNoShares()
     {
         var saved = await SeedAsync();
@@ -142,7 +146,7 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
         exception.InnerException!.Message.ShouldContain($"CK_AccountTransactions_{rule}");
     }
 
-    /// <summary>Saves a made-up broker, account, security, alias, event, approval and buy for user A.</summary>
+    /// <summary>Saves a made-up broker, account, security, alias, event, approval, year lock and buy for user A.</summary>
     private async Task<AccountTransaction> SeedAsync(Action<AccountTransaction>? change = null)
     {
         await using var dbContext = CreateContext(UserA);
@@ -162,6 +166,7 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
         };
         dbContext.Add(writeOff);
         dbContext.Add(new ApprovedSale { AccountId = account.Id, CompanyEventId = writeOff.Id, SaleDate = writeOff.EffectiveDate });
+        dbContext.Add(new YearLock { Year = 2025 });
 
         var batch = new ImportBatch
         {

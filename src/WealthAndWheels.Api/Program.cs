@@ -4,6 +4,7 @@ using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.ApproveSales;
+using WealthAndWheels.Api.Features.Trades.GetSaleYears;
 using WealthAndWheels.Api.Features.Trades.Holdings;
 using WealthAndWheels.Api.Features.Trades.Importing;
 
@@ -23,6 +24,7 @@ builder.Services.AddScoped<CompanyMatcher>();
 builder.Services.AddScoped<HoldingReader>();
 builder.Services.AddScoped<SaleReader>();
 builder.Services.AddScoped<SaleApprover>();
+builder.Services.AddScoped<SaleYearReader>();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();

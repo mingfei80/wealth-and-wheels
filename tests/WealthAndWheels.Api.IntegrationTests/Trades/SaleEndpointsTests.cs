@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using WealthAndWheels.Api.Common.Pagination;
 using WealthAndWheels.Api.Features.Trades.ApproveSales;
 using WealthAndWheels.Api.Features.Trades.GetSales;
+using WealthAndWheels.Api.Features.Trades.GetSaleYears;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
 using WealthAndWheels.Api.Features.Trades.Holdings;
 
@@ -48,7 +49,7 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
     }
 
     [Fact]
-    public async Task ApproveAll_LeavesOutSalesWithAWarning()
+    public async Task ApproveAll_LeavesOutSalesWithAWarning_AndTheYearCannotBeLocked()
     {
         var (accountId, securityId) = await BuyAsync("S3", 2003);
         await SellAsync(accountId, securityId, "2003-03-01", 5, 600);
@@ -58,6 +59,27 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
 
         var result = (await response.Content.ReadFromJsonAsync<ApproveSalesResponse>(CancellationToken))!;
         (result.ApprovedCount, result.SkippedCount).ShouldBe((1, 1));
+        await ShouldFailAsync(await PostAsync("sales/years/2003/lock"), "Approve every sale first");
+    }
+
+    [Fact]
+    public async Task LockedYear_KeepsItsApprovals_UntilItIsUnlocked()
+    {
+        var (accountId, securityId) = await BuyAsync("S4", 2004);
+        await SellAsync(accountId, securityId, "2004-03-01", 5, 600);
+        await PostAsync("sales/approve-all", new { year = 2004 });
+        (await PostAsync("sales/years/2004/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        var sale = (await SalesAsync(accountId)).Single();
+
+        await ShouldFailAsync(await PostAsync("sales/years/2004/lock"), "already locked");
+        await ShouldFailAsync(await PostAsync("sales/undo-approval", KeyOf(sale)), "2004 is locked");
+        await SellAsync(accountId, securityId, "2004-02-01", 1, 90);
+        await ShouldFailAsync(await ApproveAsync((await SalesAsync(accountId))[0]), "2004 is locked");
+        var year = await YearAsync(2004);
+        (year.IsLocked, year.SaleCount, year.ApprovedCount).ShouldBe((true, 2, 1));
+
+        (await DeleteAsync("sales/years/2004/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await PostAsync("sales/undo-approval", KeyOf(sale))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
     [Fact]
@@ -83,7 +105,7 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
     }
 
     [Fact]
-    public async Task AnotherUser_CannotSeeOrApprove()
+    public async Task AnotherUser_CannotSeeApproveOrLock()
     {
         var (accountId, securityId) = await BuyAsync("S7", 2006);
         await SellAsync(accountId, securityId, "2006-03-01", 5, 600);
@@ -92,6 +114,9 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
         (await PostAsync("sales/approve", key, api.Robin)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         await PostAsync("sales/approve", key);
         (await PostAsync("sales/undo-approval", key, api.Robin)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await PostAsync("sales/years/2006/lock", client: api.Robin)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await PostAsync("sales/years/2006/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await DeleteAsync("sales/years/2006/lock", api.Robin)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await api.Robin.GetFromJsonAsync<PagedList<SaleResponse>>("/api/trades/sales", CancellationToken))!.TotalCount.ShouldBe(0);
     }
 
@@ -113,15 +138,19 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
     private async Task<IReadOnlyList<SaleResponse>> SalesAsync(Guid accountId) =>
         (await api.Alex.GetFromJsonAsync<PagedList<SaleResponse>>($"/api/trades/sales?accountId={accountId}", CancellationToken))!.Items;
 
+    private async Task<SaleYearResponse> YearAsync(int year) =>
+        (await api.Alex.GetFromJsonAsync<PagedList<SaleYearResponse>>("/api/trades/sales/years?pageSize=100", CancellationToken))!
+            .Items.Single(item => item.Year == year);
+
     private static object KeyOf(SaleResponse sale) => new { sale.AccountId, sale.TransactionId, sale.CompanyEventId };
 
     private Task<HttpResponseMessage> ApproveAsync(SaleResponse sale) => PostAsync("sales/approve", KeyOf(sale));
 
-    private Task<HttpResponseMessage> PostAsync(string path, object body, HttpClient? client = null) =>
-        (client ?? api.Alex).PostAsJsonAsync($"/api/trades/{path}", body, CancellationToken);
+    private Task<HttpResponseMessage> PostAsync(string path, object? body = null, HttpClient? client = null) =>
+        (client ?? api.Alex).PostAsJsonAsync($"/api/trades/{path}", body ?? new { }, CancellationToken);
 
-    private Task<HttpResponseMessage> DeleteAsync(string path) =>
-        api.Alex.DeleteAsync(new Uri($"/api/trades/{path}", UriKind.Relative), CancellationToken);
+    private Task<HttpResponseMessage> DeleteAsync(string path, HttpClient? client = null) =>
+        (client ?? api.Alex).DeleteAsync(new Uri($"/api/trades/{path}", UriKind.Relative), CancellationToken);
 
     private static async Task ShouldFailAsync(HttpResponseMessage response, string message)
     {

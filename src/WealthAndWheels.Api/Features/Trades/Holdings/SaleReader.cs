@@ -30,6 +30,9 @@ public sealed class SaleReader(AppDbContext dbContext, HoldingReader holdingRead
             item)));
         return [.. reviewed.OrderBy(item => item.Sale.Date)];
     }
+
+    public async Task<HashSet<int>> GetLockedYearsAsync(CancellationToken cancellationToken) =>
+        await dbContext.Set<YearLock>().Select(item => item.Year).ToHashSetAsync(cancellationToken);
 }
 
 public sealed record ReviewedSale(Sale Sale, ApprovedSale? Approval)
