@@ -152,15 +152,24 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
         return gaps;
     }
 
-    /// <summary>A transfer is in both kinds of file, so its date must be covered by both.</summary>
+    /// <summary>These payments are in both kinds of file, so their dates must be covered by both.</summary>
     private static List<MissingFile> FindMissingFiles(List<BrokerFile> files, List<Period> periods) =>
         [.. files
-            .Select(file => (Other: file.Kind == FileKind.Capital ? FileKind.Income : FileKind.Capital, file.TransferDates))
+            .Select(file => (Other: GetOtherKind(file.Kind), file.TransferDates))
             .SelectMany(file => file.TransferDates
                 .Where(date => !periods.Exists(period => period.Kind == file.Other && period.StartDate <= date && date <= period.EndDate))
                 .Select(date => (file.Other, Date: date)))
             .GroupBy(missing => missing.Other, missing => missing.Date)
             .Select(group => new MissingFile(group.Key, group.Min(), group.Max()))];
+
+    private static FileKind GetOtherKind(FileKind kind) => kind switch
+    {
+        FileKind.Capital => FileKind.Income,
+        FileKind.Income => FileKind.Capital,
+        FileKind.Trades => FileKind.Cash,
+        FileKind.Cash => FileKind.Trades,
+        _ => kind,
+    };
 
     private sealed record Period(FileKind Kind, DateOnly StartDate, DateOnly EndDate);
 

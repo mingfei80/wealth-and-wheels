@@ -44,7 +44,7 @@ flowchart LR
 
 ### Importing
 
-- The user picks an account and one or more files, then sees a preview before anything is saved: **new**, **already saved** (skipped) and **needs a decision**.
+- The user picks an account and one or more files, then sees a preview before anything is saved: **new**, **already saved** (skipped), **company event** (not saved, see below) and **needs a decision**.
 - **A decision is needed for** an unknown company name, a row whose reference is already saved with different values, a date gap since the last import, a file that seems to belong to another account (its fee rows name a different account type, or its references are already saved there), or a number that doesn't fit the column. Numbers are never rounded silently.
 - **Overlap is safe; gaps are not.** The next export should start on the last export's end date. The screen shows that date for each account **and file kind**, because some providers export more than one file per account, and one can be forgotten.
 - **Repeats** are found by the broker's reference. Rows without one are compared by content and counted: if a file has two identical rows for a day and one is saved, one is new.
@@ -83,7 +83,7 @@ Splits, renames, mergers, buyouts, write-offs and delistings are recorded on one
 | Delisted | Records the date and stops live pricing. The holding stays open until it is sold, bought out or written off. |
 
 - The screen shows the effect before saving.
-- Where a file contains an event (T2 lists a split as two zero-price rows), the import suggests it instead of saving trades.
+- Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades. Suggesting the event comes with this screen.
 - The app warns when more shares are sold than are held, or when a buyout is paid but the shares are still open.
 
 ### Profit and loss
