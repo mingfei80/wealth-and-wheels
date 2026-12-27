@@ -36,6 +36,8 @@ public sealed record ReviewedSale(Sale Sale, ApprovedSale? Approval)
 {
     public decimal ProfitGbp => Sale.ProceedsGbp - Sale.CostGbp;
 
+    public decimal? ApprovedProfitGbp => Approval?.ProceedsGbp - Approval?.CostGbp;
+
     public SaleStatus Status
     {
         get
