@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Common.Persistence;
+using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Holdings;
 
 namespace WealthAndWheels.Api.Features.Trades.CreateCompanyEvent;
 
@@ -14,7 +16,7 @@ public sealed class CreateCompanyEventEndpoint : IEndpoint
             .WithValidation<CreateCompanyEventRequest>();
 
     private static async Task<Results<NoContent, NotFound, ValidationProblem>> HandleAsync(
-        CreateCompanyEventRequest request, AppDbContext dbContext, CancellationToken cancellationToken)
+        CreateCompanyEventRequest request, AppDbContext dbContext, HoldingReader reader, CancellationToken cancellationToken)
     {
         if (await dbContext.CreateCompanyEventAsync(request, cancellationToken) is not { } companyEvent)
         {
@@ -24,6 +26,11 @@ public sealed class CreateCompanyEventEndpoint : IEndpoint
         if (await dbContext.IsAlreadyRecordedAsync(companyEvent, cancellationToken))
         {
             return TradesRules.EventProblem("This event is already recorded.");
+        }
+
+        if (companyEvent.Type == CompanyEventType.Buyout && !await reader.IsSaleAsync(companyEvent, cancellationToken))
+        {
+            return TradesRules.EventProblem("The account that was paid held no shares on this date. Check the date.");
         }
 
         dbContext.Add(companyEvent);

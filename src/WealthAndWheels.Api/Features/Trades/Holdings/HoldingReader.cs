@@ -23,6 +23,13 @@ public sealed class HoldingReader(AppDbContext dbContext)
         return HoldingCalculator.Calculate(transactions, events).Sales;
     }
 
+    /// <summary>False for a buyout on a day when the account that was paid held no shares.</summary>
+    public async Task<bool> IsSaleAsync(CompanyEvent buyout, CancellationToken cancellationToken)
+    {
+        var (transactions, events) = await LoadAsync(cancellationToken);
+        return HoldingCalculator.Calculate(transactions, [.. events, buyout]).Sales.Exists(sale => sale.CompanyEventId == buyout.Id);
+    }
+
     private async Task<(List<AccountTransaction> Transactions, List<CompanyEvent> Events)> LoadAsync(CancellationToken cancellationToken)
     {
         var transactions = await dbContext.Set<AccountTransaction>().AsNoTracking()
