@@ -786,6 +786,49 @@
         },
         "additionalProperties": false
       },
+      "CompanyChoice": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "newName": {
+            "type": "string",
+            "nullable": true
+          },
+          "quoteCurrency": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user's answer for a name in the file: a saved company, or a new one."
+      },
+      "CompanySuggestion": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateAccountRequest": {
         "required": [
           "brokerId",
@@ -951,6 +994,14 @@
         "additionalProperties": false,
         "description": "A price as the user reads it, for example 150 pence."
       },
+      "FileKind": {
+        "enum": [
+          "Transactions",
+          "Capital",
+          "Income"
+        ],
+        "description": "Some brokers export more than one kind of file for an account."
+      },
       "GetCurrentUserResponse": {
         "required": [
           "id",
@@ -1048,7 +1099,9 @@
         "required": [
           "files",
           "rows",
-          "gaps"
+          "gaps",
+          "missingFiles",
+          "unknownCompanies"
         ],
         "type": "object",
         "properties": {
@@ -1068,6 +1121,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImportGap"
+            }
+          },
+          "missingFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingFile"
+            }
+          },
+          "unknownCompanies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnknownCompany"
             }
           }
         },
@@ -1089,6 +1154,13 @@
             "items": {
               "$ref": "#/components/schemas/ImportFile"
             }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyChoice"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -1120,6 +1192,29 @@
           }
         },
         "additionalProperties": false
+      },
+      "MissingFile": {
+        "required": [
+          "kind",
+          "fromDate",
+          "toDate"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FileKind"
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "toDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Cash moved to or from this kind of file between these dates, but no such file covers them all."
       },
       "PagedListOfBrokerResponse": {
         "required": [
@@ -1461,6 +1556,37 @@
           "Withdrawal",
           "CompanyPayment"
         ]
+      },
+      "UnknownCompany": {
+        "required": [
+          "name",
+          "suggestedNewName",
+          "suggestion"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "suggestedNewName": {
+            "type": "string"
+          },
+          "suggestion": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/CompanySuggestion"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "A name this broker hasn't used before."
       },
       "UpdateAccountRequest": {
         "required": [

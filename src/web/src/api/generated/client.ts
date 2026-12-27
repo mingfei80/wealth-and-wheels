@@ -877,6 +877,19 @@ export interface BrokerResponse {
     accounts: AccountResponse[];
 }
 
+/** The user's answer for a name in the file: a saved company, or a new one. */
+export interface CompanyChoice {
+    name: string;
+    securityId?: string | undefined;
+    newName?: string | undefined;
+    quoteCurrency?: string | undefined;
+}
+
+export interface CompanySuggestion {
+    id: string;
+    name: string;
+}
+
 export interface CreateAccountRequest {
     brokerId: string;
     code: string;
@@ -921,6 +934,13 @@ export interface EnteredPrice {
     unit: PriceUnit;
 }
 
+/** Some brokers export more than one kind of file for an account. */
+export enum FileKind {
+    Transactions = "Transactions",
+    Capital = "Capital",
+    Income = "Income",
+}
+
 export interface GetCurrentUserResponse {
     id: string;
     email: string;
@@ -952,12 +972,15 @@ export interface ImportPreviewResponse {
     files: PreviewFileResponse[];
     rows: PreviewRowResponse[];
     gaps: ImportGap[];
+    missingFiles: MissingFile[];
+    unknownCompanies: UnknownCompany[];
 }
 
 /** Files to import into one account. They are sent again to save them, so the server never trusts a preview. */
 export interface ImportRequest {
     accountId: string;
     files: ImportFile[];
+    companies?: CompanyChoice[] | undefined;
 }
 
 export enum ImportRowStatus {
@@ -970,6 +993,13 @@ export interface LoginRequest {
     email: string;
     password: string;
     rememberMe?: boolean;
+}
+
+/** Cash moved to or from this kind of file between these dates, but no such file covers them all. */
+export interface MissingFile {
+    kind: FileKind;
+    fromDate: string;
+    toDate: string;
 }
 
 export interface PagedListOfBrokerResponse {
@@ -1070,6 +1100,13 @@ export enum TransactionType {
     Deposit = "Deposit",
     Withdrawal = "Withdrawal",
     CompanyPayment = "CompanyPayment",
+}
+
+/** A name this broker hasn't used before. */
+export interface UnknownCompany {
+    name: string;
+    suggestedNewName: string;
+    suggestion: CompanySuggestion | undefined;
 }
 
 export interface UpdateAccountRequest {

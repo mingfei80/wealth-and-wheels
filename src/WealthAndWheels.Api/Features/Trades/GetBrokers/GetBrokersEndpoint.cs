@@ -43,7 +43,12 @@ public sealed class GetBrokersEndpoint : IEndpoint
                     .OrderBy(account => account.Code.Length).ThenBy(account => account.Code)
                     .Select(account => new AccountResponse(
                         account.Id, account.Code, account.Name, account.AccountType, account.Note,
-                        dbContext.Set<ImportBatch>().Where(batch => batch.AccountId == account.Id).Max(batch => (DateOnly?)batch.PeriodEndDate)))
+
+                        // With two kinds of file, the one that is furthest behind.
+                        dbContext.Set<ImportBatch>().Where(batch => batch.AccountId == account.Id)
+                            .GroupBy(batch => batch.FileKind)
+                            .Select(kind => kind.Max(batch => (DateOnly?)batch.PeriodEndDate))
+                            .Min()))
                     .ToList()))
             .ToListAsync(cancellationToken);
 

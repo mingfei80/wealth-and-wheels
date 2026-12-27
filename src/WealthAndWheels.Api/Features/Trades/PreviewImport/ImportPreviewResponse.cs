@@ -3,7 +3,11 @@ using WealthAndWheels.Api.Features.Trades.Importing;
 namespace WealthAndWheels.Api.Features.Trades.PreviewImport;
 
 public sealed record ImportPreviewResponse(
-    IReadOnlyList<PreviewFileResponse> Files, IReadOnlyList<PreviewRowResponse> Rows, IReadOnlyList<ImportGap> Gaps);
+    IReadOnlyList<PreviewFileResponse> Files,
+    IReadOnlyList<PreviewRowResponse> Rows,
+    IReadOnlyList<ImportGap> Gaps,
+    IReadOnlyList<MissingFile> MissingFiles,
+    IReadOnlyList<UnknownCompany> UnknownCompanies);
 
 public sealed record PreviewFileResponse(string Name, DateOnly PeriodStartDate, DateOnly PeriodEndDate);
 
