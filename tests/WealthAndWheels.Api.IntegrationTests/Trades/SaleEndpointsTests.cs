@@ -76,10 +76,38 @@ public sealed class SaleEndpointsTests(TradesApiFixture api) : IClassFixture<Tra
         await SellAsync(accountId, securityId, "2004-02-01", 1, 90);
         await ShouldFailAsync(await ApproveAsync((await SalesAsync(accountId))[0]), "2004 is locked");
         var year = await YearAsync(2004);
-        (year.IsLocked, year.SaleCount, year.ApprovedCount).ShouldBe((true, 2, 1));
+        (year.IsLocked, year.SaleCount, year.ApprovedCount, year.ProfitGbp).ShouldBe((true, 2, 1, 100));
 
         (await DeleteAsync("sales/years/2004/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await PostAsync("sales/undo-approval", KeyOf(sale))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task LockedYear_KeepsItsTotal_WhenALateBuyChangesTheCost()
+    {
+        var (accountId, securityId) = await BuyAsync("S8", 2007);
+        await SellAsync(accountId, securityId, "2007-03-01", 5, 600);
+        await PostAsync("sales/approve-all", new { year = 2007 });
+        (await PostAsync("sales/years/2007/lock")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        await AddAsync(new { accountId, securityId, type = "Buy", tradeDate = "2007-02-01", quantity = 10, amountGbp = 2000 });
+
+        var year = await YearAsync(2007);
+        (year.ProfitGbp, year.NeedsReviewCount).ShouldBe((100, 1));
+        (await DeleteAsync("sales/years/2007/lock")).EnsureSuccessStatusCode();
+        (await YearAsync(2007)).ProfitGbp.ShouldBe(-150);
+    }
+
+    /// <summary>In the last year of this class, because the payment also stops later years.</summary>
+    [Fact]
+    public async Task Lock_Waits_ForTheEventOfAPayment()
+    {
+        var (accountId, securityId) = await BuyAsync("S9", 2020);
+        await SellAsync(accountId, securityId, "2020-03-01", 5, 600);
+        await AddAsync(new { accountId, securityId, type = "CompanyPayment", tradeDate = "2020-06-01", amountGbp = 700 });
+        await PostAsync("sales/approve-all", new { year = 2020 });
+
+        await ShouldFailAsync(await PostAsync("sales/years/2020/lock"), "Add the company event for the Company S9 payment first");
     }
 
     [Fact]

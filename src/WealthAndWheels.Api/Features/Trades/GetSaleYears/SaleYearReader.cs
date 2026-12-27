@@ -6,7 +6,7 @@ using WealthAndWheels.Api.Features.Trades.Holdings;
 namespace WealthAndWheels.Api.Features.Trades.GetSaleYears;
 
 /// <summary>Adds up the sales of each year, and decides if the year can be locked.</summary>
-public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader)
+public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader, HoldingReader holdingReader)
 {
     /// <summary>Newest first.</summary>
     public async Task<List<SaleYearResponse>> GetYearsAsync(CancellationToken cancellationToken)
@@ -22,6 +22,9 @@ public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader)
             .OrderBy(import => import.Code)
             .ToListAsync(cancellationToken);
 
+        var openPayments = (await holdingReader.CalculateAsync(null, cancellationToken)).Now.Where(holding => holding.OpenPayment is not null).ToList();
+        var names = await holdingReader.GetNamesAsync(cancellationToken);
+
         return [.. sales
             .GroupBy(item => item.Sale.Date.Year)
             .OrderByDescending(group => group.Key)
@@ -30,7 +33,8 @@ public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader)
                 group.Count(),
                 group.Count(item => item.Status == SaleStatus.Approved),
                 group.Count(item => item.Status == SaleStatus.NeedsReview),
-                group.Sum(item => item.ProfitGbp),
+                // A locked year keeps its approved total, whatever is imported later.
+                group.Sum(item => lockedYears.Contains(group.Key) ? item.ApprovedProfitGbp ?? 0 : item.ProfitGbp),
                 lockedYears.Contains(group.Key),
                 GetLockProblem(group.Key, group)))];
 
@@ -39,6 +43,8 @@ public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader)
             var lastDay = new DateOnly(year, 12, 31);
             return DateTimeOffset.UtcNow.Year <= year ? $"{year} isn't over yet."
                 : yearSales.Any(item => item.Status != SaleStatus.Approved) ? "Approve every sale first."
+                : openPayments.Find(holding => holding.OpenPayment!.Date <= lastDay) is { } unpaid
+                    ? $"Add the company event for the {names.Securities[unpaid.SecurityId]} payment first."
                 : imports.Find(import => import.EndDate <= lastDay) is { } import ? $"Import {import.Code} past 31 December {year} first."
                 : null;
         }
