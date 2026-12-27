@@ -50,7 +50,7 @@ public sealed class GetSalesEndpoint : IEndpoint
                 item.ProfitGbp,
                 item.Sale.DaysHeld,
                 item.Status,
-                item.Approval is { } approval ? approval.ProceedsGbp - approval.CostGbp : null,
+                item.ApprovedProfitGbp,
                 item.Sale.HasWarning))
             .ToList();
         return TypedResults.Ok(new PagedList<SaleResponse>(items, request.Page, request.PageSize, sales.Count));

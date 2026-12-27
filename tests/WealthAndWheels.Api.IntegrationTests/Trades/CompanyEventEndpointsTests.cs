@@ -44,6 +44,12 @@ public sealed class CompanyEventEndpointsTests(TradesApiFixture api) : IClassFix
         var payment = (await HoldingAsync(accountId)).OpenPayment!;
         payment.AmountGbp.ShouldBe(60);
 
+        // Before the shares were bought, there was nothing to sell.
+        (await PostAsync(Events, new
+        {
+            type = "Buyout", securityId, effectiveDate = "2024-03-01", cashAccountTransactionId = payment.TransactionId,
+        })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
         (await PostAsync(Events, new
         {
             type = "Buyout", securityId, effectiveDate = "2025-03-01", cashAccountTransactionId = payment.TransactionId, quantity = 40,
