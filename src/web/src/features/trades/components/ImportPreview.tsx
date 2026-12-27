@@ -66,6 +66,12 @@ export function ImportPreview({ preview }: { preview: ImportPreviewResponse }) {
           Export those dates too, or some transactions may be missing.
         </Alert>
       ))}
+      {preview.missingFiles.map((missing) => (
+        <Alert key={missing.kind} severity="warning">
+          Also import the {missing.kind.toLowerCase()} files from {formatDate(missing.fromDate)} to{' '}
+          {formatDate(missing.toDate)}. Cash moved between them and these files.
+        </Alert>
+      ))}
       <Stack direction="row" spacing={1}>
         {Object.values(ImportRowStatus).map((status) => (
           <Chip

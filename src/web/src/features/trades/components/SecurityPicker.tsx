@@ -11,10 +11,16 @@ interface SecurityPickerProps {
   value: SecurityOption | null;
   onChange: (security: SecurityOption | null) => void;
   isRequired?: boolean;
+  label?: string;
 }
 
 /** Finds a company or fund as the user types. The API does the searching. */
-export function SecurityPicker({ value, onChange, isRequired = false }: SecurityPickerProps) {
+export function SecurityPicker({
+  value,
+  onChange,
+  isRequired = false,
+  label = 'Company',
+}: SecurityPickerProps) {
   const [search, setSearch] = useState('');
   const { data: securities = [], isFetching } = useSecurities(search);
 
@@ -35,7 +41,7 @@ export function SecurityPicker({ value, onChange, isRequired = false }: Security
       loading={isFetching}
       noOptionsText="No companies found"
       sx={{ minWidth: 220 }}
-      renderInput={(params) => <TextField {...params} label="Company" required={isRequired} />}
+      renderInput={(params) => <TextField {...params} label={label} required={isRequired} />}
     />
   );
 }

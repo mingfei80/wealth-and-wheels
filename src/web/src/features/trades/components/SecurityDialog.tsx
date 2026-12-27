@@ -3,8 +3,7 @@ import TextField from '@mui/material/TextField';
 import type { SecurityResponse } from '../../../api/generated/client';
 import { FormDialog } from '../../../components/FormDialog';
 import { useCreateSecurity } from '../api/useCreateSecurity';
-
-const CURRENCIES = ['GBP', 'USD', 'EUR'];
+import { CURRENCIES } from './currencies';
 
 interface SecurityDialogProps {
   onAdded: (security: SecurityResponse) => void;
