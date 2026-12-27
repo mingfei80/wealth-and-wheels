@@ -625,6 +625,93 @@
         }
       }
     },
+    "/api/trades/sales": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetSales",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "Year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "AccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SaleStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedListOfSaleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/holdings": {
       "get": {
         "tags": [
@@ -1987,6 +2074,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfSaleResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfSecurityResponse": {
         "required": [
           "items",
@@ -2158,6 +2275,95 @@
           }
         },
         "additionalProperties": false
+      },
+      "SaleResponse": {
+        "required": [
+          "accountId",
+          "accountCode",
+          "accountName",
+          "securityName",
+          "transactionId",
+          "companyEventId",
+          "saleDate",
+          "quantity",
+          "proceedsGbp",
+          "costGbp",
+          "profitGbp",
+          "daysHeld",
+          "status",
+          "approvedProfitGbp",
+          "hasWarning"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "companyEventId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "saleDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "proceedsGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "costGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "profitGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "daysHeld": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SaleStatus"
+          },
+          "approvedProfitGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "hasWarning": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Has a transaction or a company event, never both. The figures are the calculated ones; the approved profit differs\r\nwhen the sale needs a review. A sale with a warning doesn't add up, so it can't be approved."
+      },
+      "SaleStatus": {
+        "enum": [
+          "Suggested",
+          "Approved",
+          "NeedsReview"
+        ]
       },
       "SecurityNameResponse": {
         "required": [

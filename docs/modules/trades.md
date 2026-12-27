@@ -120,7 +120,8 @@ stateDiagram-v2
     NeedsReview --> Approved: user approves again
 ```
 
-- Suggestions are calculated and not stored. Approving stores the figures.
+- Suggestions are calculated and not stored. Approving stores the figures. A sale needs a review when the calculation no longer gives the stored figures.
+- A buyout or write-off is a sale too. A write-off is approved separately in each account.
 - Sales are approved one at a time, or all sales in a year that have no warnings. Older sales of the same holding come first.
 - A year can be locked once every account is imported past 31 December. In a locked year nothing changes until the user unlocks it; a late import that affects it is flagged.
 - Years are calendar years. Dates are stored, so a UK tax-year view can be added later.

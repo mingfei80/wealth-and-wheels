@@ -712,6 +712,84 @@ export class TradesClient {
      * @param pageSize (optional) 
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
+     * @param year (optional) 
+     * @param accountId (optional) 
+     * @param status (optional) 
+     * @return OK
+     */
+    getSales(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, year?: number | undefined, accountId?: string | undefined, status?: SaleStatus | undefined, signal?: AbortSignal): Promise<PagedListOfSaleResponse> {
+        let url_ = this.baseUrl + "/api/trades/sales?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (year === null)
+            throw new globalThis.Error("The parameter 'year' cannot be null.");
+        else if (year !== undefined)
+            url_ += "Year=" + encodeURIComponent("" + year) + "&";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        if (status === null)
+            throw new globalThis.Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "Status=" + encodeURIComponent("" + status) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetSales(_response);
+        });
+    }
+
+    protected processGetSales(response: Response): Promise<PagedListOfSaleResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfSaleResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfSaleResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
      * @return OK
      */
     getHoldings(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfHoldingResponse> {
@@ -1561,6 +1639,13 @@ export interface PagedListOfHoldingResponse {
     totalCount: number;
 }
 
+export interface PagedListOfSaleResponse {
+    items: SaleResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfSecurityResponse {
     items: SecurityResponse[];
     page: number;
@@ -1607,6 +1692,31 @@ export interface ProblemDetails {
     status?: number | undefined;
     detail?: string | undefined;
     instance?: string | undefined;
+}
+
+/** Has a transaction or a company event, never both. The figures are the calculated ones; the approved profit differs when the sale needs a review. A sale with a warning doesn't add up, so it can't be approved. */
+export interface SaleResponse {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    securityName: string;
+    transactionId: string | undefined;
+    companyEventId: string | undefined;
+    saleDate: string;
+    quantity: number;
+    proceedsGbp: number;
+    costGbp: number;
+    profitGbp: number;
+    daysHeld: number;
+    status: SaleStatus;
+    approvedProfitGbp: number | undefined;
+    hasWarning: boolean;
+}
+
+export enum SaleStatus {
+    Suggested = "Suggested",
+    Approved = "Approved",
+    NeedsReview = "NeedsReview",
 }
 
 /** The broker that uses the name, or null when the user added it. */

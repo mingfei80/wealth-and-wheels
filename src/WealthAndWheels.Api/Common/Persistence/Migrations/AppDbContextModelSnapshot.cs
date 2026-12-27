@@ -368,6 +368,67 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ApprovedSale", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AccountTransactionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("ApprovedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("CompanyEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CostGbp")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<int>("DaysHeld")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ProceedsGbp")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<DateOnly>("SaleDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("AccountTransactionId")
+                        .IsUnique()
+                        .HasFilter("[AccountTransactionId] IS NOT NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("CompanyEventId", "AccountId")
+                        .IsUnique()
+                        .HasFilter("[CompanyEventId] IS NOT NULL");
+
+                    b.ToTable("ApprovedSales", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApprovedSales_HasOneSource", "([AccountTransactionId] IS NULL AND [CompanyEventId] IS NOT NULL) OR ([AccountTransactionId] IS NOT NULL AND [CompanyEventId] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Broker", b =>
                 {
                     b.Property<Guid>("Id")
@@ -668,6 +729,29 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.Navigation("Account");
 
                     b.Navigation("Security");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ApprovedSale", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.AccountTransaction", "AccountTransaction")
+                        .WithOne()
+                        .HasForeignKey("WealthAndWheels.Api.Features.Trades.Entities.ApprovedSale", "AccountTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.CompanyEvent", "CompanyEvent")
+                        .WithMany()
+                        .HasForeignKey("CompanyEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AccountTransaction");
+
+                    b.Navigation("CompanyEvent");
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.CompanyEvent", b =>
