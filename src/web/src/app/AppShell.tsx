@@ -3,6 +3,7 @@ import BusinessIcon from '@mui/icons-material/Business';
 import CallSplitIcon from '@mui/icons-material/CallSplit';
 import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import SellIcon from '@mui/icons-material/Sell';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -25,6 +26,7 @@ const DRAWER_WIDTH = 220;
 const NAV_ITEMS = [
   { label: 'Trades', path: '/trades', icon: <ShowChartIcon /> },
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
+  { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },
   { label: 'Import', path: '/trades/import', icon: <UploadFileIcon /> },
   { label: 'Companies', path: '/trades/companies', icon: <BusinessIcon /> },
   { label: 'Company events', path: '/trades/company-events', icon: <CallSplitIcon /> },

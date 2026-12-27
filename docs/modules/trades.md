@@ -158,6 +158,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 | Transactions | Free MUI data grid with filters. "Add" opens a form for manual entry. Correcting an imported row keeps the original values. |
 | Import | Files, preview, decisions |
 | Company events | List, add, delete, warnings, and the shares held in each account |
+| Sales | Profit per sale and per year; approve, undo, and lock a year |
 | History | Grouped by year, by company, or by the year a holding was fully sold (to compare with the old spreadsheet). Filters: year, account, company. Shows percent and days held. |
 | Current | Live price, plan to sell, dividends so far, percent and days held |
 | Summary | Cash in and out, fees, interest, total return |
