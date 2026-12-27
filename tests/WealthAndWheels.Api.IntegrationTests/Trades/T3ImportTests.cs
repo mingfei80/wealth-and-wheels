@@ -24,8 +24,8 @@ public sealed class T3ImportTests(TradesApiFixture api) : IClassFixture<TradesAp
         var preview = await PreviewAsync(accountId, capital, income);
         preview.UnknownCompanies.ShouldBe(
         [
-            new UnknownCompany("Acme plc Ordinary 25p", "Acme plc", null),
-            new UnknownCompany("Acme plc Ordinary Shares 30p", "Acme plc", null),
+            new UnknownCompany("Acme plc Ordinary 25p", "Acme plc", "GBP", null),
+            new UnknownCompany("Acme plc Ordinary Shares 30p", "Acme plc", "GBP", null),
         ]);
         preview.MissingFiles.ShouldBeEmpty();
 

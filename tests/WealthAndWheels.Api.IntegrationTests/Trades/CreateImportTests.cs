@@ -95,8 +95,29 @@ public sealed class CreateImportTests(TradesApiFixture api) : IClassFixture<Trad
         (await ListAsync(accountId)).Count.ShouldBe(1);
     }
 
-    private static Task<HttpResponseMessage> SendAsync(HttpClient client, string path, Guid accountId, object file) =>
-        client.PostAsJsonAsync($"/api/trades/imports{path}", new { accountId, files = new[] { file } }, CancellationToken);
+    [Fact]
+    public async Task Import_AsksBeforeAddingAnIsin_ToACompanySavedByName()
+    {
+        const string isin = "US0000000017";
+        var accountId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T1", "S7");
+        var added = await api.Alex.PostAsJsonAsync(
+            "/api/trades/securities", new { name = "Borealis plc", quoteCurrency = "USD" }, CancellationToken);
+        var id = (await added.Content.ReadFromJsonAsync<SecurityResponse>(CancellationToken))!.Id;
+        var file = Create("2025-01-01", "2025-01-31", Buy("2025-01-05", "S7-1", isin, "Borealis"));
+
+        (await PreviewAsync(accountId, file)).UnknownCompanies
+            .ShouldBe([new UnknownCompany("Borealis", "Borealis", "USD", new CompanySuggestion(id, "Borealis plc"))]);
+        (await SendAsync(api.Alex, "", accountId, file)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        object[] companies = [new { name = "Borealis", securityId = id }];
+        (await SendAsync(api.Alex, "", accountId, file, companies)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ListAsync(accountId)).ShouldHaveSingleItem().SecurityId.ShouldBe(id);
+        (await CountSecuritiesAsync(isin)).ShouldBe(1);
+    }
+
+    private static Task<HttpResponseMessage> SendAsync(
+        HttpClient client, string path, Guid accountId, object file, object[]? companies = null) =>
+        client.PostAsJsonAsync($"/api/trades/imports{path}", new { accountId, files = new[] { file }, companies }, CancellationToken);
 
     private async Task<int> ImportAsync(Guid accountId, object file, HttpClient? client = null)
     {

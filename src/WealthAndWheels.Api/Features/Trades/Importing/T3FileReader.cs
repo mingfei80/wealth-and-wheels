@@ -200,7 +200,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
             : throw new FormatException("The date can't be read.");
 
     private static decimal? Number(string? text, string column, int precision, int scale) =>
-        FileParsing.ParseNumber(text is null ? null : ThousandsPattern().Replace(text, ""), column, precision, scale);
+        FileParsing.ParseNumber(FileParsing.RemoveThousands(text), column, precision, scale);
 
     private static BrokerFileException NotThisBroker() => new("This isn't a T3 file: the expected columns are missing.");
 
@@ -218,9 +218,6 @@ public sealed partial class T3FileReader : IBrokerFileReader
 
     [GeneratedRegex(@"( Overseas)? Dividend Payment$|( Eql -)? UT Cash Payment$| \d\d \d\d Gross Loyalty$| Net \w+ Payment$")]
     private static partial Regex PaymentSuffixPattern();
-
-    [GeneratedRegex(@",(?=\d{3}(\D|$))")]
-    private static partial Regex ThousandsPattern();
 
     private sealed record Row(
         int LineNumber, string? TradeDate, string? SettleDate, string Reference, string Description,

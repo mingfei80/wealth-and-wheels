@@ -65,7 +65,7 @@ flowchart LR
 
 ### Company names
 
-Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per broker. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same.
+Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per broker. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same. When a file has an ISIN and a similar company is saved without one, the app asks if they are the same, and then remembers the ISIN.
 
 ### Company events
 
