@@ -14,7 +14,7 @@ public sealed class DeleteTransactionEndpoint : IEndpoint
             .MapDelete("/transactions/{id:guid}", HandleAsync)
             .WithName("DeleteTransaction");
 
-    private static async Task<Results<NoContent, NotFound>> HandleAsync(
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> HandleAsync(
         Guid id, AppDbContext dbContext, CancellationToken cancellationToken)
     {
         var transaction = await dbContext.Set<AccountTransaction>()
@@ -23,6 +23,11 @@ public sealed class DeleteTransactionEndpoint : IEndpoint
         if (transaction is null)
         {
             return TypedResults.NotFound();
+        }
+
+        if (await dbContext.IsUsedByEventAsync(id, cancellationToken))
+        {
+            return TradesRules.EventProblem("A company event uses this payment. Delete the event first.");
         }
 
         dbContext.Remove(transaction);

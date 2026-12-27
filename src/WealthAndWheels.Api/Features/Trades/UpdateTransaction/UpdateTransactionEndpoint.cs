@@ -17,7 +17,7 @@ public sealed class UpdateTransactionEndpoint : IEndpoint
             .WithName("UpdateTransaction")
             .WithValidation<CreateTransactionRequest>();
 
-    private static async Task<Results<NoContent, NotFound>> HandleAsync(
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> HandleAsync(
         Guid id, CreateTransactionRequest request, AppDbContext dbContext, CancellationToken cancellationToken)
     {
         var transaction = await dbContext.Set<AccountTransaction>()
@@ -26,6 +26,11 @@ public sealed class UpdateTransactionEndpoint : IEndpoint
         if (transaction is null || !await dbContext.AreLinksFoundAsync(request, cancellationToken))
         {
             return TypedResults.NotFound();
+        }
+
+        if (await dbContext.IsUsedByEventAsync(id, cancellationToken))
+        {
+            return TradesRules.EventProblem("A company event uses this payment. Delete the event first.");
         }
 
         request.CopyTo(transaction);

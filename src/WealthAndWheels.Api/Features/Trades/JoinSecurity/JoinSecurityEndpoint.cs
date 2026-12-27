@@ -7,7 +7,7 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 namespace WealthAndWheels.Api.Features.Trades.JoinSecurity;
 
 /// <summary>
-/// Joins two companies that are really one. The transactions and names move to the company that is kept, and the
+/// Joins two companies that are really one. The transactions, names and events move to the company that is kept, and the
 /// other one is removed. Everything is saved together, or nothing is.
 /// </summary>
 public sealed class JoinSecurityEndpoint : IEndpoint
@@ -37,6 +37,27 @@ public sealed class JoinSecurityEndpoint : IEndpoint
         if (removed.Isin is not null && kept.Isin is not null && removed.Isin != kept.Isin)
         {
             return TradesRules.NameProblem("These have different ISINs, so they are different companies or share classes.");
+        }
+
+        var events = await dbContext.Set<CompanyEvent>()
+            .Where(item => item.SecurityId == id || item.NewSecurityId == id || item.SecurityId == kept.Id)
+            .ToListAsync(cancellationToken);
+        foreach (var item in events)
+        {
+            item.SecurityId = item.SecurityId == id ? kept.Id : item.SecurityId;
+            item.NewSecurityId = item.NewSecurityId == id ? kept.Id : item.NewSecurityId;
+        }
+
+        if (events.Exists(item => item.SecurityId == item.NewSecurityId))
+        {
+            return TradesRules.NameProblem("A merger between these is recorded, so they are different companies.");
+        }
+
+        // The same split on both would count twice after joining. Buyouts can't repeat: each has its own payment.
+        if (events.Where(item => item.SecurityId == kept.Id && item.Type != CompanyEventType.Buyout)
+            .GroupBy(item => (item.Type, item.EffectiveDate)).Any(group => group.Count() > 1))
+        {
+            return TradesRules.NameProblem("Both have the same company event. Delete one of the two first.");
         }
 
         var transactions = await dbContext.Set<AccountTransaction>()
