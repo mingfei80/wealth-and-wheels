@@ -276,6 +276,53 @@
         }
       }
     },
+    "/api/trades/securities/{id}/join": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "JoinSecurity",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinSecurityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/transactions": {
       "get": {
         "tags": [
@@ -1296,6 +1343,20 @@
           "Problem",
           "CompanyEvent"
         ]
+      },
+      "JoinSecurityRequest": {
+        "required": [
+          "intoSecurityId"
+        ],
+        "type": "object",
+        "properties": {
+          "intoSecurityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The company to keep."
       },
       "LoginRequest": {
         "required": [

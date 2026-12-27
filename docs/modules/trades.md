@@ -67,6 +67,12 @@ flowchart LR
 
 Brokers name the same company differently, and names change. Each company is one `Security` with a list of names per broker. The app suggests a match for a new name, and the user confirms it once. Share classes are different securities, so a match is never made without confirmation unless the ISIN is the same. When a file has an ISIN and a similar company is saved without one, the app asks if they are the same, and then remembers the ISIN.
 
+The Companies screen shows every name of a company:
+
+- **Old names** can be added. A search finds them, and imports use them for suggestions.
+- **A broker's name can be moved or removed.** Only later imports change, because transactions don't remember the name they were imported with.
+- **Two companies can be joined** when one was saved twice. The transactions and names move to the company that is kept. This is refused when the ISINs differ.
+
 ### Company events
 
 Cash paid by a company for its shares (a takeover or tender offer) is imported as a `CompanyPayment`. The event that removes the shares is added on this screen.

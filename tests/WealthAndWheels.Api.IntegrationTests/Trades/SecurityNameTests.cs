@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using WealthAndWheels.Api.Common.Pagination;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
+using WealthAndWheels.Api.Features.Trades.GetTransactions;
 using WealthAndWheels.Api.Features.Trades.Importing;
 using WealthAndWheels.Api.Features.Trades.PreviewImport;
 
@@ -72,7 +73,40 @@ public sealed class SecurityNameTests(TradesApiFixture api) : IClassFixture<Trad
     }
 
     [Fact]
-    public async Task AnotherUser_CannotChangeNames()
+    public async Task Join_MovesTransactionsAndNames_AndRemovesTheOtherCompany()
+    {
+        var accountId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T9", "N2");
+        var keptId = await AddCompanyAsync("Elm plc");
+        var removedId = await AddCompanyAsync("Elmwood", "US0000000901");
+        await AddNameAsync(removedId, "Old Elmwood");
+        (await api.Alex.PostAsJsonAsync(
+            "/api/trades/transactions",
+            new { accountId, type = "Dividend", tradeDate = "2025-01-02", amountGbp = 5, securityId = removedId },
+            CancellationToken)).EnsureSuccessStatusCode();
+
+        (await JoinAsync(api.Alex, removedId, keptId)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var company = await FindAsync("Elm");
+        (company.Id, company.Name, company.Isin, company.TransactionCount).ShouldBe((keptId, "Elm plc", "US0000000901", 1));
+        company.OtherNames.Select(name => name.Name).ShouldBe(["Elmwood", "Old Elmwood"]);
+        (await api.Alex.GetFromJsonAsync<PagedList<TransactionResponse>>(
+            $"/api/trades/transactions?accountId={accountId}", CancellationToken))!
+            .Items.ShouldHaveSingleItem().SecurityName.ShouldBe("Elm plc");
+    }
+
+    [Fact]
+    public async Task Join_Returns400_ForDifferentIsins_OrTheSameCompany()
+    {
+        var firstId = await AddCompanyAsync("Fir A", "US0000000902");
+        var secondId = await AddCompanyAsync("Fir C", "US0000000903");
+
+        (await JoinAsync(api.Alex, firstId, secondId)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await JoinAsync(api.Alex, firstId, firstId)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await SearchAsync("Fir ")).Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotChangeNames_OrJoin()
     {
         var id = await AddCompanyAsync("Hazel plc");
         await AddNameAsync(id, "Old Hazel");
@@ -85,6 +119,8 @@ public sealed class SecurityNameTests(TradesApiFixture api) : IClassFixture<Trad
             await MoveAsync(api.Robin, nameId, robinsId),
             await MoveAsync(api.Alex, nameId, robinsId),
             await DeleteAsync(api.Robin, nameId),
+            await JoinAsync(api.Robin, id, robinsId),
+            await JoinAsync(api.Alex, id, robinsId),
         ];
 
         responses.ShouldAllBe(response => response.StatusCode == HttpStatusCode.NotFound);
@@ -106,6 +142,9 @@ public sealed class SecurityNameTests(TradesApiFixture api) : IClassFixture<Trad
 
     private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid nameId) =>
         client.DeleteAsync(new Uri($"/api/trades/securities/names/{nameId}", UriKind.Relative), CancellationToken);
+
+    private static Task<HttpResponseMessage> JoinAsync(HttpClient client, Guid id, Guid intoSecurityId) =>
+        client.PostAsJsonAsync($"/api/trades/securities/{id}/join", new { intoSecurityId }, CancellationToken);
 
     private async Task<SecurityResponse> FindAsync(string search) => (await SearchAsync(search)).ShouldHaveSingleItem();
 
