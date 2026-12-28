@@ -103,16 +103,16 @@ public sealed class HoldingCalculatorTests
     }
 
     [Fact]
-    public void Sales_AddUpToTheFullCost_WhenItCannotBeDividedEvenly()
+    public void Sales_AddUpToEverything_WhenItCannotBeDividedEvenly()
     {
         var sales = HoldingCalculator.Calculate(
             [
-                Trade(TransactionType.Buy, 1, 3, amountGbp: -100),
+                Trade(TransactionType.Buy, 1, 3, amountGbp: -100, feesGbp: 1), Trade(TransactionType.Dividend, 1, null, amountGbp: 10),
                 Trade(TransactionType.Sell, 2, 1), Trade(TransactionType.Sell, 3, 1), Trade(TransactionType.Sell, 4, 1),
             ],
             []).Sales;
 
-        sales.Sum(sale => sale.CostGbp).ShouldBe(100);
+        (sales.Sum(sale => sale.CostGbp), sales.Sum(sale => sale.IncomeGbp), sales.Sum(sale => sale.ChargesGbp)).ShouldBe((100, 10, 1));
     }
 
     [Fact]
@@ -169,6 +169,75 @@ public sealed class HoldingCalculatorTests
     }
 
     [Fact]
+    public void Sale_TakesItsPartOfTheChargesAndTheIncome_AlsoAfterAMerger()
+    {
+        var merger = Event(CompanyEventType.Merger, 5, before: 1, after: 2);
+        merger.NewSecurityId = _newCompany;
+
+        var result = HoldingCalculator.Calculate(
+            [
+                Trade(TransactionType.Buy, 1, 10, amountGbp: -1000, feesGbp: 12),
+                Trade(TransactionType.Dividend, 3, 10, amountGbp: 30), Trade(TransactionType.Sell, 3, 4, amountGbp: 500, feesGbp: 3),
+                Trade(TransactionType.Bonus, 4, null, amountGbp: 6),
+                Trade(TransactionType.Sell, 6, 9, _newCompany, amountGbp: 400, feesGbp: 1),
+            ],
+            [merger]);
+
+        // First 4 of 10 shares. The other 6 become 12, and 9 of them are sold, so 3 are left.
+        result.Sales.Select(sale => (sale.CostGbp, sale.ChargesGbp, sale.IncomeGbp)).ShouldBe([(400, 7.8m, 12), (450, 6.4m, 18)]);
+        result.Holdings.Select(holding => (holding.Quantity, holding.CostGbp, holding.IncomeGbp)).ShouldBe([(3, 150, 6)]);
+        result.Sales[1].Lines.Select(line => (line.Type, line.Date.Day, line.Quantity, line.FullQuantity, line.AmountGbp, line.FullAmountGbp)).ShouldBe(
+        [
+            (HoldingLineType.Buy, 1, 4.5m, 10, 450, 1000),
+            (HoldingLineType.Dividend, 3, 4.5m, 10, 13.5m, 30),
+            (HoldingLineType.Bonus, 4, null, null, 4.5m, 6),
+            (HoldingLineType.Merger, 5, 9, 12, 0, 0),
+            (HoldingLineType.Sell, 6, 9, null, 400, null),
+        ]);
+    }
+
+    [Fact]
+    public void LateIncome_BelongsToTheLastSale_ButNeverChangesAnEarlierYear()
+    {
+        const int nextYear = 366;
+        var result = HoldingCalculator.Calculate(
+            [
+                Trade(TransactionType.Buy, 1, 5), Trade(TransactionType.Sell, 2, 2), Trade(TransactionType.Sell, 3, 3),
+                Trade(TransactionType.Dividend, nextYear - 1, null, amountGbp: 7), Trade(TransactionType.Dividend, nextYear, null, amountGbp: 8),
+                Trade(TransactionType.Dividend, 9, null, _newCompany, amountGbp: 9),
+            ],
+            []);
+
+        result.Sales.Select(sale => sale.IncomeGbp).ShouldBe([0, 7]);
+        result.OtherIncome.Select(income => income.Line.AmountGbp).ShouldBe([9, 8]);
+        result.Holdings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Buyout_IsASaleForThePayment()
+    {
+        var payment = Trade(TransactionType.CompanyPayment, 6, null, amountGbp: 90);
+        var buyout = Event(CompanyEventType.Buyout, 5);
+        (buyout.CashAccountTransactionId, buyout.CashAccountTransaction) = (payment.Id, payment);
+
+        var sale = HoldingCalculator.Calculate([Trade(TransactionType.Buy, 1, 100), payment], [buyout]).Sales.ShouldHaveSingleItem();
+
+        (sale.Quantity, sale.ProceedsGbp).ShouldBe((100, 90));
+        sale.Lines[^1].ShouldBe(new HoldingLine(HoldingLineType.Buyout, buyout.EffectiveDate, _company) { Quantity = 100, AmountGbp = 90 });
+    }
+
+    [Fact]
+    public void Split_IsALineWithTheNewNumberOfShares()
+    {
+        var sale = HoldingCalculator.Calculate(
+            [Trade(TransactionType.Buy, 1, 3), Trade(TransactionType.Sell, 9, 60)],
+            [Event(CompanyEventType.Split, 5, before: 1, after: 20)]).Sales.ShouldHaveSingleItem();
+
+        sale.Lines.Select(line => (line.Type, line.Quantity))
+            .ShouldBe([(HoldingLineType.Buy, 3), (HoldingLineType.Split, 60), (HoldingLineType.Sell, 60)]);
+    }
+
+    [Fact]
     public void Buyout_LeavesItsPaymentOpen_WhenNoSharesWereHeldThatDay()
     {
         var payment = Trade(TransactionType.CompanyPayment, 6, null);
@@ -183,14 +252,16 @@ public sealed class HoldingCalculatorTests
     private static List<Holding> Holdings(IReadOnlyList<AccountTransaction> transactions, IReadOnlyList<CompanyEvent> events) =>
         HoldingCalculator.Calculate(transactions, events).Holdings;
 
-    private static AccountTransaction Trade(TransactionType type, int day, decimal? quantity, Guid? company = null, Guid? account = null, decimal? amountGbp = null) => new()
+    private static AccountTransaction Trade(TransactionType type, int day, decimal? quantity, Guid? company = null, Guid? account = null, decimal? amountGbp = null,
+        decimal feesGbp = 0) => new()
     {
         Id = Guid.NewGuid(),
         AccountId = account ?? _account,
         SecurityId = company ?? _company,
         Type = type,
-        TradeDate = new DateOnly(2025, 1, day),
+        TradeDate = new DateOnly(2025, 1, 1).AddDays(day - 1),
         Quantity = quantity,
+        FeesGbp = feesGbp,
         AmountGbp = amountGbp ?? (type == TransactionType.Buy ? -25 : 25),
     };
 

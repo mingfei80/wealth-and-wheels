@@ -9,9 +9,11 @@ namespace WealthAndWheels.Api.Features.Trades.Holdings;
 public sealed class SaleReader(AppDbContext dbContext, HoldingReader holdingReader)
 {
     /// <summary>Every sale, oldest first. The approvals are tracked, so they can be changed.</summary>
-    public async Task<List<ReviewedSale>> GetSalesAsync(CancellationToken cancellationToken)
+    public async Task<List<ReviewedSale>> GetSalesAsync(CancellationToken cancellationToken) =>
+        await ReviewAsync((await holdingReader.CalculateAsync(cancellationToken)).Sales, cancellationToken);
+
+    public async Task<List<ReviewedSale>> ReviewAsync(IReadOnlyList<Sale> sales, CancellationToken cancellationToken)
     {
-        var sales = await holdingReader.CalculateSalesAsync(cancellationToken);
         var approvals = await dbContext.Set<ApprovedSale>()
             .Include(item => item.AccountTransaction)
             .Include(item => item.CompanyEvent)

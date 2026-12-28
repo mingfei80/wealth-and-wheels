@@ -22,7 +22,7 @@ public sealed class SaleYearReader(AppDbContext dbContext, SaleReader reader, Ho
             .OrderBy(import => import.Code)
             .ToListAsync(cancellationToken);
 
-        var openPayments = (await holdingReader.CalculateAsync(null, cancellationToken)).Now.Where(holding => holding.OpenPayment is not null).ToList();
+        var openPayments = (await holdingReader.CalculateAsync(cancellationToken)).Holdings.Where(holding => holding.OpenPayment is not null).ToList();
         var names = await holdingReader.GetNamesAsync(cancellationToken);
 
         return [.. sales

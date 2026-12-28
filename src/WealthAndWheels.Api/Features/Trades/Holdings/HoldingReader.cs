@@ -7,20 +7,19 @@ namespace WealthAndWheels.Api.Features.Trades.Holdings;
 /// <summary>Loads what the <see cref="HoldingCalculator"/> needs, and the names to show with the result.</summary>
 public sealed class HoldingReader(AppDbContext dbContext)
 {
-    /// <param name="extra">An event that isn't saved yet, to see its effect.</param>
-    /// <param name="cancellationToken">Stops the queries.</param>
-    /// <returns>The holdings now, and with the extra event.</returns>
-    public async Task<(List<Holding> Now, List<Holding> After)> CalculateAsync(CompanyEvent? extra, CancellationToken cancellationToken)
+    public async Task<HoldingResult> CalculateAsync(CancellationToken cancellationToken)
     {
         var (transactions, events) = await LoadAsync(cancellationToken);
-        var now = HoldingCalculator.Calculate(transactions, events).Holdings;
-        return (now, extra is null ? now : HoldingCalculator.Calculate(transactions, [.. events, extra]).Holdings);
+        return HoldingCalculator.Calculate(transactions, events);
     }
 
-    public async Task<List<Sale>> CalculateSalesAsync(CancellationToken cancellationToken)
+    /// <summary>The holdings now, and with an event that isn't saved yet.</summary>
+    public async Task<(List<Holding> Now, List<Holding> After)> PreviewAsync(CompanyEvent extra, CancellationToken cancellationToken)
     {
         var (transactions, events) = await LoadAsync(cancellationToken);
-        return HoldingCalculator.Calculate(transactions, events).Sales;
+        return (
+            HoldingCalculator.Calculate(transactions, events).Holdings,
+            HoldingCalculator.Calculate(transactions, [.. events, extra]).Holdings);
     }
 
     /// <summary>False for a buyout on a day when the account that was paid held no shares.</summary>
@@ -33,7 +32,9 @@ public sealed class HoldingReader(AppDbContext dbContext)
     private async Task<(List<AccountTransaction> Transactions, List<CompanyEvent> Events)> LoadAsync(CancellationToken cancellationToken)
     {
         var transactions = await dbContext.Set<AccountTransaction>().AsNoTracking()
-            .Where(item => item.Type == TransactionType.Buy || item.Type == TransactionType.Sell || item.Type == TransactionType.CompanyPayment)
+            .Where(item => item.SecurityId != null
+                && (item.Type == TransactionType.Buy || item.Type == TransactionType.Sell || item.Type == TransactionType.Dividend
+                    || item.Type == TransactionType.Bonus || item.Type == TransactionType.CompanyPayment))
             .ToListAsync(cancellationToken);
         var events = await dbContext.Set<CompanyEvent>().AsNoTracking()
             .Include(item => item.CashAccountTransaction)

@@ -56,7 +56,7 @@ flowchart LR
 | Broker | Watch out for |
 |---|---|
 | T1 | Prices are in major units (or `GBX`), in the currency the file states. Up to 10 decimal places. Includes the ISIN. Dividend rows have no reference. **The exchange rate is used both ways:** trades divide by it, dividends multiply. Buy totals include the fees; dividend totals are after tax. |
-| T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its other rows are imported: dividends, interest and deposits. The import warns when one of the two kinds is missing. The commission is in GBP, but **the charges are in the currency of the price**. A payment's reference can be used twice, so payments are compared by content. A corporate action with a price is a sale; without one it is a company event. |
+| T2 | Prices are in pence **or US cents**. Sells have a negative quantity. Trades come from the trade history file. The transaction history file repeats them as cash rows, so only its other rows are imported: dividends, interest and deposits. The import warns when one of the two kinds is missing. The commission is in GBP, but **the charges are in the currency of the price**. The exchange rate of a US trade has a currency charge inside it that no file lists. A payment's reference can be used twice, so payments are compared by content. A corporate action with a price is a sale; without one it is a company event. |
 | T3 | Latin-1 text, with a header block above the columns. Prices are in pence, also for US shares. Fees aren't listed: they are the difference between the total and price × quantity. Splits and delistings are missing. Transfers between the capital and income accounts cancel out and are skipped; one without its other half means a file is missing, so the import warns. The two kinds look the same, so the rows tell them apart. A trading offer refund is saved as a positive fee. Name the files `2025-01-01 till 2025-06-30.csv`, so gaps can be found. |
 
 **Every trade is checked:** the reader works out the total again from the quantity, price, rate and fees. A row that doesn't add up, or that has an unknown type or column, is shown as a problem and never saved or skipped silently.
@@ -101,14 +101,16 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
 
-### Dividends
+### Dividends and bonuses
 
-A dividend is saved once and shown in two ways:
+A dividend or loyalty bonus is income on the shares that earned it:
 
-- **By year:** dividends paid in that year, next to that year's sale profits.
-- **By company:** sale P/L + dividends = total P/L.
+- **It goes with the sale, and counts in the year of the sale.** Each sale takes its part the same way as its part of the cost, whatever year the income was paid in.
+- **When it is paid after all shares are gone,** it belongs to the last sale if that was in the same calendar year. Otherwise it counts in the year it is paid, so an earlier year doesn't change.
+- **On shares that are still held,** it waits until they are sold. Current shows it until then (step 17).
+- **This rule is in one place,** `HoldingCalculator`. Transactions keep their own dates, so the rule can be changed without changing any data. The Summary (step 18) shows dividends by the year they are paid.
 
-Example: bought for £100, four dividends of £5, sold for £80. Sale P/L is −£20, dividends are +£20, and the total is £0.
+Example: 10 shares cost £100, earn four dividends of £5 and are sold for £80. The sale profit is −£20, the income is £20 and the total is £0. When only 5 of them are sold, for £40, that sale has a cost of £50, a sale profit of −£10 and an income of £10.
 
 ### Approving and locking
 
@@ -125,7 +127,7 @@ stateDiagram-v2
 - A buyout or write-off is a sale too. A write-off is approved separately in each account.
 - An approved sale, or the event it comes from, can't be changed or deleted until the approval is undone.
 - Sales are approved one at a time, all sales in a year, or all years. Sales with a warning are left out. Older sales of the same holding come first, also those from before a merger.
-- A year can be locked once it is over, all its sales are approved, and every imported account and file kind is imported past 31 December. A company payment without an event also stops it, because its sale is missing. A locked year keeps its approved total until the user unlocks it; a late import that affects it is flagged.
+- A year can be locked once it is over, all its sales are approved, and every imported account and file kind is imported past 31 December. A company payment without an event also stops it, because its sale is missing. A locked year keeps its approved sale profit until the user unlocks it; a late import that affects it is flagged.
 - Years are calendar years. Dates are stored, so a UK tax-year view can be added later.
 
 ### Live prices
