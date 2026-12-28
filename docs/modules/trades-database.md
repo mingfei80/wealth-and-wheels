@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 to 14b). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 15). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -22,9 +22,8 @@ erDiagram
     Securities |o--o{ CompanyEvents : "replaces the old one in"
     AccountTransactions |o--o| CompanyEvents : "pays for"
     Accounts ||--o{ ApprovedSales : "has"
-    Securities ||--o{ ApprovedSales : "has"
     AccountTransactions |o--o| ApprovedSales : "is approved as"
-    CompanyEvents |o--o| ApprovedSales : "is approved as"
+    CompanyEvents |o--o{ ApprovedSales : "is approved as, per account"
     Accounts ||--o{ SellPlans : "has"
     Securities ||--o{ SellPlans : "has"
 
@@ -99,7 +98,6 @@ erDiagram
     ApprovedSales {
         guid Id PK
         guid AccountId FK
-        guid SecurityId FK
         guid AccountTransactionId FK "or CompanyEventId"
         guid CompanyEventId FK "or AccountTransactionId"
         date SaleDate
@@ -108,7 +106,6 @@ erDiagram
         decimal CostGbp
         int DaysHeld
         datetimeoffset ApprovedAt
-        bool NeedsReview
     }
     YearLocks {
         guid Id PK
@@ -157,7 +154,7 @@ erDiagram
 
 - **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
 - **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
-- **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages and suggested sales. Profit on an approved sale is `ProceedsGbp − CostGbp`.
+- **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages, suggested sales, whether an approved sale needs a review, and its company (from the transaction or event). Profit on an approved sale is `ProceedsGbp − CostGbp`.
 - **Enums** (`AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
 - **`AccountTransactions` checks:** a buy or sell needs a security and a quantity, a quantity is always positive (`Type` gives the direction), fees are never negative, and a price needs a currency.
 - **`CompanyEvents` checks:** a split or merger needs both share numbers, all numbers are positive, only a merger has a new security, and only a buyout has a payment.
@@ -171,7 +168,7 @@ erDiagram
 | `Brokers (UserId, Code)`, `Accounts (UserId, Code)` | No duplicate codes |
 | `SecurityAliases (UserId, BrokerId, Name)` | A broker's name for a company means one security. So does a name without a broker. |
 | `CompanyEvents (CashAccountTransactionId)`, where not null | A payment belongs to one buyout |
-| `ApprovedSales (AccountTransactionId)` and `(CompanyEventId)`, where not null | A sale is approved once |
+| `ApprovedSales (AccountTransactionId)` and `(CompanyEventId, AccountId)`, where not null | A sale is approved once. A write-off is one sale in each account. |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |
 | `SellPlans (AccountId, SecurityId)` | One target per holding |

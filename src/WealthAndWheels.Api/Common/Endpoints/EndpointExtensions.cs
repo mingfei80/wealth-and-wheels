@@ -9,7 +9,9 @@ public static class EndpointExtensions
     public static IServiceCollection AddEndpoints(this IServiceCollection services, Assembly assembly)
     {
         var endpointTypes = assembly.GetTypes()
-            .Where(type => type is { IsAbstract: false, IsInterface: false } && type.IsAssignableTo(typeof(IEndpoint)));
+            .Where(type => type is { IsAbstract: false, IsInterface: false } && type.IsAssignableTo(typeof(IEndpoint)))
+            // The assembly order depends on the system that built it. The API description must not.
+            .OrderBy(type => type.FullName, StringComparer.Ordinal);
 
         foreach (var endpointType in endpointTypes)
         {

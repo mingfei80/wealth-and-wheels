@@ -20,6 +20,7 @@ builder.Services.AddSingleton<IBrokerFileReader, T3FileReader>();
 builder.Services.AddScoped<ImportPlanner>();
 builder.Services.AddScoped<CompanyMatcher>();
 builder.Services.AddScoped<HoldingReader>();
+builder.Services.AddScoped<SaleReader>();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();
