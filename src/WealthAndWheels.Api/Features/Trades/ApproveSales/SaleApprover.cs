@@ -12,6 +12,7 @@ public sealed class SaleApprover(AppDbContext dbContext, SaleReader reader)
     /// <returns>How many were approved, and why each of the others was not.</returns>
     public async Task<(int Approved, List<string> Problems)> ApproveAsync(Func<Sale, bool> isChosen, CancellationToken cancellationToken)
     {
+        var lockedYears = await reader.GetLockedYearsAsync(cancellationToken);
         var mergers = new Queue<CompanyEvent>(await dbContext.Set<CompanyEvent>().AsNoTracking()
             .Where(item => item.Type == CompanyEventType.Merger)
             .OrderBy(item => item.EffectiveDate)
@@ -32,6 +33,7 @@ public sealed class SaleApprover(AppDbContext dbContext, SaleReader reader)
 
             var problem = !isChosen(sale) ? string.Empty
                 : sale.HasWarning ? "This sale doesn't add up. Check the warnings on the Company events screen first."
+                : lockedYears.Contains(sale.Date.Year) ? $"{sale.Date.Year} is locked."
                 : waiting.Contains((sale.AccountId, sale.SecurityId)) ? "Approve the older sales of this holding first."
                 : null;
             if (problem is null)

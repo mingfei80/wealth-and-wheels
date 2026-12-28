@@ -4,6 +4,7 @@ using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.ApproveSale;
 using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Holdings;
 
 namespace WealthAndWheels.Api.Features.Trades.UndoSaleApproval;
 
@@ -15,8 +16,8 @@ public sealed class UndoSaleApprovalEndpoint : IEndpoint
             .MapPost("/sales/undo-approval", HandleAsync)
             .WithName("UndoSaleApproval");
 
-    private static async Task<Results<NoContent, NotFound>> HandleAsync(
-        SaleKey key, AppDbContext dbContext, CancellationToken cancellationToken)
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> HandleAsync(
+        SaleKey key, SaleReader reader, AppDbContext dbContext, CancellationToken cancellationToken)
     {
         var approval = await dbContext.Set<ApprovedSale>().SingleOrDefaultAsync(
             item => item.AccountId == key.AccountId
@@ -25,6 +26,11 @@ public sealed class UndoSaleApprovalEndpoint : IEndpoint
         if (approval is null)
         {
             return TypedResults.NotFound();
+        }
+
+        if ((await reader.GetLockedYearsAsync(cancellationToken)).Contains(approval.SaleDate.Year))
+        {
+            return TradesRules.SaleProblem($"{approval.SaleDate.Year} is locked.");
         }
 
         dbContext.Remove(approval);

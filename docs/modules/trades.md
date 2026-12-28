@@ -125,7 +125,7 @@ stateDiagram-v2
 - A buyout or write-off is a sale too. A write-off is approved separately in each account.
 - An approved sale, or the event it comes from, can't be changed or deleted until the approval is undone.
 - Sales are approved one at a time, all sales in a year, or all years. Sales with a warning are left out. Older sales of the same holding come first, also those from before a merger.
-- A year can be locked once every account is imported past 31 December. In a locked year nothing changes until the user unlocks it; a late import that affects it is flagged.
+- A year can be locked once it is over, all its sales are approved, and every imported account and file kind is imported past 31 December. A company payment without an event also stops it, because its sale is missing. A locked year keeps its approved total until the user unlocks it; a late import that affects it is flagged.
 - Years are calendar years. Dates are stored, so a UK tax-year view can be added later.
 
 ### Live prices
