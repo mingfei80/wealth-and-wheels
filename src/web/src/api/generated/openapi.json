@@ -896,6 +896,101 @@
         }
       }
     },
+    "/api/trades/history": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetHistory",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "GroupBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/HistoryGrouping"
+            }
+          },
+          {
+            "name": "Year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "AccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "SecurityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/holdings": {
       "get": {
         "tags": [
@@ -1930,6 +2025,262 @@
         },
         "additionalProperties": false
       },
+      "HistoryFigures": {
+        "required": [
+          "saleCount",
+          "costGbp",
+          "proceedsGbp",
+          "chargesGbp",
+          "profitGbp",
+          "incomeGbp",
+          "totalGbp",
+          "totalPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "saleCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "proceedsGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "chargesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "profitGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "incomeGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The total is the sale profit and the income: the dividends and bonuses on the sold shares. The percent compares it with\nthe cost, and is null when they cost nothing. The charges are for information: the cost and the proceeds include them."
+      },
+      "HistoryGrouping": {
+        "enum": [
+          "Year",
+          "Company"
+        ]
+      },
+      "HistoryGroupResponse": {
+        "required": [
+          "key",
+          "name",
+          "figures",
+          "sales",
+          "otherIncome"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The year, or the ID of the company."
+          },
+          "name": {
+            "type": "string",
+            "description": "The year, or the name of the company."
+          },
+          "figures": {
+            "$ref": "#/components/schemas/HistoryFigures"
+          },
+          "sales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistorySaleResponse"
+            },
+            "description": "Newest first."
+          },
+          "otherIncome": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryIncomeResponse"
+            },
+            "description": "Paid in a later year than the last sale, so it counts in the year it was paid."
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryIncomeResponse": {
+        "required": [
+          "accountCode",
+          "line"
+        ],
+        "type": "object",
+        "properties": {
+          "accountCode": {
+            "type": "string"
+          },
+          "line": {
+            "$ref": "#/components/schemas/HistoryLineResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryLineResponse": {
+        "required": [
+          "type",
+          "date",
+          "securityName",
+          "quantity",
+          "fullQuantity",
+          "unitPrice",
+          "priceCurrency",
+          "amountGbp",
+          "fullAmountGbp",
+          "chargesGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/HoldingLineType"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "fullQuantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "fullAmountGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "chargesGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The quantity, amount and charges of the sold shares only. See HoldingLine for the full ones."
+      },
+      "HistoryResponse": {
+        "required": [
+          "groups",
+          "total",
+          "waitingCount",
+          "heldIncomeGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "$ref": "#/components/schemas/PagedListOfHistoryGroupResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/HistoryFigures"
+          },
+          "waitingCount": {
+            "type": "integer",
+            "description": "The sales that aren't approved.",
+            "format": "int32"
+          },
+          "heldIncomeGbp": {
+            "type": "number",
+            "description": "Income on shares that are still held, of all years. It counts when the shares are sold.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One page of groups, and the total of all pages. The last two say what isn't in any figure yet."
+      },
+      "HistorySaleResponse": {
+        "required": [
+          "id",
+          "saleDate",
+          "accountCode",
+          "securityName",
+          "isCompanyEvent",
+          "quantity",
+          "daysHeld",
+          "status",
+          "figures",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "saleDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "isCompanyEvent": {
+            "type": "boolean"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "daysHeld": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SaleStatus"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/HistoryFigures"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryLineResponse"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "The cost and the proceeds are the approved ones. When the sale needs a review, its lines show what the calculation gives now."
+      },
       "HoldingChangeResponse": {
         "required": [
           "accountCode",
@@ -1956,6 +2307,18 @@
         },
         "additionalProperties": false,
         "description": "The shares held today, before and after the event is saved."
+      },
+      "HoldingLineType": {
+        "enum": [
+          "Buy",
+          "Dividend",
+          "Bonus",
+          "Split",
+          "Merger",
+          "Sell",
+          "Buyout",
+          "WriteOff"
+        ]
       },
       "HoldingResponse": {
         "required": [
@@ -2301,6 +2664,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CompanyEventResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PagedListOfHistoryGroupResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryGroupResponse"
             }
           },
           "page": {

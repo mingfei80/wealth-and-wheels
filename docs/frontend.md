@@ -59,7 +59,7 @@ The TypeScript client is generated from the API, so the two can't drift apart:
 2. `npm run generate:api` turns it into `client.ts` with NSwag ([src/web/nswag.json](../src/web/nswag.json)). There is one client per endpoint tag, for example `AuthClient`.
 3. Commit both files. CI regenerates them and fails if they differ.
 
-Keep the `<summary>` of a request, response or endpoint on **one line**. It is copied into `openapi.json`, and a line break in it differs between Windows and CI (Linux).
+The `<summary>` of a request or response is copied into `openapi.json`. The API sorts its endpoints and uses one kind of line ending there, so the file is the same on Windows and in CI (Linux).
 
 Import the ready-made clients from `src/api/apiClient.ts`, and wrap calls in react-query hooks. A failed call always throws `ApiException`, which has the HTTP `status` and, when the API sent one, the problem details in `result`.
 
