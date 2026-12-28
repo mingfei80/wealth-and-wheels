@@ -49,6 +49,7 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | 16 | `trades-history` | `GroupedTable` component, and History by year or by company. |
 | 17 | `trades-current` | Live prices, unrealised P/L, plan to sell. |
 | 18 | `trades-summary` | Cash, fees, interest and total return, and a check against the old spreadsheet. |
+| Later | `late-payments` | Extra cash from a company after its shares are gone, for example a right from a takeover. It counts as a sale of 0 shares at no cost, in the year it is paid, so the year of the takeover stays locked. Built when the first such payment arrives, because the brokers’ files must show what it looks like. |
 
 ## Modules: planned later
 
