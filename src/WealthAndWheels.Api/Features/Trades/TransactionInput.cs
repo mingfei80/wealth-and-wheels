@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.CreateTransaction;
@@ -21,9 +22,22 @@ public static class TransactionInput
         && (request.SecurityId is null
             || await dbContext.Set<Security>().AnyAsync(security => security.Id == request.SecurityId, cancellationToken));
 
-    /// <summary>A buyout takes its account and amount from its payment, so the payment must not change or disappear.</summary>
-    public static Task<bool> IsUsedByEventAsync(this AppDbContext dbContext, Guid transactionId, CancellationToken cancellationToken) =>
-        dbContext.Set<CompanyEvent>().AnyAsync(item => item.CashAccountTransactionId == transactionId, cancellationToken);
+    /// <summary>
+    /// Why a transaction can't be changed or deleted. A buyout takes its account and amount from its payment, and an
+    /// approved sale has the figures of its sell.
+    /// </summary>
+    public static async Task<ValidationProblem?> FindUseAsync(
+        this AppDbContext dbContext, Guid transactionId, CancellationToken cancellationToken)
+    {
+        if (await dbContext.Set<CompanyEvent>().AnyAsync(item => item.CashAccountTransactionId == transactionId, cancellationToken))
+        {
+            return TradesRules.EventProblem("A company event uses this payment. Delete the event first.");
+        }
+
+        return await dbContext.Set<ApprovedSale>().AnyAsync(item => item.AccountTransactionId == transactionId, cancellationToken)
+            ? TradesRules.SaleProblem("This sale is approved. Undo the approval first.")
+            : null;
+    }
 
     public static void CopyTo(this CreateTransactionRequest request, AccountTransaction transaction)
     {

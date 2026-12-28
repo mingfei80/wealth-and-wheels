@@ -207,6 +207,95 @@ export class TradesClient {
     /**
      * @return No Content
      */
+    approveSale(body: SaleKey, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/sales/approve";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processApproveSale(_response);
+        });
+    }
+
+    protected processApproveSale(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    approveSales(body: ApproveSalesRequest, signal?: AbortSignal): Promise<ApproveSalesResponse> {
+        let url_ = this.baseUrl + "/api/trades/sales/approve-all";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processApproveSales(_response);
+        });
+    }
+
+    protected processApproveSales(response: Response): Promise<ApproveSalesResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ApproveSalesResponse;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ApproveSalesResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     createAccount(body: CreateAccountRequest, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/trades/accounts";
         url_ = url_.replace(/[?&]$/, "");
@@ -801,6 +890,12 @@ export class TradesClient {
             return response.text().then((_responseText) => {
             return;
             });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
         } else if (status === 404) {
             return response.text().then((_responseText) => {
             return throwException("Not Found", status, _responseText, _headers);
@@ -1294,6 +1389,48 @@ export class TradesClient {
     /**
      * @return No Content
      */
+    undoSaleApproval(body: SaleKey, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/sales/undo-approval";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUndoSaleApproval(_response);
+        });
+    }
+
+    protected processUndoSaleApproval(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     updateAccount(id: string, body: UpdateAccountRequest, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/trades/accounts/{id}";
         if (id === undefined || id === null)
@@ -1410,6 +1547,16 @@ export enum AccountType {
 
 export interface AddSecurityNameRequest {
     name: string;
+}
+
+export interface ApproveSalesRequest {
+    year?: number | undefined;
+}
+
+export interface ApproveSalesResponse {
+    approvedCount: number;
+    skippedCount: number;
+    problems: string[];
 }
 
 export interface BrokerResponse {
@@ -1692,6 +1839,13 @@ export interface ProblemDetails {
     status?: number | undefined;
     detail?: string | undefined;
     instance?: string | undefined;
+}
+
+/** Says which sale: an account, with a transaction or a company event. */
+export interface SaleKey {
+    accountId: string;
+    transactionId?: string | undefined;
+    companyEventId?: string | undefined;
 }
 
 /** Has a transaction or a company event, never both. The figures are the calculated ones; the approved profit differs when the sale needs a review. A sale with a warning doesn't add up, so it can't be approved. */
