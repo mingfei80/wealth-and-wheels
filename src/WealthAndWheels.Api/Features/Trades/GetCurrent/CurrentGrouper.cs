@@ -32,7 +32,7 @@ public sealed class CurrentGrouper(
 
     public CurrentFigures AddUp(IReadOnlyCollection<Holding> holdings)
     {
-        var priced = holdings.Select(holding => (Holding: holding, Value: GetValueGbp(holding)))
+        var priced = holdings.Select(holding => (Holding: holding, Value: prices.GetValueGbp(holding.SecurityId, holding.Quantity)))
             .Where(item => item.Value is not null).ToList();
         var planned = holdings.Select(holding => (Holding: holding, Value: GetPlanValueGbp(holding)))
             .Where(item => item.Value is not null).ToList();
@@ -77,9 +77,6 @@ public sealed class CurrentGrouper(
         var profit = value - cost?.Amount;
         return new ShareFigures(currency, cost, value, profit, GetPercent(profit, cost?.Amount));
     }
-
-    private decimal? GetValueGbp(Holding holding) =>
-        prices.Prices.TryGetValue(holding.SecurityId, out var price) ? prices.GetValueGbp(holding.Quantity, price.Price, price.Currency) : null;
 
     private decimal? GetPlanValueGbp(Holding holding) =>
         GetPlan(holding) is { } plan ? prices.GetValueGbp(holding.Quantity, plan.TargetPrice, plan.Currency) : null;

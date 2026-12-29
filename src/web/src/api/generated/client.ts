@@ -1453,6 +1453,48 @@ export class TradesClient {
     }
 
     /**
+     * @param accountId (optional) 
+     * @return OK
+     */
+    getSummary(accountId?: string | undefined, signal?: AbortSignal): Promise<SummaryResponse> {
+        let url_ = this.baseUrl + "/api/trades/summary?";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetSummary(_response);
+        });
+    }
+
+    protected processGetSummary(response: Response): Promise<SummaryResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as SummaryResponse;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SummaryResponse>(null as any);
+    }
+
+    /**
      * @return No Content
      */
     joinSecurity(id: string, body: JoinSecurityRequest, signal?: AbortSignal): Promise<void> {
@@ -2021,6 +2063,17 @@ export class TradesClient {
     }
 }
 
+/** The worth is the shares and the cash. The return is everything the account earned: the total of its years and the unrealised profit. So the worth is what was paid in, plus what was taken out (a negative amount), plus the return. The percent compares the return with everything that was paid in, and is null when that is nothing. */
+export interface AccountFigures {
+    sharesGbp: number;
+    cashGbp: number;
+    worthGbp: number;
+    paidInGbp: number;
+    takenOutGbp: number;
+    returnGbp: number;
+    returnPercent: number | undefined;
+}
+
 export interface AccountResponse {
     id: string;
     code: string;
@@ -2028,6 +2081,12 @@ export interface AccountResponse {
     accountType: AccountType;
     note: string | undefined;
     importedToDate: string | undefined;
+}
+
+export interface AccountSummaryResponse {
+    code: string;
+    name: string;
+    figures: AccountFigures;
 }
 
 export enum AccountType {
@@ -2622,6 +2681,22 @@ export enum SortDirection {
     Desc = "Desc",
 }
 
+/** What the accounts are worth, and where the return came from. There are only a few accounts and years, so no pages. */
+export interface SummaryResponse {
+    total: AccountFigures;
+    /** In order of code. */
+    accounts: AccountSummaryResponse[];
+    yearsTotal: YearFigures;
+    /** Newest first. */
+    years: YearSummaryResponse[];
+    /** The profit on the shares that are still held. It is only known for today, so it has no year. */
+    unrealisedGbp: number;
+    /** Companies without a price. Their shares count at what they cost. */
+    unpricedCount: number;
+    /** Holdings with a warning on the Company events screen, so the figures may be wrong. */
+    warningCount: number;
+}
+
 /** Likely means good enough to be filled in: the name, the currency and the exchange are the expected ones. */
 export interface TickerSuggestion {
     ticker: string;
@@ -2692,6 +2767,26 @@ export interface UpdateAccountRequest {
 export interface UpdateBrokerRequest {
     code: string;
     name: string;
+}
+
+/** Money that left the account is negative. The total is the sale profit, dividends, bonuses, interest and account fees (with taxes). The charges are those of the trades, for information: the sale profit and the unrealised profit include them. */
+export interface YearFigures {
+    paidInGbp: number;
+    takenOutGbp: number;
+    saleProfitGbp: number;
+    dividendsGbp: number;
+    bonusesGbp: number;
+    interestGbp: number;
+    accountFeesGbp: number;
+    totalGbp: number;
+    chargesGbp: number;
+    /** An estimate of the currency charges inside exchange rates. Not in the charges, but the profits include it. */
+    hiddenChargesGbp?: number;
+}
+
+export interface YearSummaryResponse {
+    year: number;
+    figures: YearFigures;
 }
 
 export class ApiException extends Error {

@@ -17,6 +17,10 @@ public sealed class PriceReader(AppDbContext dbContext)
 
 public sealed record PriceBook(IReadOnlyDictionary<Guid, SecurityPrice> Prices, IReadOnlyDictionary<string, decimal> RatesToGbp)
 {
+    /// <summary>At the last known price. Null when there is no price or no exchange rate.</summary>
+    public decimal? GetValueGbp(Guid securityId, decimal quantity) =>
+        Prices.TryGetValue(securityId, out var price) ? GetValueGbp(quantity, price.Price, price.Currency) : null;
+
     /// <summary>In whole pennies, so the values on the screen add up. Null when there is no exchange rate.</summary>
     public decimal? GetValueGbp(decimal quantity, decimal price, string currency) =>
         currency == "GBP" ? Math.Round(quantity * price, 2)
