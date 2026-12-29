@@ -171,7 +171,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 | Import | Files, preview, decisions |
 | Company events | List, add, delete, warnings, and the shares held in each account |
 | Sales | Profit per sale and per year; approve, undo, and lock a year |
-| History | Grouped by year, by company, or by the year a holding was fully sold (to compare with the old spreadsheet). Filters: year, account, company. Shows percent and days held. |
+| History | Approved sales with their income and charges, grouped by year or by company. Opens down to each buy and dividend. Filters: year, account, company. |
 | Current | Live price, plan to sell, dividends so far, percent and days held |
 | Summary | Cash in and out, fees, interest, total return |
 
