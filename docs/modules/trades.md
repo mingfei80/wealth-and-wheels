@@ -96,7 +96,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 - Matching is **per account**. A combined view per company is for reading only.
 - **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Days held count from the first buy since the holding was last empty. Later buys change it only for the shares still held.
-- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it is estimated from that day's FX rate and shown with "≈", or typed in by the user.
+- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only, such as the share currency view of Current. For providers that only give GBP, it is estimated from that day's FX rate and shown with "≈", or typed in by the user.
 - **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the total at that price.
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
@@ -146,6 +146,17 @@ stateDiagram-v2
 - **Value** is the shares × the last known price × the latest exchange rate. **Unrealised profit** is the value − the cost, **Total** adds the income, and **Percent** is the total ÷ the cost.
 - **A holding without a price** counts in the cost and the income, but not in the value, the profit, the total or the percent. The screen says how many there are. A missing price is never shown as 0.
 - **Plan to sell:** one target price for a holding in an account. Current shows the total at that price, before selling charges.
+- **Share currency** is a second view, to compare with a broker that shows foreign shares in their own currency:
+
+| | Pounds (normal) | Share currency |
+|---|---|---|
+| Cost of a foreign share | What was paid | Shares × the price of each buy, so without charges |
+| Change in the share price | Yes | Yes |
+| Change in the exchange rate | Yes, in the unrealised profit | No |
+| Dividends and bonuses | Yes, in the income and the total | No |
+| Percent | Total ÷ cost | Unrealised profit ÷ cost |
+
+UK shares, accounts and the total stay in pounds there. "≈" marks a cost with an estimated price. A cost stays empty when the price of a buy isn't known in the currency of the shares, for example after a merger with a share in another currency.
 
 ### Live prices
 
@@ -182,7 +193,7 @@ T2 takes its currency charge inside the exchange rate, and no file lists it. The
 | Company events | List, add, delete, warnings, and the shares held in each account |
 | Sales | Profit per sale and per year; approve, undo, and lock a year |
 | History | Approved sales with their income and charges, grouped by year or by company. Opens down to each buy and dividend. Filters: year, account, company. |
-| Current | What is held, at the last known price: value, unrealised profit, income, charges, plan to sell and days held. Grouped by company or by account. |
+| Current | What is held, at the last known price: value, unrealised profit, income, charges, plan to sell and days held. Grouped by company or by account, in pounds or in the currency of the shares. |
 | Summary | Cash in and out, fees, interest, total return |
 
 History and Current share a `GroupedTable` component built on the free MUI `Table`. The API does all calculations; React only displays them.

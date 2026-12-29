@@ -2171,6 +2171,7 @@ export interface CurrentGroupResponse {
     /** The name of the company, or the code and name of the account. */
     name: string;
     figures: CurrentFigures;
+    shareFigures: ShareFigures | undefined;
     /** In order of company and account. */
     holdings: CurrentHoldingResponse[];
 }
@@ -2189,6 +2190,7 @@ export interface CurrentHoldingResponse {
     price: CurrentPriceResponse | undefined;
     plan: SellPlanResponse | undefined;
     figures: CurrentFigures;
+    shareFigures: ShareFigures;
     lines: HoldingLineResponse[];
 }
 
@@ -2311,6 +2313,7 @@ export interface HoldingLineResponse {
     fullAmountGbp: number | undefined;
     chargesGbp: number;
     estimate: TradeEstimate | undefined;
+    shareCost?: ShareCost | undefined;
 }
 
 export enum HoldingLineType {
@@ -2597,6 +2600,21 @@ export interface SecurityResponse {
 export interface SellPlanResponse {
     targetPrice: number;
     currency: string;
+}
+
+/** A cost in the currency of the shares. It is estimated when the broker only gave a price in pounds. */
+export interface ShareCost {
+    amount: number;
+    isEstimated: boolean;
+}
+
+/** One company in the currency of its shares, to compare with a broker that shows the same. The profit is the value minus the cost, so it leaves out the income and, for foreign shares, the exchange rate and the charges. A figure is null when a price that it needs isn't known in this currency. */
+export interface ShareFigures {
+    currency: string;
+    cost: ShareCost | undefined;
+    value: number | undefined;
+    profit: number | undefined;
+    percent: number | undefined;
 }
 
 export enum SortDirection {

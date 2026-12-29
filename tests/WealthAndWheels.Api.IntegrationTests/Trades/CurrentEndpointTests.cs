@@ -21,6 +21,7 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
         // Alder: 6 of 10 shares are left. They cost 600, earned 12 and are worth 6 x 150. The plan is 6 x 200.
         var alder = current.Groups.Items.Single(group => group.Name == "Alder C1").Holdings.ShouldHaveSingleItem();
         alder.Figures.ShouldBe(new CurrentFigures(1, 0, 600, 6, 12, 900, 300, 312, 52, 612, 102));
+        alder.ShareFigures.ShouldBe(new ShareFigures("GBP", new ShareCost(600, false), 900, 300, 50));
         (alder.Quantity, alder.OpenedDate, alder.Plan).ShouldBe((6, new DateOnly(2025, 1, 2), new SellPlanResponse(200, "GBP")));
         alder.DaysHeld.ShouldBe(DateOnly.FromDateTime(DateTime.UtcNow).DayNumber - new DateOnly(2025, 1, 2).DayNumber);
         alder.Lines.Select(line => (line.Type, line.Quantity, line.AmountGbp, line.FullAmountGbp)).ShouldBe(
@@ -65,7 +66,9 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
         var id = await AddCompanyAsync("Cedar C5");
         await AddAsync(accountId, id, "Buy", "2025-01-02", 3, 20);
         await SetPriceAsync(id, 10, "NOK");
-        (await GetAsync($"accountId={accountId}")).Total.ValueGbp.ShouldBeNull();
+        var withoutRate = await GetAsync($"accountId={accountId}");
+        withoutRate.Total.ValueGbp.ShouldBeNull();
+        withoutRate.Groups.Items.Single().ShareFigures.ShouldBe(new ShareFigures("NOK", null, 30, null, null));
 
         await api.ExecuteSqlAsync($"INSERT trades.FxRates (Id, Currency, RateDate, RateToGbp) VALUES (NEWID(), 'NOK', '2025-01-02', 0.5), (NEWID(), 'NOK', '2025-01-03', 0.7777)");
 

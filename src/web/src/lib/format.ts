@@ -3,11 +3,6 @@ const LOCALE = 'en-GB';
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone: 'UTC' });
 const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 10 });
 const partFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
-const profitFormat = new Intl.NumberFormat(LOCALE, {
-  style: 'currency',
-  currency: 'GBP',
-  signDisplay: 'exceptZero',
-});
 const percentFormat = new Intl.NumberFormat(LOCALE, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -45,8 +40,12 @@ export function formatMoney(amount: number, currency: string): string {
 }
 
 /** With a plus or minus sign: "+£12.50". */
-export function formatProfit(amountGbp: number): string {
-  return profitFormat.format(amountGbp);
+export function formatProfit(amount: number, currency: string): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency,
+    signDisplay: 'exceptZero',
+  }).format(amount);
 }
 
 /** 12.34 becomes "+12.3%". Empty when there is no percent, because nothing was paid. */

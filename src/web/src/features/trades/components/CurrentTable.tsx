@@ -5,11 +5,13 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import {
   CurrentGrouping,
+  HoldingLineType,
   PriceSource,
   type CurrentFigures,
   type CurrentGroupResponse,
   type CurrentHoldingResponse,
   type CurrentResponse,
+  type ShareFigures,
 } from '../../../api/generated/client';
 import { Charges } from '../../../components/Charges';
 import { GroupedTable, type GroupedRow, type TableColumn } from '../../../components/GroupedTable';
@@ -30,34 +32,78 @@ type CurrentCells = Partial<CurrentFigures> & {
   date?: string;
   /** Only the line of a holding can be edited. */
   holding?: CurrentHoldingResponse;
+  /** Accounts and the total don't have these, because they can have several currencies. */
+  shareFigures?: Partial<ShareFigures>;
 };
 type CurrentRow = GroupedRow<CurrentCells>;
+
+interface CurrentView {
+  isByCompany: boolean;
+  isInShareCurrency: boolean;
+}
 
 interface CurrentTableProps {
   current: CurrentResponse;
   groupBy: CurrentGrouping;
+  /** Shows foreign shares in their own currency instead of in pounds. */
+  isInShareCurrency: boolean;
   /** The user wants to change the price or the plan of a holding. */
   onEdit: (holding: CurrentHoldingResponse) => void;
 }
 
 /** Companies or accounts, then the shares of a company in an account, then what happened to these shares. */
-export function CurrentTable({ current, groupBy, onEdit }: CurrentTableProps) {
+export function CurrentTable({ current, groupBy, isInShareCurrency, onEdit }: CurrentTableProps) {
   const isByCompany = groupBy === CurrentGrouping.Company;
 
   return (
     <GroupedTable
       nameLabel={isByCompany ? 'Company' : 'Account'}
-      columns={getColumns(onEdit)}
-      rows={current.groups.items.map((group) => toGroupRow(group, isByCompany))}
+      columns={isInShareCurrency ? SHARE_COLUMNS : getColumns(onEdit)}
+      rows={current.groups.items.map((group) =>
+        toGroupRow(group, { isByCompany, isInShareCurrency }),
+      )}
       total={{ key: 'total', name: 'Total', ...current.total }}
       emptyText="No shares held"
     />
   );
 }
 
+const DATE_COLUMN: TableColumn<CurrentCells> = {
+  label: 'Date',
+  render: ({ date }) => date && formatDate(date),
+};
+
+/** Without the income, the charges and the plan, which are only known in pounds. */
+const SHARE_COLUMNS: TableColumn<CurrentCells>[] = [
+  DATE_COLUMN,
+  {
+    label: 'Cost',
+    isNumber: true,
+    render: ({ costGbp, shareFigures }) =>
+      shareFigures ? showShareCost(shareFigures) : showMoney(costGbp),
+  },
+  {
+    label: 'Value',
+    isNumber: true,
+    render: ({ valueGbp, shareFigures }) =>
+      shareFigures ? showMoney(shareFigures.value, shareFigures.currency) : showMoney(valueGbp),
+  },
+  {
+    label: 'Unrealised profit',
+    isNumber: true,
+    render: ({ profitGbp, shareFigures }) =>
+      shareFigures ? showProfit(shareFigures.profit, shareFigures.currency) : showProfit(profitGbp),
+  },
+  {
+    label: '%',
+    isNumber: true,
+    render: ({ shareFigures }) => formatPercent(shareFigures?.percent),
+  },
+];
+
 function getColumns(onEdit: CurrentTableProps['onEdit']): TableColumn<CurrentCells>[] {
   return [
-    { label: 'Date', render: ({ date }) => date && formatDate(date) },
+    DATE_COLUMN,
     { label: 'Cost', isNumber: true, render: ({ costGbp }) => showMoney(costGbp) },
     { label: 'Value', isNumber: true, render: ({ valueGbp }) => showMoney(valueGbp) },
     {
@@ -117,13 +163,14 @@ function PlanCell({
   );
 }
 
-function toGroupRow(group: CurrentGroupResponse, isByCompany: boolean): CurrentRow {
-  const { key, name, figures, holdings } = group;
+function toGroupRow(group: CurrentGroupResponse, view: CurrentView): CurrentRow {
+  const { isByCompany } = view;
+  const { key, name, figures, shareFigures, holdings } = group;
   const [first] = holdings;
 
   // A company in a single account doesn't need a line for that account.
   if (isByCompany && first && holdings.length === 1) {
-    return { ...toHoldingRow(first, true), key };
+    return { ...toHoldingRow(first, view), key };
   }
 
   return {
@@ -133,11 +180,15 @@ function toGroupRow(group: CurrentGroupResponse, isByCompany: boolean): CurrentR
       ? formatCount(holdings.length, 'account')
       : formatCount(holdings.length, 'holding'),
     ...figures,
-    getRows: () => holdings.map((holding) => toHoldingRow(holding, isByCompany)),
+    shareFigures,
+    getRows: () => holdings.map((holding) => toHoldingRow(holding, view)),
   };
 }
 
-function toHoldingRow(holding: CurrentHoldingResponse, isByCompany: boolean): CurrentRow {
+function toHoldingRow(
+  holding: CurrentHoldingResponse,
+  { isByCompany, isInShareCurrency }: CurrentView,
+): CurrentRow {
   const { accountCode, accountId, securityId, securityName, quantity, daysHeld, price } = holding;
 
   return {
@@ -160,14 +211,32 @@ function toHoldingRow(holding: CurrentHoldingResponse, isByCompany: boolean): Cu
     date: holding.openedDate,
     holding,
     ...holding.figures,
-    getRows: () => holding.lines.map((line, index) => toLineRow(line, index, securityName)),
+    shareFigures: holding.shareFigures,
+    getRows: () =>
+      isInShareCurrency
+        ? toShareLineRows(holding)
+        : holding.lines.map((line, index) => toLineRow(line, index, securityName)),
   };
 }
 
-function showMoney(amountGbp: number | null | undefined) {
-  return amountGbp == null ? '' : formatMoney(amountGbp, 'GBP');
+/** Leaves out what is only known in pounds: the income, and the full amount of a buy that is partly sold. */
+function toShareLineRows({ lines, securityName, shareFigures }: CurrentHoldingResponse) {
+  return lines
+    .filter(({ type }) => type !== HoldingLineType.Dividend && type !== HoldingLineType.Bonus)
+    .map((line, index) => ({
+      ...toLineRow({ ...line, fullAmountGbp: undefined }, index, securityName),
+      shareFigures: { currency: shareFigures.currency, cost: line.shareCost },
+    }));
 }
 
-function showProfit(amountGbp: number | null | undefined) {
-  return amountGbp == null ? '' : <Profit amountGbp={amountGbp} />;
+function showShareCost({ cost, currency }: Partial<ShareFigures>) {
+  return (cost?.isEstimated ? '≈ ' : '') + showMoney(cost?.amount, currency);
+}
+
+function showMoney(amount: number | null | undefined, currency = 'GBP') {
+  return amount == null ? '' : formatMoney(amount, currency);
+}
+
+function showProfit(amount: number | null | undefined, currency = 'GBP') {
+  return amount == null ? '' : <Profit amount={amount} currency={currency} />;
 }
