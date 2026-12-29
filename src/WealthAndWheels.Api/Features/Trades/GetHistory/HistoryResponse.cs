@@ -34,7 +34,11 @@ public sealed record HistoryFigures(
     decimal ProfitGbp,
     decimal IncomeGbp,
     decimal TotalGbp,
-    decimal? TotalPercent);
+    decimal? TotalPercent)
+{
+    /// <summary>An estimate of the currency charges inside exchange rates. Not in the charges, but the cost and the proceeds include it.</summary>
+    public decimal HiddenChargesGbp { get; init; }
+}
 
 /// <summary>
 /// The cost and the proceeds are the approved ones. When the sale needs a review, its lines show what the calculation gives now.

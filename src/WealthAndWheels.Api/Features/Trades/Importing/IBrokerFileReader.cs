@@ -7,6 +7,9 @@ public interface IBrokerFileReader
 {
     string BrokerCode { get; }
 
+    /// <summary>True when the exchange rate of a foreign trade has a currency charge inside it that the file doesn't list.</summary>
+    bool HidesCurrencyCharge => false;
+
     /// <exception cref="BrokerFileException">The file isn't one of this broker's exports.</exception>
     BrokerFile Read(string fileName, byte[] content);
 }

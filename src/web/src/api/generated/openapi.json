@@ -2250,6 +2250,11 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "hiddenChargesGbp": {
+            "type": "number",
+            "description": "An estimate of the currency charges inside exchange rates. Not in the charges, but the cost includes it.",
+            "format": "double"
           }
         },
         "additionalProperties": false,
@@ -2528,6 +2533,11 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "hiddenChargesGbp": {
+            "type": "number",
+            "description": "An estimate of the currency charges inside exchange rates. Not in the charges, but the cost and the proceeds include it.",
+            "format": "double"
           }
         },
         "additionalProperties": false,
@@ -2716,7 +2726,8 @@
           "priceCurrency",
           "amountGbp",
           "fullAmountGbp",
-          "chargesGbp"
+          "chargesGbp",
+          "estimate"
         ],
         "type": "object",
         "properties": {
@@ -2761,6 +2772,19 @@
           "chargesGbp": {
             "type": "number",
             "format": "double"
+          },
+          "estimate": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/TradeEstimate"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3832,6 +3856,31 @@
         },
         "additionalProperties": false,
         "description": "Likely means good enough to be filled in: the name, the currency and the exchange are the expected ones."
+      },
+      "TradeEstimate": {
+        "type": "object",
+        "properties": {
+          "hiddenChargesGbp": {
+            "type": "number",
+            "description": "The currency charge inside the broker's exchange rate.",
+            "format": "double"
+          },
+          "foreignPrice": {
+            "type": "number",
+            "description": "The price in the share's own currency, when the broker only gives pounds.",
+            "format": "double",
+            "nullable": true
+          },
+          "foreignCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPriceEstimated": {
+            "type": "boolean",
+            "description": "False when the user typed the price in."
+          }
+        },
+        "additionalProperties": false
       },
       "TransactionResponse": {
         "required": [

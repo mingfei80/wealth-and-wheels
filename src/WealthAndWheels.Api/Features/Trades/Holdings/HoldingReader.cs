@@ -1,16 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.Features.Trades.Holdings;
 
 /// <summary>Loads what the <see cref="HoldingCalculator"/> needs, and the names to show with the result.</summary>
-public sealed class HoldingReader(AppDbContext dbContext)
+public sealed class HoldingReader(AppDbContext dbContext, TradeEstimator estimator)
 {
     public async Task<HoldingResult> CalculateAsync(CancellationToken cancellationToken)
     {
         var (transactions, events) = await LoadAsync(cancellationToken);
-        return HoldingCalculator.Calculate(transactions, events);
+        return HoldingCalculator.Calculate(transactions, events, await estimator.EstimateAsync(cancellationToken));
     }
 
     /// <summary>The holdings now, and with an event that isn't saved yet.</summary>

@@ -5,8 +5,8 @@ import type { PriceChoice } from '../../../api/generated/client';
 const REFRESH_MS = 15 * 60 * 1000;
 
 /**
- * Gets new prices when the page opens, and every 15 minutes while it stays open. The page shows the saved
- * prices until it is done, or when it fails.
+ * Gets new prices when the page opens, and every 15 minutes while it stays open. This also adds the exchange rates that
+ * the estimated charges need. The pages show the saved prices until it is done, or when it fails.
  */
 export function useRefreshPrices() {
   const queryClient = useQueryClient();
@@ -16,6 +16,7 @@ export function useRefreshPrices() {
     queryFn: async ({ signal }) => {
       await tradesClient.refreshPrices(signal);
       void queryClient.invalidateQueries({ queryKey: ['trades', 'current'] });
+      void queryClient.invalidateQueries({ queryKey: ['trades', 'history'] });
       return new Date();
     },
     staleTime: REFRESH_MS,

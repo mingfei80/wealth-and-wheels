@@ -39,7 +39,10 @@ public sealed class CurrentGrouper(
         var (_, _, planTotal, planPercent) = Compare(planned);
         return new CurrentFigures(
             holdings.Count, holdings.Count - priced.Count, holdings.Sum(item => item.CostGbp), holdings.Sum(item => item.ChargesGbp),
-            holdings.Sum(item => item.IncomeGbp), value, profit, total, percent, planTotal, planPercent);
+            holdings.Sum(item => item.IncomeGbp), value, profit, total, percent, planTotal, planPercent)
+        {
+            HiddenChargesGbp = holdings.Sum(item => item.HiddenChargesGbp),
+        };
     }
 
     private static (decimal? Value, decimal? Profit, decimal? Total, decimal? Percent) Compare(List<(Holding Holding, decimal? Value)> items)

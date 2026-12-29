@@ -32,7 +32,11 @@ public sealed record CurrentFigures(
     decimal? TotalGbp,
     decimal? TotalPercent,
     decimal? PlanTotalGbp,
-    decimal? PlanPercent);
+    decimal? PlanPercent)
+{
+    /// <summary>An estimate of the currency charges inside exchange rates. Not in the charges, but the cost includes it.</summary>
+    public decimal HiddenChargesGbp { get; init; }
+}
 
 /// <summary>The shares of one company in one account.</summary>
 public sealed record CurrentHoldingResponse(

@@ -8,6 +8,7 @@ import {
   type HistoryResponse,
   type HistorySaleResponse,
 } from '../../../api/generated/client';
+import { Charges } from '../../../components/Charges';
 import { GroupedTable, type GroupedRow, type TableColumn } from '../../../components/GroupedTable';
 import { Profit } from '../../../components/Profit';
 import {
@@ -33,7 +34,7 @@ const COLUMNS: TableColumn<HistoryCells>[] = [
     label: 'Charges (included)',
     isNumber: true,
     isQuiet: true,
-    render: ({ chargesGbp }) => showMoney(chargesGbp),
+    render: (figures) => <Charges {...figures} />,
   },
   { label: 'Sale profit', isNumber: true, render: ({ profitGbp }) => showProfit(profitGbp) },
   { label: 'Income', isNumber: true, render: ({ incomeGbp }) => showMoney(incomeGbp) },

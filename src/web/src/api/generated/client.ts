@@ -2156,6 +2156,8 @@ export interface CurrentFigures {
     totalPercent: number | undefined;
     planTotalGbp: number | undefined;
     planPercent: number | undefined;
+    /** An estimate of the currency charges inside exchange rates. Not in the charges, but the cost includes it. */
+    hiddenChargesGbp?: number;
 }
 
 export enum CurrentGrouping {
@@ -2238,6 +2240,8 @@ export interface HistoryFigures {
     incomeGbp: number;
     totalGbp: number;
     totalPercent: number | undefined;
+    /** An estimate of the currency charges inside exchange rates. Not in the charges, but the cost and the proceeds include it. */
+    hiddenChargesGbp?: number;
 }
 
 export enum HistoryGrouping {
@@ -2306,6 +2310,7 @@ export interface HoldingLineResponse {
     amountGbp: number;
     fullAmountGbp: number | undefined;
     chargesGbp: number;
+    estimate: TradeEstimate | undefined;
 }
 
 export enum HoldingLineType {
@@ -2607,6 +2612,16 @@ export interface TickerSuggestion {
     price: number;
     currency: string;
     isLikely: boolean;
+}
+
+export interface TradeEstimate {
+    /** The currency charge inside the broker's exchange rate. */
+    hiddenChargesGbp?: number;
+    /** The price in the share's own currency, when the broker only gives pounds. */
+    foreignPrice?: number | undefined;
+    foreignCurrency?: string | undefined;
+    /** False when the user typed the price in. */
+    isPriceEstimated?: boolean;
 }
 
 export interface TransactionResponse {
