@@ -896,6 +896,85 @@
         }
       }
     },
+    "/api/trades/current": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetCurrent",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "GroupBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CurrentGrouping"
+            }
+          },
+          {
+            "name": "AccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/history": {
       "get": {
         "tags": [
@@ -2014,6 +2093,230 @@
         "additionalProperties": false,
         "description": "A transaction typed in by the user. The amount is the total after fees, always positive: the type gives the direction."
       },
+      "CurrentFigures": {
+        "required": [
+          "holdingCount",
+          "unpricedCount",
+          "costGbp",
+          "chargesGbp",
+          "incomeGbp",
+          "valueGbp",
+          "profitGbp",
+          "totalGbp",
+          "totalPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "holdingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unpricedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "chargesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "incomeGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "valueGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "profitGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "totalGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "totalPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are\nnull without a price, and then they only count the holdings that have one.\nThe charges are for information: the cost includes them."
+      },
+      "CurrentGrouping": {
+        "enum": [
+          "Company",
+          "Account"
+        ]
+      },
+      "CurrentGroupResponse": {
+        "required": [
+          "key",
+          "name",
+          "figures",
+          "holdings"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The ID of the company or the account."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the company, or the code and name of the account."
+          },
+          "figures": {
+            "$ref": "#/components/schemas/CurrentFigures"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrentHoldingResponse"
+            },
+            "description": "In order of company and account."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CurrentHoldingResponse": {
+        "required": [
+          "accountId",
+          "accountCode",
+          "securityId",
+          "securityName",
+          "ticker",
+          "quoteCurrency",
+          "quantity",
+          "openedDate",
+          "daysHeld",
+          "price",
+          "figures",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string",
+            "nullable": true
+          },
+          "quoteCurrency": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "openedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysHeld": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/CurrentPriceResponse"
+              }
+            ]
+          },
+          "figures": {
+            "$ref": "#/components/schemas/CurrentFigures"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingLineResponse"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "The shares of one company in one account."
+      },
+      "CurrentPriceResponse": {
+        "required": [
+          "price",
+          "currency",
+          "quotedAt",
+          "source",
+          "isOld"
+        ],
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "quotedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PriceSource"
+          },
+          "isOld": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Old means that the price is more than a week old."
+      },
+      "CurrentResponse": {
+        "required": [
+          "groups",
+          "total",
+          "warningCount"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "$ref": "#/components/schemas/PagedListOfCurrentGroupResponse"
+          },
+          "total": {
+            "$ref": "#/components/schemas/CurrentFigures"
+          },
+          "warningCount": {
+            "type": "integer",
+            "description": "Holdings with a warning on the Company events screen, so their figures may be wrong.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One page of groups, and the total of all pages."
+      },
       "EnteredPrice": {
         "required": [
           "amount",
@@ -2167,71 +2470,10 @@
             "type": "string"
           },
           "line": {
-            "$ref": "#/components/schemas/HistoryLineResponse"
+            "$ref": "#/components/schemas/HoldingLineResponse"
           }
         },
         "additionalProperties": false
-      },
-      "HistoryLineResponse": {
-        "required": [
-          "type",
-          "date",
-          "securityName",
-          "quantity",
-          "fullQuantity",
-          "unitPrice",
-          "priceCurrency",
-          "amountGbp",
-          "fullAmountGbp",
-          "chargesGbp"
-        ],
-        "type": "object",
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/HoldingLineType"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "securityName": {
-            "type": "string"
-          },
-          "quantity": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "fullQuantity": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "unitPrice": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "priceCurrency": {
-            "type": "string",
-            "nullable": true
-          },
-          "amountGbp": {
-            "type": "number",
-            "format": "double"
-          },
-          "fullAmountGbp": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "chargesGbp": {
-            "type": "number",
-            "format": "double"
-          }
-        },
-        "additionalProperties": false,
-        "description": "The quantity, amount and charges of the sold shares only. See HoldingLine for the full ones."
       },
       "HistoryResponse": {
         "required": [
@@ -2311,7 +2553,7 @@
           "lines": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/HistoryLineResponse"
+              "$ref": "#/components/schemas/HoldingLineResponse"
             }
           }
         },
@@ -2344,6 +2586,67 @@
         },
         "additionalProperties": false,
         "description": "The shares held today, before and after the event is saved."
+      },
+      "HoldingLineResponse": {
+        "required": [
+          "type",
+          "date",
+          "securityName",
+          "quantity",
+          "fullQuantity",
+          "unitPrice",
+          "priceCurrency",
+          "amountGbp",
+          "fullAmountGbp",
+          "chargesGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/HoldingLineType"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "securityName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "fullQuantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "priceCurrency": {
+            "type": "string",
+            "nullable": true
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "fullAmountGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "chargesGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "What the web app shows of a HoldingLine. The full quantity and amount are of all shares, before a part was sold."
       },
       "HoldingLineType": {
         "enum": [
@@ -2718,6 +3021,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfCurrentGroupResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrentGroupResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfHistoryGroupResponse": {
         "required": [
           "items",
@@ -2974,6 +3307,12 @@
         },
         "additionalProperties": false,
         "description": "One line of a file. Only the message is set when the line can't be read."
+      },
+      "PriceSource": {
+        "enum": [
+          "Live",
+          "TypedIn"
+        ]
       },
       "PriceUnit": {
         "enum": [

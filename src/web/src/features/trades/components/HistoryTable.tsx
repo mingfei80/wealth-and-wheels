@@ -6,7 +6,7 @@ import {
   type HistoryFigures,
   type HistoryGroupResponse,
   type HistoryIncomeResponse,
-  type HistoryLineResponse,
+  type HoldingLineResponse,
   type HistoryResponse,
   type HistorySaleResponse,
 } from '../../../api/generated/client';
@@ -110,7 +110,7 @@ function toSaleRow(sale: HistorySaleResponse): HistoryRow {
   };
 }
 
-function toLineRow(line: HistoryLineResponse, index: number, saleCompany: string): HistoryRow {
+function toLineRow(line: HoldingLineResponse, index: number, saleCompany: string): HistoryRow {
   const { name, column } = LINE_TYPES[line.type];
   const { quantity, fullQuantity, unitPrice, priceCurrency } = line;
   const price =

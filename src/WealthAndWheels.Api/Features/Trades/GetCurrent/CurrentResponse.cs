@@ -1,0 +1,51 @@
+using WealthAndWheels.Api.Common.Pagination;
+using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Holdings;
+
+namespace WealthAndWheels.Api.Features.Trades.GetCurrent;
+
+/// <summary>One page of groups, and the total of all pages.</summary>
+/// <param name="Groups">The companies or the accounts.</param>
+/// <param name="Total">All pages together.</param>
+/// <param name="WarningCount">Holdings with a warning on the Company events screen, so their figures may be wrong.</param>
+public sealed record CurrentResponse(PagedList<CurrentGroupResponse> Groups, CurrentFigures Total, int WarningCount);
+
+/// <param name="Key">The ID of the company or the account.</param>
+/// <param name="Name">The name of the company, or the code and name of the account.</param>
+/// <param name="Figures">All holdings together.</param>
+/// <param name="Holdings">In order of company and account.</param>
+public sealed record CurrentGroupResponse(string Key, string Name, CurrentFigures Figures, IReadOnlyList<CurrentHoldingResponse> Holdings);
+
+/// <summary>
+/// The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are
+/// null without a price, and then they only count the holdings that have one.
+/// The charges are for information: the cost includes them.
+/// </summary>
+public sealed record CurrentFigures(
+    int HoldingCount,
+    int UnpricedCount,
+    decimal CostGbp,
+    decimal ChargesGbp,
+    decimal IncomeGbp,
+    decimal? ValueGbp,
+    decimal? ProfitGbp,
+    decimal? TotalGbp,
+    decimal? TotalPercent);
+
+/// <summary>The shares of one company in one account.</summary>
+public sealed record CurrentHoldingResponse(
+    Guid AccountId,
+    string AccountCode,
+    Guid SecurityId,
+    string SecurityName,
+    string? Ticker,
+    string QuoteCurrency,
+    decimal Quantity,
+    DateOnly OpenedDate,
+    int DaysHeld,
+    CurrentPriceResponse? Price,
+    CurrentFigures Figures,
+    IReadOnlyList<HoldingLineResponse> Lines);
+
+/// <summary>Old means that the price is more than a week old.</summary>
+public sealed record CurrentPriceResponse(decimal Price, string Currency, DateTimeOffset QuotedAt, PriceSource Source, bool IsOld);

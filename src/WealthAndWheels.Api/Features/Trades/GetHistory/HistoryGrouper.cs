@@ -18,7 +18,7 @@ public static class HistoryGrouper
                 group.Name,
                 AddUp([.. salesByGroup[group]], incomeByGroup[group]),
                 [.. salesByGroup[group].OrderByDescending(item => item.Approval!.SaleDate).Select(item => ToResponse(item, names))],
-                [.. incomeByGroup[group].Select(item => new HistoryIncomeResponse(names.Accounts[item.AccountId].Code, ToResponse(item.Line, names)))]));
+                [.. incomeByGroup[group].Select(item => new HistoryIncomeResponse(names.Accounts[item.AccountId].Code, HoldingLineResponse.From(item.Line, names)))]));
 
         return groupBy == HistoryGrouping.Company
             ? [.. groups.OrderBy(group => group.Name, StringComparer.OrdinalIgnoreCase)]
@@ -57,10 +57,6 @@ public static class HistoryGrouper
             approval.DaysHeld,
             item.Status,
             AddUp([item], []),
-            [.. item.Sale.Lines.OrderBy(line => line.Date).Select(line => ToResponse(line, names))]);
+            [.. item.Sale.Lines.OrderBy(line => line.Date).Select(line => HoldingLineResponse.From(line, names))]);
     }
-
-    private static HistoryLineResponse ToResponse(HoldingLine line, HoldingNames names) => new(
-        line.Type, line.Date, names.Securities[line.SecurityId], line.Quantity, line.FullQuantity, line.UnitPrice, line.PriceCurrency,
-        line.AmountGbp, line.FullAmountGbp, line.ChargesGbp);
 }

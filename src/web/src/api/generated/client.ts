@@ -1098,6 +1098,79 @@ export class TradesClient {
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
      * @param groupBy (optional) 
+     * @param accountId (optional) 
+     * @return OK
+     */
+    getCurrent(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, groupBy?: CurrentGrouping | undefined, accountId?: string | undefined, signal?: AbortSignal): Promise<CurrentResponse> {
+        let url_ = this.baseUrl + "/api/trades/current?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (groupBy === null)
+            throw new globalThis.Error("The parameter 'groupBy' cannot be null.");
+        else if (groupBy !== undefined)
+            url_ += "GroupBy=" + encodeURIComponent("" + groupBy) + "&";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetCurrent(_response);
+        });
+    }
+
+    protected processGetCurrent(response: Response): Promise<CurrentResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as CurrentResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CurrentResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @param groupBy (optional) 
      * @param year (optional) 
      * @param accountId (optional) 
      * @param securityId (optional) 
@@ -1937,6 +2010,67 @@ export interface CreateTransactionRequest {
     note?: string | undefined;
 }
 
+/** The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are null without a price, and then they only count the holdings that have one. The charges are for information: the cost includes them. */
+export interface CurrentFigures {
+    holdingCount: number;
+    unpricedCount: number;
+    costGbp: number;
+    chargesGbp: number;
+    incomeGbp: number;
+    valueGbp: number | undefined;
+    profitGbp: number | undefined;
+    totalGbp: number | undefined;
+    totalPercent: number | undefined;
+}
+
+export enum CurrentGrouping {
+    Company = "Company",
+    Account = "Account",
+}
+
+export interface CurrentGroupResponse {
+    /** The ID of the company or the account. */
+    key: string;
+    /** The name of the company, or the code and name of the account. */
+    name: string;
+    figures: CurrentFigures;
+    /** In order of company and account. */
+    holdings: CurrentHoldingResponse[];
+}
+
+/** The shares of one company in one account. */
+export interface CurrentHoldingResponse {
+    accountId: string;
+    accountCode: string;
+    securityId: string;
+    securityName: string;
+    ticker: string | undefined;
+    quoteCurrency: string;
+    quantity: number;
+    openedDate: string;
+    daysHeld: number;
+    price: CurrentPriceResponse | undefined;
+    figures: CurrentFigures;
+    lines: HoldingLineResponse[];
+}
+
+/** Old means that the price is more than a week old. */
+export interface CurrentPriceResponse {
+    price: number;
+    currency: string;
+    quotedAt: string;
+    source: PriceSource;
+    isOld: boolean;
+}
+
+/** One page of groups, and the total of all pages. */
+export interface CurrentResponse {
+    groups: PagedListOfCurrentGroupResponse;
+    total: CurrentFigures;
+    /** Holdings with a warning on the Company events screen, so their figures may be wrong. */
+    warningCount: number;
+}
+
 /** A price as the user reads it, for example 150 pence. */
 export interface EnteredPrice {
     amount: number;
@@ -1989,21 +2123,7 @@ export interface HistoryGroupResponse {
 
 export interface HistoryIncomeResponse {
     accountCode: string;
-    line: HistoryLineResponse;
-}
-
-/** The quantity, amount and charges of the sold shares only. See HoldingLine for the full ones. */
-export interface HistoryLineResponse {
-    type: HoldingLineType;
-    date: string;
-    securityName: string;
-    quantity: number | undefined;
-    fullQuantity: number | undefined;
-    unitPrice: number | undefined;
-    priceCurrency: string | undefined;
-    amountGbp: number;
-    fullAmountGbp: number | undefined;
-    chargesGbp: number;
+    line: HoldingLineResponse;
 }
 
 /** One page of groups, and the total of all pages. The last two say what isn't in any figure yet. */
@@ -2027,7 +2147,7 @@ export interface HistorySaleResponse {
     daysHeld: number;
     status: SaleStatus;
     figures: HistoryFigures;
-    lines: HistoryLineResponse[];
+    lines: HoldingLineResponse[];
 }
 
 /** The shares held today, before and after the event is saved. */
@@ -2036,6 +2156,20 @@ export interface HoldingChangeResponse {
     securityName: string;
     quantityBefore: number;
     quantityAfter: number;
+}
+
+/** What the web app shows of a HoldingLine. The full quantity and amount are of all shares, before a part was sold. */
+export interface HoldingLineResponse {
+    type: HoldingLineType;
+    date: string;
+    securityName: string;
+    quantity: number | undefined;
+    fullQuantity: number | undefined;
+    unitPrice: number | undefined;
+    priceCurrency: string | undefined;
+    amountGbp: number;
+    fullAmountGbp: number | undefined;
+    chargesGbp: number;
 }
 
 export enum HoldingLineType {
@@ -2146,6 +2280,13 @@ export interface PagedListOfCompanyEventResponse {
     totalCount: number;
 }
 
+export interface PagedListOfCurrentGroupResponse {
+    items: CurrentGroupResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfHistoryGroupResponse {
     items: HistoryGroupResponse[];
     page: number;
@@ -2205,6 +2346,11 @@ export interface PreviewRowResponse {
     securityName: string | undefined;
     quantity: number | undefined;
     amountGbp: number | undefined;
+}
+
+export enum PriceSource {
+    Live = "Live",
+    TypedIn = "TypedIn",
 }
 
 export enum PriceUnit {
