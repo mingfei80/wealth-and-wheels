@@ -6,9 +6,12 @@ namespace WealthAndWheels.Api.Features.Trades.GetCurrent;
 
 /// <summary>Values what is held now, and adds it up by company or by account.</summary>
 public sealed class CurrentGrouper(
-    HoldingNames names, IReadOnlyDictionary<Guid, Security> securities, PriceBook prices, DateTimeOffset now)
+    HoldingNames names, IReadOnlyDictionary<Guid, Security> securities, PriceBook prices, IReadOnlyList<SellPlan> plans, DateTimeOffset now)
 {
     private static readonly TimeSpan _oldAge = TimeSpan.FromDays(7);
+
+    private readonly Dictionary<(Guid AccountId, Guid SecurityId), SellPlan> _plans =
+        plans.ToDictionary(plan => (plan.AccountId, plan.SecurityId));
 
     public List<CurrentGroupResponse> Group(IEnumerable<Holding> holdings, CurrentGrouping groupBy) =>
     [
@@ -30,10 +33,13 @@ public sealed class CurrentGrouper(
     {
         var priced = holdings.Select(holding => (Holding: holding, Value: GetValueGbp(holding)))
             .Where(item => item.Value is not null).ToList();
+        var planned = holdings.Select(holding => (Holding: holding, Value: GetPlanValueGbp(holding)))
+            .Where(item => item.Value is not null).ToList();
         var (value, profit, total, percent) = Compare(priced);
+        var (_, _, planTotal, planPercent) = Compare(planned);
         return new CurrentFigures(
             holdings.Count, holdings.Count - priced.Count, holdings.Sum(item => item.CostGbp), holdings.Sum(item => item.ChargesGbp),
-            holdings.Sum(item => item.IncomeGbp), value, profit, total, percent);
+            holdings.Sum(item => item.IncomeGbp), value, profit, total, percent, planTotal, planPercent);
     }
 
     private static (decimal? Value, decimal? Profit, decimal? Total, decimal? Percent) Compare(List<(Holding Holding, decimal? Value)> items)
@@ -52,8 +58,14 @@ public sealed class CurrentGrouper(
     private decimal? GetValueGbp(Holding holding) =>
         prices.Prices.TryGetValue(holding.SecurityId, out var price) ? prices.GetValueGbp(holding.Quantity, price.Price, price.Currency) : null;
 
+    private decimal? GetPlanValueGbp(Holding holding) =>
+        GetPlan(holding) is { } plan ? prices.GetValueGbp(holding.Quantity, plan.TargetPrice, plan.Currency) : null;
+
+    private SellPlan? GetPlan(Holding holding) => _plans.GetValueOrDefault((holding.AccountId, holding.SecurityId));
+
     private CurrentHoldingResponse ToResponse(Holding holding)
     {
+        var plan = GetPlan(holding);
         var security = securities[holding.SecurityId];
         return new CurrentHoldingResponse(
             holding.AccountId,
@@ -68,6 +80,7 @@ public sealed class CurrentGrouper(
             prices.Prices.TryGetValue(holding.SecurityId, out var price)
                 ? new CurrentPriceResponse(price.Price, price.Currency, price.QuotedAt, price.Source, now - price.QuotedAt > _oldAge)
                 : null,
+            plan is null ? null : new SellPlanResponse(plan.TargetPrice, plan.Currency),
             AddUp([holding]),
             [.. holding.Lines.OrderBy(line => line.Date).Select(line => HoldingLineResponse.From(line, names))]);
     }

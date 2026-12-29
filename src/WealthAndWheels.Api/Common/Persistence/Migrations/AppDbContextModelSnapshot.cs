@@ -724,6 +724,47 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SellPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("TargetPrice")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("AccountId", "SecurityId")
+                        .IsUnique();
+
+                    b.ToTable("SellPlans", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_SellPlans_TargetPriceIsPositive", "[TargetPrice] > 0");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.YearLock", b =>
                 {
                     b.Property<Guid>("Id")
@@ -910,6 +951,21 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
                         .WithOne()
                         .HasForeignKey("WealthAndWheels.Api.Features.Trades.Entities.SecurityPrice", "SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SellPlan", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
+                        .WithMany()
+                        .HasForeignKey("SecurityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

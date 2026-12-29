@@ -36,6 +36,7 @@ public sealed class GetCurrentEndpoint : IEndpoint
             await holdingReader.GetNamesAsync(cancellationToken),
             await dbContext.Set<Security>().AsNoTracking().ToDictionaryAsync(item => item.Id, cancellationToken),
             await priceReader.GetAsync(cancellationToken),
+            await dbContext.Set<SellPlan>().AsNoTracking().ToListAsync(cancellationToken),
             DateTimeOffset.UtcNow);
         var groups = grouper.Group(held, filter.GroupBy);
         var page = groups.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList();

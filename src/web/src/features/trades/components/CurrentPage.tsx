@@ -14,13 +14,15 @@ import { useRefreshPrices } from '../api/usePrices';
 import { AccountSelect } from './AccountSelect';
 import { CurrentTable } from './CurrentTable';
 import { PricesDialog, type PricedCompany } from './PricesDialog';
+import { SellPlanDialog } from './SellPlanDialog';
 
 const PAGE_SIZE = 50;
 
-/** What is held now: its cost, and its value at the last known price. */
+/** What is held now: its cost, its value at the last known price, and the result at the planned price. */
 export function CurrentPage() {
   const [filters, setFilters] = useState<CurrentFilters>({ groupBy: CurrentGrouping.Company });
   const [page, setPage] = useState(0);
+  const [editing, setEditing] = useState<CurrentHoldingResponse | null>(null);
   const [pricing, setPricing] = useState<PricedCompany[] | null>(null);
   const refresh = useRefreshPrices();
   const { data: current, isError } = useCurrent({
@@ -51,7 +53,8 @@ export function CurrentPage() {
       </Typography>
       <Typography color="textSecondary">
         The shares you still hold, at the last known price. Total = unrealised profit + income, and
-        % is the total ÷ the cost.
+        % is the total ÷ the cost. Total at plan only counts the holdings with a plan: it is their
+        total when you sell at that price, before selling charges.
       </Typography>
       <Typography color="textSecondary">Charges are already inside the cost.</Typography>
       <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap' }}>
@@ -127,7 +130,7 @@ export function CurrentPage() {
           Holdings that don’t add up: {current.warningCount}. Their figures may be wrong.
         </Alert>
       )}
-      {current && <CurrentTable current={current} groupBy={filters.groupBy} />}
+      {current && <CurrentTable current={current} groupBy={filters.groupBy} onEdit={setEditing} />}
       {current && current.groups.totalCount > PAGE_SIZE && (
         <TablePagination
           component="div"
@@ -137,6 +140,18 @@ export function CurrentPage() {
           rowsPerPageOptions={[PAGE_SIZE]}
           onPageChange={(_event, changed) => {
             setPage(changed);
+          }}
+        />
+      )}
+      {editing && (
+        <SellPlanDialog
+          holding={editing}
+          onChangePrice={() => {
+            setPricing([editing]);
+            setEditing(null);
+          }}
+          onClose={() => {
+            setEditing(null);
           }}
         />
       )}

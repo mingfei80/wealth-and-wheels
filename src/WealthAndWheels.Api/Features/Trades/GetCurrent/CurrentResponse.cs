@@ -18,8 +18,8 @@ public sealed record CurrentGroupResponse(string Key, string Name, CurrentFigure
 
 /// <summary>
 /// The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are
-/// null without a price, and then they only count the holdings that have one.
-/// The charges are for information: the cost includes them.
+/// null without a price, and then they only count the holdings that have one. The plan figures are the total when the shares are
+/// sold at the planned price. The charges are for information: the cost includes them.
 /// </summary>
 public sealed record CurrentFigures(
     int HoldingCount,
@@ -30,7 +30,9 @@ public sealed record CurrentFigures(
     decimal? ValueGbp,
     decimal? ProfitGbp,
     decimal? TotalGbp,
-    decimal? TotalPercent);
+    decimal? TotalPercent,
+    decimal? PlanTotalGbp,
+    decimal? PlanPercent);
 
 /// <summary>The shares of one company in one account.</summary>
 public sealed record CurrentHoldingResponse(
@@ -44,8 +46,11 @@ public sealed record CurrentHoldingResponse(
     DateOnly OpenedDate,
     int DaysHeld,
     CurrentPriceResponse? Price,
+    SellPlanResponse? Plan,
     CurrentFigures Figures,
     IReadOnlyList<HoldingLineResponse> Lines);
 
 /// <summary>Old means that the price is more than a week old.</summary>
 public sealed record CurrentPriceResponse(decimal Price, string Currency, DateTimeOffset QuotedAt, PriceSource Source, bool IsOld);
+
+public sealed record SellPlanResponse(decimal TargetPrice, string Currency);
