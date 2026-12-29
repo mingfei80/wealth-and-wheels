@@ -71,6 +71,13 @@ public sealed class JoinSecurityEndpoint : IEndpoint
             dbContext.Add(new SecurityAlias { SecurityId = kept.Id, Name = removed.Name });
         }
 
+        // One price for the company. That of the kept company wins.
+        var prices = await dbContext.Set<SecurityPrice>()
+            .Where(price => price.SecurityId == id || price.SecurityId == kept.Id).ToListAsync(cancellationToken);
+        var extraPrices = prices.Where(price => price.SecurityId == id && prices.Count > 1).ToList();
+        dbContext.RemoveRange(extraPrices);
+        prices.Except(extraPrices).ToList().ForEach(price => price.SecurityId = kept.Id);
+
         kept.Isin ??= removed.Isin;
         kept.Ticker ??= removed.Ticker;
         kept.DelistedDate ??= removed.DelistedDate;

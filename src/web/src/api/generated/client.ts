@@ -1694,6 +1694,91 @@ export class TradesClient {
     }
 
     /**
+     * @return No Content
+     */
+    refreshPrices(signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/prices/refresh";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRefreshPrices(_response);
+        });
+    }
+
+    protected processRefreshPrices(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    savePrices(body: SavePricesRequest, signal?: AbortSignal): Promise<SavePricesResponse> {
+        let url_ = this.baseUrl + "/api/trades/prices";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSavePrices(_response);
+        });
+    }
+
+    protected processSavePrices(response: Response): Promise<SavePricesResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as SavePricesResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SavePricesResponse>(null as any);
+    }
+
+    /**
      * @return OK
      */
     suggestTickers(id: string, signal?: AbortSignal): Promise<TickerSuggestion[]> {
@@ -2348,6 +2433,14 @@ export interface PreviewRowResponse {
     amountGbp: number | undefined;
 }
 
+/** Where the price of a company comes from: a ticker, or a price that the user typed in with its currency. */
+export interface PriceChoice {
+    securityId: string;
+    ticker?: string | undefined;
+    price?: number | undefined;
+    currency?: string | undefined;
+}
+
 export enum PriceSource {
     Live = "Live",
     TypedIn = "TypedIn",
@@ -2409,6 +2502,15 @@ export interface SaleYearResponse {
     profitGbp: number;
     isLocked: boolean;
     lockProblem: string | undefined;
+}
+
+export interface SavePricesRequest {
+    prices: PriceChoice[];
+}
+
+export interface SavePricesResponse {
+    /** The companies that weren't changed, because the price provider doesn't know their ticker. */
+    unknownTickers: string[];
 }
 
 /** The broker that uses the name, or null when the user added it. */
