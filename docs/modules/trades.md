@@ -86,7 +86,7 @@ Splits, mergers, buyouts and write-offs are recorded on one screen. **The origin
 | Buyout | Treated as a sale at the cash received, for all shares or only some (a tender offer). It uses a saved `CompanyPayment`. |
 | Write-off | Treated as a sale at £0. |
 
-A **rename** isn't an event: the new name is added on the Companies screen. A **delisting** changes no shares. The holding stays open until it is sold, bought out or written off.
+A **rename** isn't an event: the new name is added on the Companies screen. A **delisting** changes no shares. The holding stays open until it is sold, bought out or written off, and its price can be typed in.
 
 - The screen shows the effect before saving, and saves only what it has shown. An event can be deleted and added again, but not edited.
 - Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades, and the user records it on the screen.
@@ -107,7 +107,7 @@ A dividend or loyalty bonus is income on the shares that earned it:
 
 - **It goes with the sale, and counts in the year of the sale.** Each sale takes its part the same way as its part of the cost, whatever year the income was paid in.
 - **When it is paid after all shares are gone,** it belongs to the last sale if that was in the same calendar year. Otherwise it counts in the year it is paid, so an earlier year doesn't change.
-- **On shares that are still held,** it waits until they are sold. Current shows it until then (step 17).
+- **On shares that are still held,** it waits until they are sold. Current shows it until then.
 - **This rule is in one place,** `HoldingCalculator`. Transactions keep their own dates, so the rule can be changed without changing any data. The Summary (step 18) shows dividends by the year they are paid.
 
 Example: 10 shares cost £100, earn four dividends of £5 and are sold for £80. The sale profit is −£20, the income is £20 and the total is £0. When only 5 of them are sold, for £40, that sale has a cost of £50, a sale profit of −£10 and an income of £10.
@@ -140,12 +140,19 @@ stateDiagram-v2
 - A year can be locked once it is over, all its sales are approved, and every imported account and file kind is imported past 31 December. A company payment without an event also stops it, because its sale is missing. A locked year keeps its approved sale profit until the user unlocks it; a late import that affects it is flagged.
 - Years are calendar years. Dates are stored, so a UK tax-year view can be added later.
 
+### Current
+
+- Current shows **what is held now**, by company or by account. A holding opens to its buys, dividends, bonuses and company events, with the same columns as History.
+- **Value** is the shares × the last known price × the latest exchange rate. **Unrealised profit** is the value − the cost, **Total** adds the income, and **Percent** is the total ÷ the cost.
+- **A holding without a price** counts in the cost and the income, but not in the value, the profit, the total or the percent. A missing price is never shown as 0.
+
 ### Live prices
 
 - Prices come from an `IPriceProvider`. The first one is **Yahoo Finance**: free and without a key, but unofficial. If it stops working, only this class has to be replaced.
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
 - **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once.
-- Saved prices, and prices that the user types in, come in the next parts of step 17.
+- **The last known price is saved.** It is shown when the provider doesn't answer, and marked as old after a week.
+- **A price can be typed in**, for a fund or a delisted share that the provider doesn't have. It stays until the user changes it.
 
 ## Real data and backups
 
@@ -164,7 +171,7 @@ stateDiagram-v2
 | Company events | List, add, delete, warnings, and the shares held in each account |
 | Sales | Profit per sale and per year; approve, undo, and lock a year |
 | History | Approved sales with their income and charges, grouped by year or by company. Opens down to each buy and dividend. Filters: year, account, company. |
-| Current | Live price, plan to sell, dividends so far, percent and days held |
+| Current | What is held, at the last known price: value, unrealised profit, income, charges and days held. Grouped by company or by account. |
 | Summary | Cash in and out, fees, interest, total return |
 
 History and Current share a `GroupedTable` component built on the free MUI `Table`. The API does all calculations; React only displays them.

@@ -49,19 +49,6 @@ public sealed record HistorySaleResponse(
     int DaysHeld,
     SaleStatus Status,
     HistoryFigures Figures,
-    IReadOnlyList<HistoryLineResponse> Lines);
+    IReadOnlyList<HoldingLineResponse> Lines);
 
-public sealed record HistoryIncomeResponse(string AccountCode, HistoryLineResponse Line);
-
-/// <summary>The quantity, amount and charges of the sold shares only. See <see cref="HoldingLine"/> for the full ones.</summary>
-public sealed record HistoryLineResponse(
-    HoldingLineType Type,
-    DateOnly Date,
-    string SecurityName,
-    decimal? Quantity,
-    decimal? FullQuantity,
-    decimal? UnitPrice,
-    string? PriceCurrency,
-    decimal AmountGbp,
-    decimal? FullAmountGbp,
-    decimal ChargesGbp);
+public sealed record HistoryIncomeResponse(string AccountCode, HoldingLineResponse Line);

@@ -172,6 +172,9 @@ public sealed record Holding(Guid AccountId, Guid SecurityId, decimal Quantity)
 
     public decimal IncomeGbp => Lines.Where(line => line.IsIncome).Sum(line => line.AmountGbp);
 
+    /// <summary>Of the buys. Already included in the cost.</summary>
+    public decimal ChargesGbp => Lines.Sum(line => line.ChargesGbp);
+
     /// <summary>The first day on which more shares had gone than were held. An event or a file is probably missing.</summary>
     public DateOnly? OversoldDate { get; init; }
 

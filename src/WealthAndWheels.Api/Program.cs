@@ -27,6 +27,7 @@ builder.Services.AddScoped<HoldingReader>();
 builder.Services.AddScoped<SaleReader>();
 builder.Services.AddScoped<SaleApprover>();
 builder.Services.AddScoped<SaleYearReader>();
+builder.Services.AddScoped<PriceReader>();
 builder.Services.AddTransient<TickerFinder>();
 builder.Services.AddHttpClient<IPriceProvider, YahooPriceProvider>(client =>
 {
