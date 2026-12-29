@@ -4,6 +4,7 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
 using WealthAndWheels.Api.Features.Trades.SavePrices;
+using WealthAndWheels.Api.Features.Trades.SuggestTickers;
 
 namespace WealthAndWheels.Api.IntegrationTests.Trades;
 
@@ -125,6 +126,18 @@ public sealed class PriceEndpointsTests(TradesApiFixture api) : IClassFixture<Tr
     [InlineData(null, 3, null)]
     public async Task Save_Returns400_WhenTheInputIsInvalid(string? ticker, int? price, string? currency) =>
         (await PutAsync(api.Alex, new { securityId = Guid.NewGuid(), ticker, price, currency })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+    [Fact]
+    public async Task Tickers_AreSuggested()
+    {
+        var (_, id) = await AddHoldingAsync("P9");
+        api.Prices.AddQuote("P9.L", 1, name: "Company P9");
+        api.Prices.Searches["P9"] = ["P9.L"];
+        api.Prices.Searches["Company P9"] = ["P9.L"];
+
+        (await api.Alex.GetFromJsonAsync<List<TickerSuggestion>>($"/api/trades/securities/{id}/tickers", CancellationToken))!
+            .ShouldHaveSingleItem().Ticker.ShouldBe("P9.L");
+    }
 
     [Fact]
     public async Task AnotherUser_CannotSetPrices_OrSeeSuggestions()

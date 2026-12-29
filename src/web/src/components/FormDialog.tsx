@@ -1,6 +1,6 @@
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
+import Dialog, { type DialogProps } from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -15,6 +15,7 @@ interface FormDialogProps {
   isSaving: boolean;
   /** The text on the main button. */
   submitLabel?: string;
+  maxWidth?: DialogProps['maxWidth'];
   /** Called with a function that reads a field by its name. */
   onSubmit: (getValue: (field: string) => string) => void;
   onClose: () => void;
@@ -27,11 +28,12 @@ export function FormDialog({
   error,
   isSaving,
   submitLabel = 'Save',
+  maxWidth = 'xs',
   onSubmit,
   onClose,
 }: FormDialogProps) {
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
+    <Dialog open onClose={onClose} fullWidth maxWidth={maxWidth}>
       <form
         onSubmit={(event) => {
           event.preventDefault();

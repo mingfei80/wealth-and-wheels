@@ -8,10 +8,12 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { CurrentGrouping } from '../../../api/generated/client';
+import { CurrentGrouping, type CurrentHoldingResponse } from '../../../api/generated/client';
 import { useCurrent, type CurrentFilters } from '../api/useCurrent';
+import { useRefreshPrices } from '../api/usePrices';
 import { AccountSelect } from './AccountSelect';
 import { CurrentTable } from './CurrentTable';
+import { PricesDialog, type PricedCompany } from './PricesDialog';
 
 const PAGE_SIZE = 50;
 
@@ -19,11 +21,23 @@ const PAGE_SIZE = 50;
 export function CurrentPage() {
   const [filters, setFilters] = useState<CurrentFilters>({ groupBy: CurrentGrouping.Company });
   const [page, setPage] = useState(0);
+  const [pricing, setPricing] = useState<PricedCompany[] | null>(null);
+  const refresh = useRefreshPrices();
   const { data: current, isError } = useCurrent({
     ...filters,
     page: page + 1,
     pageSize: PAGE_SIZE,
   });
+  // Grouped by account, all holdings fit on one page: the groups are the accounts.
+  const { data: accounts } = useCurrent({
+    groupBy: CurrentGrouping.Account,
+    accountId: filters.accountId,
+    page: 1,
+    pageSize: 100,
+  });
+  const withoutPrice = getCompaniesWithoutPrice(
+    accounts?.groups.items.flatMap((account) => account.holdings) ?? [],
+  );
 
   const changeFilters = (changed: Partial<CurrentFilters>) => {
     setFilters({ ...filters, ...changed });
@@ -65,6 +79,42 @@ export function CurrentPage() {
         </AccountSelect>
       </Stack>
       {isError && <Alert severity="error">Your shares can’t be loaded. Please try again.</Alert>}
+      {refresh.isError && (
+        <Alert
+          severity="warning"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              loading={refresh.isFetching}
+              onClick={() => void refresh.refetch()}
+            >
+              Try again
+            </Button>
+          }
+        >
+          New prices can’t be loaded, so you see the last known ones.
+        </Alert>
+      )}
+      {withoutPrice.length > 0 && (
+        <Alert
+          severity="info"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => {
+                setPricing(withoutPrice);
+              }}
+            >
+              Find prices
+            </Button>
+          }
+        >
+          Companies without a price: {withoutPrice.length}. They count in the cost and the income,
+          but not in the value, the profit, the total and the %.
+        </Alert>
+      )}
       {current && current.warningCount > 0 && (
         <Alert
           severity="warning"
@@ -90,6 +140,24 @@ export function CurrentPage() {
           }}
         />
       )}
+      {pricing && (
+        <PricesDialog
+          companies={pricing}
+          onClose={() => {
+            setPricing(null);
+          }}
+        />
+      )}
     </Stack>
+  );
+}
+
+/** Each company once, also when several accounts hold it. */
+function getCompaniesWithoutPrice(holdings: CurrentHoldingResponse[]): PricedCompany[] {
+  const companies = holdings
+    .filter((holding) => !holding.price)
+    .map((holding) => [holding.securityId, holding] as const);
+  return [...new Map(companies).values()].sort((a, b) =>
+    a.securityName.localeCompare(b.securityName),
   );
 }
