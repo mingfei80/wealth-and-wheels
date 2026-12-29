@@ -1,6 +1,6 @@
 import Typography from '@mui/material/Typography';
 
-// Placeholder: Current and Summary arrive in later steps (docs/roadmap.md).
+// Placeholder: the Summary arrives in a later step (docs/roadmap.md).
 export function TradesPage() {
   return (
     <>

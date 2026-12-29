@@ -8,6 +8,7 @@ import { ExpensesPage } from '../features/expenses/components/ExpensesPage';
 import { AccountsPage } from '../features/trades/components/AccountsPage';
 import { CompaniesPage } from '../features/trades/components/CompaniesPage';
 import { CompanyEventsPage } from '../features/trades/components/CompanyEventsPage';
+import { CurrentPage } from '../features/trades/components/CurrentPage';
 import { HistoryPage } from '../features/trades/components/HistoryPage';
 import { ImportPage } from '../features/trades/components/ImportPage';
 import { SalesPage } from '../features/trades/components/SalesPage';
@@ -28,6 +29,7 @@ export function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
                 <Route path="trades" element={<TradesPage />} />
+                <Route path="trades/current" element={<CurrentPage />} />
                 <Route path="trades/transactions" element={<TransactionsPage />} />
                 <Route path="trades/sales" element={<SalesPage />} />
                 <Route path="trades/history" element={<HistoryPage />} />

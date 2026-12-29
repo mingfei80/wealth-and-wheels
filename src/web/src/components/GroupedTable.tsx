@@ -50,7 +50,10 @@ export function GroupedTable<T>({
   return (
     <TableContainer component={Paper} variant="outlined">
       {/* Headers may wrap, figures never do. */}
-      <Table size="small" sx={{ '& td + td': { whiteSpace: 'nowrap' } }}>
+      <Table
+        size="small"
+        sx={{ '& th, & td + td': { px: 1 }, '& td + td': { whiteSpace: 'nowrap' } }}
+      >
         <TableHead>
           <TableRow>
             <TableCell>{nameLabel}</TableCell>
@@ -76,7 +79,7 @@ export function GroupedTable<T>({
         {rows.length > 0 && (
           <TableFooter>
             <TableRow sx={{ '& td': { fontWeight: 'bold', fontSize: 'body2.fontSize' } }}>
-              <TableCell>{total.name}</TableCell>
+              <TableCell sx={{ px: 1 }}>{total.name}</TableCell>
               <Cells row={total} columns={columns} />
             </TableRow>
           </TableFooter>
@@ -100,7 +103,7 @@ function Line<T>({ row, columns, level }: LineProps<T>) {
   return (
     <>
       <TableRow hover sx={{ bgcolor: level > 0 ? 'action.hover' : undefined }}>
-        <TableCell sx={{ minWidth: 260, pl: 1 + level * 3 }}>
+        <TableCell sx={{ minWidth: 230, pl: 1 + level * 3, pr: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             {getRows ? (
               <IconButton
