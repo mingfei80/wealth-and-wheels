@@ -1,6 +1,9 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.IntegrationTests.Common;
 
@@ -20,6 +23,8 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
 
     /// <summary>A second normal account, to test that users can't reach each other's data.</summary>
     public static readonly TestAccount Robin = new("robin@example.test", "Robin");
+
+    public FakePriceProvider Prices { get; } = new();
 
     public async Task<HttpClient> CreateSignedInClientAsync(TestAccount account)
     {
@@ -42,6 +47,7 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:wealthdb", connectionString);
         builder.UseSetting("Database:AutoMigrate", "true");
+        builder.ConfigureTestServices(services => services.AddSingleton<IPriceProvider>(Prices));
 
         TestAccount[] accounts = [Alex, Sam, Robin];
         for (var i = 0; i < accounts.Length; i++)

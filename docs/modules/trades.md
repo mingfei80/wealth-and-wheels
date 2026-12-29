@@ -144,6 +144,7 @@ stateDiagram-v2
 
 - Prices come from an `IPriceProvider`. The first one is **Yahoo Finance**: free and without a key, but unofficial. If it stops working, only this class has to be replaced.
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
+- **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once.
 - Saved prices, and prices that the user types in, come in the next parts of step 17.
 
 ## Real data and backups
