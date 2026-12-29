@@ -1404,6 +1404,43 @@
         }
       }
     },
+    "/api/trades/securities/{id}/tickers": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "SuggestTickers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TickerSuggestion"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trades/sales/undo-approval": {
       "post": {
         "tags": [
@@ -3200,6 +3237,40 @@
           "Asc",
           "Desc"
         ]
+      },
+      "TickerSuggestion": {
+        "required": [
+          "ticker",
+          "name",
+          "exchange",
+          "price",
+          "currency",
+          "isLikely"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exchange": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "isLikely": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Likely means good enough to be filled in: the name, the currency and the exchange are the expected ones."
       },
       "TransactionResponse": {
         "required": [

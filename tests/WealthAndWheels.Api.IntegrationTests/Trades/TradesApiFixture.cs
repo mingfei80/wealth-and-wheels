@@ -20,6 +20,8 @@ public sealed class TradesApiFixture(SqlServerFixture database) : IAsyncLifetime
 
     public HttpClient Robin { get; private set; } = null!;
 
+    public FakePriceProvider Prices => _factory.Prices;
+
     public async ValueTask InitializeAsync()
     {
         Alex = await _factory.CreateSignedInClientAsync(ApiFactory.Alex);
