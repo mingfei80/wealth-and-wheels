@@ -119,11 +119,9 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
         (await api.Alex.PostAsJsonAsync(
             "/api/trades/transactions", new { accountId, securityId, type, tradeDate, quantity, amountGbp, feesGbp }, CancellationToken)).EnsureSuccessStatusCode();
 
-    private Task SetPriceAsync(Guid securityId, decimal price, string currency = "GBP") =>
-        api.ExecuteSqlAsync($"""
-            INSERT trades.SecurityPrices (Id, UserId, SecurityId, Price, Currency, QuotedAt, CheckedAt, Source)
-            SELECT NEWID(), UserId, Id, {price}, {currency}, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), 'TypedIn' FROM trades.Securities WHERE Id = {securityId}
-            """);
+    private async Task SetPriceAsync(Guid securityId, decimal price, string currency = "GBP") =>
+        (await api.Alex.PutAsJsonAsync("/api/trades/prices", new { prices = new[] { new { securityId, price, currency } } }, CancellationToken))
+            .EnsureSuccessStatusCode();
 
     private async Task<CurrentResponse> GetAsync(string query, HttpClient? client = null) =>
         (await (client ?? api.Alex).GetFromJsonAsync<CurrentResponse>($"/api/trades/current?{query}", CancellationToken))!;

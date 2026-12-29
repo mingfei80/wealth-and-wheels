@@ -150,7 +150,9 @@ stateDiagram-v2
 
 - Prices come from an `IPriceProvider`. The first one is **Yahoo Finance**: free and without a key, but unofficial. If it stops working, only this class has to be replaced.
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
-- **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once.
+- **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once. Saving a ticker also saves the currency its price is in.
+- **A price in another currency than expected is refused.** The same ticker can be another company at the provider.
+- Prices checked in the last 15 minutes aren't asked again.
 - **The last known price is saved.** It is shown when the provider doesn't answer, and marked as old after a week.
 - **A price can be typed in**, for a fund or a delisted share that the provider doesn't have. It stays until the user changes it.
 

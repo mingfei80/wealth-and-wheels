@@ -1483,6 +1483,62 @@
         }
       }
     },
+    "/api/trades/prices/refresh": {
+      "post": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "RefreshPrices",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/trades/prices": {
+      "put": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "SavePrices",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePricesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavePricesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/securities/{id}/tickers": {
       "get": {
         "tags": [
@@ -3308,6 +3364,33 @@
         "additionalProperties": false,
         "description": "One line of a file. Only the message is set when the line can't be read."
       },
+      "PriceChoice": {
+        "required": [
+          "securityId"
+        ],
+        "type": "object",
+        "properties": {
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticker": {
+            "type": "string",
+            "nullable": true
+          },
+          "price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Where the price of a company comes from: a ticker, or a price that the user typed in with its currency."
+      },
       "PriceSource": {
         "enum": [
           "Live",
@@ -3504,6 +3587,38 @@
         },
         "additionalProperties": false,
         "description": "The lock problem says why the year can't be locked yet. Null means it can."
+      },
+      "SavePricesRequest": {
+        "required": [
+          "prices"
+        ],
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceChoice"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SavePricesResponse": {
+        "required": [
+          "unknownTickers"
+        ],
+        "type": "object",
+        "properties": {
+          "unknownTickers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The companies that weren't changed, because the price provider doesn't know their ticker."
+          }
+        },
+        "additionalProperties": false
       },
       "SecurityNameResponse": {
         "required": [
