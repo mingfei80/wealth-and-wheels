@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
 using WealthAndWheels.Api.Features.Trades.GetHistory;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
+using WealthAndWheels.Api.Features.Trades.GetSummary;
 using WealthAndWheels.Api.Features.Trades.Holdings;
 using WealthAndWheels.Api.Features.Trades.Prices;
 
@@ -22,6 +23,17 @@ public sealed class TradeEstimateTests(TradesApiFixture api) : IClassFixture<Tra
         var history = await GetHistoryAsync(accountId);
         (history.Total.HiddenChargesGbp, history.Total.ChargesGbp).ShouldBe((11, 0));
         history.Groups.Items.Single().Sales.Single().Lines.Select(line => line.Estimate!.HiddenChargesGbp).ShouldBe([5, 6]);
+    }
+
+    [Fact]
+    public async Task Summary_HasTheEstimate_InTheYearOfTheTrade()
+    {
+        var (accountId, _) = await AddTradesAsync("T2", "E6", buyDate: "2024-06-03");
+
+        var summary = await api.Alex.GetFromJsonAsync<SummaryResponse>($"/api/trades/summary?accountId={accountId}", CancellationToken);
+
+        // The buy is half sold, but its charge was paid in 2024.
+        summary!.Years.Select(year => (year.Year, year.Figures.HiddenChargesGbp)).ShouldBe([(2025, 6), (2024, 10)]);
     }
 
     [Fact]

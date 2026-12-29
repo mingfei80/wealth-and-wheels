@@ -8,7 +8,7 @@ Replace a hand-kept spreadsheet. Import broker files, match buys with sells, let
 
 - **History:** what was sold, and the profit or loss.
 - **Current:** what is still held, priced live.
-- **Summary:** deposits, withdrawals, fees, interest and total return.
+- **Summary:** what the accounts are worth, deposits, withdrawals, fees, interest and total return.
 
 GBP is the reporting currency. All examples here are made up.
 
@@ -27,6 +27,9 @@ flowchart LR
     E --> C[Current]
     S -->|user approves| H[History, locked]
     L[Live price and FX rate] --> C
+    T -->|cash| U[Summary]
+    S --> U
+    C --> U
 ```
 
 ## Rules
@@ -108,7 +111,7 @@ A dividend or loyalty bonus is income on the shares that earned it:
 - **It goes with the sale, and counts in the year of the sale.** Each sale takes its part the same way as its part of the cost, whatever year the income was paid in.
 - **When it is paid after all shares are gone,** it belongs to the last sale if that was in the same calendar year. Otherwise it counts in the year it is paid, so an earlier year doesn't change.
 - **On shares that are still held,** it waits until they are sold. Current shows it until then.
-- **This rule is in one place,** `HoldingCalculator`. Transactions keep their own dates, so the rule can be changed without changing any data. The Summary (step 18) shows dividends by the year they are paid.
+- **This rule is in one place,** `HoldingCalculator`. Transactions keep their own dates, so the rule can be changed without changing any data. The [Summary](#summary) counts dividends in the year they are paid.
 
 Example: 10 shares cost £100, earn four dividends of £5 and are sold for £80. The sale profit is −£20, the income is £20 and the total is £0. When only 5 of them are sold, for £40, that sale has a cost of £50, a sale profit of −£10 and an income of £10.
 
@@ -157,6 +160,19 @@ stateDiagram-v2
 | Percent | Total ÷ cost | Unrealised profit ÷ cost |
 
 UK shares, accounts and the total stay in pounds there. "≈" marks a cost with an estimated price. A cost stays empty when the price of a buy isn't known in the currency of the shares, for example after a merger with a share in another currency.
+
+### Summary
+
+- Summary shows what the accounts are **worth now**, which is their shares and their cash, and their **total return**. It shows all accounts or one of them.
+- **Total return** is everything the accounts earned: sale profit, unrealised profit, dividends, bonuses, interest and account fees (with taxes). It is always the worth now + taken out − paid in. **Percent** is the total return ÷ everything that was paid in.
+- **Each amount counts in the year of its own date.** So a dividend counts in the year it is paid here, and in the year its shares are sold on History. Don't add the two together. The unrealised profit is only known for today, so it has its own line.
+- **All sales count, approved or not,** because their money is already in the account.
+- **Cash isn't stored.** It is the sum of all transactions of an account, so it should be the same as the cash the broker shows.
+- **Shares without a price** count at what they cost. The screen says how many companies that are.
+- **Charges** count in the year of the trade. They are for information, as on History.
+- A company payment without an event is in the cash, but not in the return until the event is added. The screen shows a warning.
+
+Example: £2,000 is paid in and £100 is taken out. The accounts are now worth £2,300, so the total return is £2,300 + £100 − £2,000 = £400, which is 20%.
 
 ### Live prices
 

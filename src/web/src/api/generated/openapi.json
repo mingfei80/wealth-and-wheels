@@ -1285,6 +1285,36 @@
         }
       }
     },
+    "/api/trades/summary": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetSummary",
+        "parameters": [
+          {
+            "name": "AccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/securities/{id}/join": {
       "post": {
         "tags": [
@@ -1745,6 +1775,51 @@
   },
   "components": {
     "schemas": {
+      "AccountFigures": {
+        "required": [
+          "sharesGbp",
+          "cashGbp",
+          "worthGbp",
+          "paidInGbp",
+          "takenOutGbp",
+          "returnGbp",
+          "returnPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "sharesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "cashGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "worthGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "paidInGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "takenOutGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "returnGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "returnPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The worth is the shares and the cash. The return is everything the account earned: the total of its years and the unrealised\nprofit. So the worth is what was paid in, plus what was taken out (a negative amount), plus the return. The percent compares\nthe return with everything that was paid in, and is null when that is nothing."
+      },
       "AccountResponse": {
         "required": [
           "id",
@@ -1777,6 +1852,26 @@
             "type": "string",
             "format": "date",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountSummaryResponse": {
+        "required": [
+          "code",
+          "name",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/AccountFigures"
           }
         },
         "additionalProperties": false
@@ -3917,6 +4012,57 @@
           "Desc"
         ]
       },
+      "SummaryResponse": {
+        "required": [
+          "total",
+          "accounts",
+          "yearsTotal",
+          "years",
+          "unrealisedGbp",
+          "unpricedCount",
+          "warningCount"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "$ref": "#/components/schemas/AccountFigures"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountSummaryResponse"
+            },
+            "description": "In order of code."
+          },
+          "yearsTotal": {
+            "$ref": "#/components/schemas/YearFigures"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearSummaryResponse"
+            },
+            "description": "Newest first."
+          },
+          "unrealisedGbp": {
+            "type": "number",
+            "description": "The profit on the shares that are still held. It is only known for today, so it has no year.",
+            "format": "double"
+          },
+          "unpricedCount": {
+            "type": "integer",
+            "description": "Companies without a price. Their shares count at what they cost.",
+            "format": "int32"
+          },
+          "warningCount": {
+            "type": "integer",
+            "description": "Holdings with a warning on the Company events screen, so the figures may be wrong.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "What the accounts are worth, and where the return came from. There are only a few accounts and years, so no pages."
+      },
       "TickerSuggestion": {
         "required": [
           "ticker",
@@ -4149,6 +4295,82 @@
           },
           "name": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "YearFigures": {
+        "required": [
+          "paidInGbp",
+          "takenOutGbp",
+          "saleProfitGbp",
+          "dividendsGbp",
+          "bonusesGbp",
+          "interestGbp",
+          "accountFeesGbp",
+          "totalGbp",
+          "chargesGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "paidInGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "takenOutGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "saleProfitGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "dividendsGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "bonusesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "interestGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "accountFeesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "chargesGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "hiddenChargesGbp": {
+            "type": "number",
+            "description": "An estimate of the currency charges inside exchange rates. Not in the charges, but the profits include it.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Money that left the account is negative. The total is the sale profit, dividends, bonuses, interest and account fees (with\ntaxes). The charges are those of the trades, for information: the sale profit and the unrealised profit include them."
+      },
+      "YearSummaryResponse": {
+        "required": [
+          "year",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/YearFigures"
           }
         },
         "additionalProperties": false
