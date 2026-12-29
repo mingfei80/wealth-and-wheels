@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Partly built** (steps 08 to 15). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
+> **Partly built** (steps 08 to 17). Each table is added by the PR that first needs it, so details may change. Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -18,7 +18,7 @@ erDiagram
     Securities ||--o{ SecurityAliases : "is known as"
     Securities |o--o{ AccountTransactions : "is traded in"
     Securities ||--o{ CompanyEvents : "has"
-    Securities ||--o{ SecurityPrices : "has"
+    Securities ||--o| SecurityPrices : "has"
     Securities |o--o{ CompanyEvents : "replaces the old one in"
     AccountTransactions |o--o| CompanyEvents : "pays for"
     Accounts ||--o{ ApprovedSales : "has"
@@ -125,6 +125,7 @@ erDiagram
         decimal Price
         string Currency
         datetimeoffset QuotedAt
+        datetimeoffset CheckedAt
         string Source
     }
     FxRates {
@@ -147,7 +148,8 @@ erDiagram
 | `CompanyEvents` | Splits, mergers, buyouts and write-offs | 14b |
 | `ApprovedSales` | The saved result of a sale the user approved | 15 |
 | `YearLocks` | A year that can't be changed | 15 |
-| `SecurityPrices`, `FxRates` | Last known and typed-in prices, and daily exchange rates | 17 |
+| `SecurityPrices` | The last known price of a company, live or typed in. A new one replaces it. | 17 |
+| `FxRates` | Exchange rates: the latest one, and those of the days of foreign trades | 17 |
 | `SellPlans` | The user's target sell price | 17 |
 
 ## Rules
@@ -171,6 +173,7 @@ erDiagram
 | `ApprovedSales (AccountTransactionId)` and `(CompanyEventId, AccountId)`, where not null | A sale is approved once. A write-off is one sale in each account. |
 | `YearLocks (UserId, Year)` | A year is locked once |
 | `FxRates (Currency, RateDate)` | One rate per currency per day |
+| `SecurityPrices (SecurityId)` | One price per company |
 | `SellPlans (AccountId, SecurityId)` | One target per holding |
 
 `AccountTransactions` has a normal, **non-unique** index on `(AccountId, SourceReference)` and on `(AccountId, RowHash)`. Two genuine rows can be identical, so the import counts repeats instead of the database rejecting them.

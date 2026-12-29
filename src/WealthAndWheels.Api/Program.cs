@@ -7,6 +7,7 @@ using WealthAndWheels.Api.Features.Trades.ApproveSales;
 using WealthAndWheels.Api.Features.Trades.GetSaleYears;
 using WealthAndWheels.Api.Features.Trades.Holdings;
 using WealthAndWheels.Api.Features.Trades.Importing;
+using WealthAndWheels.Api.Features.Trades.Prices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,12 @@ builder.Services.AddScoped<HoldingReader>();
 builder.Services.AddScoped<SaleReader>();
 builder.Services.AddScoped<SaleApprover>();
 builder.Services.AddScoped<SaleYearReader>();
+builder.Services.AddHttpClient<IPriceProvider, YahooPriceProvider>(client =>
+{
+    client.BaseAddress = YahooPriceProvider.BaseAddress;
+    // Yahoo refuses a request without one.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("price-client/1.0");
+});
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();

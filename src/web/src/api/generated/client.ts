@@ -1098,6 +1098,79 @@ export class TradesClient {
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
      * @param groupBy (optional) 
+     * @param accountId (optional) 
+     * @return OK
+     */
+    getCurrent(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, groupBy?: CurrentGrouping | undefined, accountId?: string | undefined, signal?: AbortSignal): Promise<CurrentResponse> {
+        let url_ = this.baseUrl + "/api/trades/current?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (groupBy === null)
+            throw new globalThis.Error("The parameter 'groupBy' cannot be null.");
+        else if (groupBy !== undefined)
+            url_ += "GroupBy=" + encodeURIComponent("" + groupBy) + "&";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetCurrent(_response);
+        });
+    }
+
+    protected processGetCurrent(response: Response): Promise<CurrentResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as CurrentResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CurrentResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @param groupBy (optional) 
      * @param year (optional) 
      * @param accountId (optional) 
      * @param securityId (optional) 
@@ -1623,6 +1696,183 @@ export class TradesClient {
     /**
      * @return No Content
      */
+    refreshPrices(signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/prices/refresh";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRefreshPrices(_response);
+        });
+    }
+
+    protected processRefreshPrices(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    savePrices(body: SavePricesRequest, signal?: AbortSignal): Promise<SavePricesResponse> {
+        let url_ = this.baseUrl + "/api/trades/prices";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSavePrices(_response);
+        });
+    }
+
+    protected processSavePrices(response: Response): Promise<SavePricesResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as SavePricesResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SavePricesResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    saveSellPlan(body: SaveSellPlanRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/sell-plans";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSaveSellPlan(_response);
+        });
+    }
+
+    protected processSaveSellPlan(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    suggestTickers(id: string, signal?: AbortSignal): Promise<TickerSuggestion[]> {
+        let url_ = this.baseUrl + "/api/trades/securities/{id}/tickers";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSuggestTickers(_response);
+        });
+    }
+
+    protected processSuggestTickers(response: Response): Promise<TickerSuggestion[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as TickerSuggestion[];
+            return result200;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<TickerSuggestion[]>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     undoSaleApproval(body: SaleKey, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/trades/sales/undo-approval";
         url_ = url_.replace(/[?&]$/, "");
@@ -1893,6 +2143,72 @@ export interface CreateTransactionRequest {
     note?: string | undefined;
 }
 
+/** The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are null without a price, and then they only count the holdings that have one. The plan figures are the total when the shares are sold at the planned price. The charges are for information: the cost includes them. */
+export interface CurrentFigures {
+    holdingCount: number;
+    unpricedCount: number;
+    costGbp: number;
+    chargesGbp: number;
+    incomeGbp: number;
+    valueGbp: number | undefined;
+    profitGbp: number | undefined;
+    totalGbp: number | undefined;
+    totalPercent: number | undefined;
+    planTotalGbp: number | undefined;
+    planPercent: number | undefined;
+    /** An estimate of the currency charges inside exchange rates. Not in the charges, but the cost includes it. */
+    hiddenChargesGbp?: number;
+}
+
+export enum CurrentGrouping {
+    Company = "Company",
+    Account = "Account",
+}
+
+export interface CurrentGroupResponse {
+    /** The ID of the company or the account. */
+    key: string;
+    /** The name of the company, or the code and name of the account. */
+    name: string;
+    figures: CurrentFigures;
+    /** In order of company and account. */
+    holdings: CurrentHoldingResponse[];
+}
+
+/** The shares of one company in one account. */
+export interface CurrentHoldingResponse {
+    accountId: string;
+    accountCode: string;
+    securityId: string;
+    securityName: string;
+    ticker: string | undefined;
+    quoteCurrency: string;
+    quantity: number;
+    openedDate: string;
+    daysHeld: number;
+    price: CurrentPriceResponse | undefined;
+    plan: SellPlanResponse | undefined;
+    figures: CurrentFigures;
+    lines: HoldingLineResponse[];
+}
+
+/** Old means that the price is more than a week old. */
+export interface CurrentPriceResponse {
+    price: number;
+    currency: string;
+    quotedAt: string;
+    source: PriceSource;
+    isOld: boolean;
+}
+
+/** One page of groups, and the total of all pages. */
+export interface CurrentResponse {
+    groups: PagedListOfCurrentGroupResponse;
+    total: CurrentFigures;
+    /** Holdings with a warning on the Company events screen, so their figures may be wrong. */
+    warningCount: number;
+}
+
 /** A price as the user reads it, for example 150 pence. */
 export interface EnteredPrice {
     amount: number;
@@ -1924,6 +2240,8 @@ export interface HistoryFigures {
     incomeGbp: number;
     totalGbp: number;
     totalPercent: number | undefined;
+    /** An estimate of the currency charges inside exchange rates. Not in the charges, but the cost and the proceeds include it. */
+    hiddenChargesGbp?: number;
 }
 
 export enum HistoryGrouping {
@@ -1945,21 +2263,7 @@ export interface HistoryGroupResponse {
 
 export interface HistoryIncomeResponse {
     accountCode: string;
-    line: HistoryLineResponse;
-}
-
-/** The quantity, amount and charges of the sold shares only. See HoldingLine for the full ones. */
-export interface HistoryLineResponse {
-    type: HoldingLineType;
-    date: string;
-    securityName: string;
-    quantity: number | undefined;
-    fullQuantity: number | undefined;
-    unitPrice: number | undefined;
-    priceCurrency: string | undefined;
-    amountGbp: number;
-    fullAmountGbp: number | undefined;
-    chargesGbp: number;
+    line: HoldingLineResponse;
 }
 
 /** One page of groups, and the total of all pages. The last two say what isn't in any figure yet. */
@@ -1983,7 +2287,7 @@ export interface HistorySaleResponse {
     daysHeld: number;
     status: SaleStatus;
     figures: HistoryFigures;
-    lines: HistoryLineResponse[];
+    lines: HoldingLineResponse[];
 }
 
 /** The shares held today, before and after the event is saved. */
@@ -1992,6 +2296,21 @@ export interface HoldingChangeResponse {
     securityName: string;
     quantityBefore: number;
     quantityAfter: number;
+}
+
+/** What the web app shows of a HoldingLine. The full quantity and amount are of all shares, before a part was sold. */
+export interface HoldingLineResponse {
+    type: HoldingLineType;
+    date: string;
+    securityName: string;
+    quantity: number | undefined;
+    fullQuantity: number | undefined;
+    unitPrice: number | undefined;
+    priceCurrency: string | undefined;
+    amountGbp: number;
+    fullAmountGbp: number | undefined;
+    chargesGbp: number;
+    estimate: TradeEstimate | undefined;
 }
 
 export enum HoldingLineType {
@@ -2102,6 +2421,13 @@ export interface PagedListOfCompanyEventResponse {
     totalCount: number;
 }
 
+export interface PagedListOfCurrentGroupResponse {
+    items: CurrentGroupResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfHistoryGroupResponse {
     items: HistoryGroupResponse[];
     page: number;
@@ -2163,6 +2489,19 @@ export interface PreviewRowResponse {
     amountGbp: number | undefined;
 }
 
+/** Where the price of a company comes from: a ticker, or a price that the user typed in with its currency. */
+export interface PriceChoice {
+    securityId: string;
+    ticker?: string | undefined;
+    price?: number | undefined;
+    currency?: string | undefined;
+}
+
+export enum PriceSource {
+    Live = "Live",
+    TypedIn = "TypedIn",
+}
+
 export enum PriceUnit {
     Pounds = "Pounds",
     Pence = "Pence",
@@ -2221,6 +2560,23 @@ export interface SaleYearResponse {
     lockProblem: string | undefined;
 }
 
+export interface SavePricesRequest {
+    prices: PriceChoice[];
+}
+
+export interface SavePricesResponse {
+    /** The companies that weren't changed, because the price provider doesn't know their ticker. */
+    unknownTickers: string[];
+}
+
+/** Without a target price, the plan is removed. */
+export interface SaveSellPlanRequest {
+    accountId: string;
+    securityId: string;
+    currency: string;
+    targetPrice?: number | undefined;
+}
+
 /** The broker that uses the name, or null when the user added it. */
 export interface SecurityNameResponse {
     id: string;
@@ -2238,9 +2594,34 @@ export interface SecurityResponse {
     otherNames: SecurityNameResponse[];
 }
 
+export interface SellPlanResponse {
+    targetPrice: number;
+    currency: string;
+}
+
 export enum SortDirection {
     Asc = "Asc",
     Desc = "Desc",
+}
+
+/** Likely means good enough to be filled in: the name, the currency and the exchange are the expected ones. */
+export interface TickerSuggestion {
+    ticker: string;
+    name: string;
+    exchange: string;
+    price: number;
+    currency: string;
+    isLikely: boolean;
+}
+
+export interface TradeEstimate {
+    /** The currency charge inside the broker's exchange rate. */
+    hiddenChargesGbp?: number;
+    /** The price in the share's own currency, when the broker only gives pounds. */
+    foreignPrice?: number | undefined;
+    foreignCurrency?: string | undefined;
+    /** False when the user typed the price in. */
+    isPriceEstimated?: boolean;
 }
 
 export interface TransactionResponse {

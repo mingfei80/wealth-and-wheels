@@ -528,6 +528,35 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.FxRate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateOnly>("RateDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("RateToGbp")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Currency", "RateDate")
+                        .IsUnique();
+
+                    b.ToTable("FxRates", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_FxRates_RateIsPositive", "[RateToGbp] > 0");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.ImportBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -646,6 +675,53 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("SecurityAliases", "trades");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityPrice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)");
+
+                    b.Property<DateTimeOffset>("QuotedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SecurityPrices", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_SecurityPrices_PriceIsPositive", "[Price] > 0");
+                        });
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.YearLock", b =>
@@ -825,6 +901,15 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
                         .WithMany("Aliases")
                         .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityPrice", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", null)
+                        .WithOne()
+                        .HasForeignKey("WealthAndWheels.Api.Features.Trades.Entities.SecurityPrice", "SecurityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
