@@ -4,11 +4,11 @@ A small, self-hosted household finance app with one login per household member. 
 
 | Module | What it does | Status |
 |---|---|---|
-| **Trades** | Buy/sell history with realized P/L. Open positions are priced live for unrealized P/L, reported in GBP with the native currency alongside. | Mostly built |
+| **Trades** | Buy/sell history with realized P/L. Open positions are priced live for unrealized P/L, reported in GBP with the native currency alongside. A summary shows what each account is worth and its total return. | Built |
 | **Expenses** | Imports credit-card, gift-card and other statements (CSV), categorises the spending and reports it by year. | Planned |
 | **Vehicles** | Maintenance and service history. | Later |
 
-> **Status:** signing in and most of the Trades module work. The rest arrives one small PR at a time; see [docs/roadmap.md](docs/roadmap.md).
+> **Status:** signing in and the Trades module work. The rest arrives one small PR at a time; see [docs/roadmap.md](docs/roadmap.md).
 
 ## Tech stack
 
