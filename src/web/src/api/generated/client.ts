@@ -1779,6 +1779,54 @@ export class TradesClient {
     }
 
     /**
+     * @return No Content
+     */
+    saveSellPlan(body: SaveSellPlanRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/sell-plans";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSaveSellPlan(_response);
+        });
+    }
+
+    protected processSaveSellPlan(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * @return OK
      */
     suggestTickers(id: string, signal?: AbortSignal): Promise<TickerSuggestion[]> {
@@ -2095,7 +2143,7 @@ export interface CreateTransactionRequest {
     note?: string | undefined;
 }
 
-/** The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are null without a price, and then they only count the holdings that have one. The charges are for information: the cost includes them. */
+/** The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are null without a price, and then they only count the holdings that have one. The plan figures are the total when the shares are sold at the planned price. The charges are for information: the cost includes them. */
 export interface CurrentFigures {
     holdingCount: number;
     unpricedCount: number;
@@ -2106,6 +2154,8 @@ export interface CurrentFigures {
     profitGbp: number | undefined;
     totalGbp: number | undefined;
     totalPercent: number | undefined;
+    planTotalGbp: number | undefined;
+    planPercent: number | undefined;
 }
 
 export enum CurrentGrouping {
@@ -2135,6 +2185,7 @@ export interface CurrentHoldingResponse {
     openedDate: string;
     daysHeld: number;
     price: CurrentPriceResponse | undefined;
+    plan: SellPlanResponse | undefined;
     figures: CurrentFigures;
     lines: HoldingLineResponse[];
 }
@@ -2513,6 +2564,14 @@ export interface SavePricesResponse {
     unknownTickers: string[];
 }
 
+/** Without a target price, the plan is removed. */
+export interface SaveSellPlanRequest {
+    accountId: string;
+    securityId: string;
+    currency: string;
+    targetPrice?: number | undefined;
+}
+
 /** The broker that uses the name, or null when the user added it. */
 export interface SecurityNameResponse {
     id: string;
@@ -2528,6 +2587,11 @@ export interface SecurityResponse {
     quoteCurrency: string;
     transactionCount: number;
     otherNames: SecurityNameResponse[];
+}
+
+export interface SellPlanResponse {
+    targetPrice: number;
+    currency: string;
 }
 
 export enum SortDirection {

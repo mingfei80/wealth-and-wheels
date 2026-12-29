@@ -7,8 +7,8 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 namespace WealthAndWheels.Api.Features.Trades.JoinSecurity;
 
 /// <summary>
-/// Joins two companies that are really one. The transactions, names and events move to the company that is kept, and the
-/// other one is removed. Everything is saved together, or nothing is.
+/// Joins two companies that are really one. The transactions, names, events and sell plans move to the company that is kept,
+/// and the other one is removed. Everything is saved together, or nothing is.
 /// </summary>
 public sealed class JoinSecurityEndpoint : IEndpoint
 {
@@ -71,12 +71,16 @@ public sealed class JoinSecurityEndpoint : IEndpoint
             dbContext.Add(new SecurityAlias { SecurityId = kept.Id, Name = removed.Name });
         }
 
-        // One price for the company. That of the kept company wins.
+        // One price for the company, and one plan in each account. Those of the kept company win.
         var prices = await dbContext.Set<SecurityPrice>()
             .Where(price => price.SecurityId == id || price.SecurityId == kept.Id).ToListAsync(cancellationToken);
+        var plans = await dbContext.Set<SellPlan>()
+            .Where(plan => plan.SecurityId == id || plan.SecurityId == kept.Id).ToListAsync(cancellationToken);
         var extraPrices = prices.Where(price => price.SecurityId == id && prices.Count > 1).ToList();
-        dbContext.RemoveRange(extraPrices);
+        var extraPlans = plans.Where(plan => plan.SecurityId == id && plans.Count(other => other.AccountId == plan.AccountId) > 1).ToList();
+        dbContext.RemoveRange([.. extraPrices, .. extraPlans]);
         prices.Except(extraPrices).ToList().ForEach(price => price.SecurityId = kept.Id);
+        plans.Except(extraPlans).ToList().ForEach(plan => plan.SecurityId = kept.Id);
 
         kept.Isin ??= removed.Isin;
         kept.Ticker ??= removed.Ticker;

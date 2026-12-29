@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tradesClient } from '../../../api/apiClient';
-import type { CurrentGrouping } from '../../../api/generated/client';
+import type { CurrentGrouping, SaveSellPlanRequest } from '../../../api/generated/client';
 
 export interface CurrentFilters {
   groupBy: CurrentGrouping;
@@ -28,5 +28,15 @@ export function useCurrent(query: CurrentQuery) {
         signal,
       ),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Saves the price at which the user would sell a holding, or removes it when there is no target price. */
+export function useSaveSellPlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: SaveSellPlanRequest) => tradesClient.saveSellPlan(request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['trades', 'current'] }),
   });
 }

@@ -112,7 +112,8 @@ public sealed class PriceUpdater(AppDbContext dbContext, HoldingReader holdingRe
 
     private async Task UpdateRatesAsync(IEnumerable<SecurityPrice> prices, bool isNeeded, CancellationToken cancellationToken)
     {
-        var currencies = prices.Select(item => item.Currency).Where(item => item != "GBP").ToHashSet();
+        var planned = await dbContext.Set<SellPlan>().Select(item => item.Currency).Distinct().ToListAsync(cancellationToken);
+        var currencies = prices.Select(item => item.Currency).Concat(planned).Where(item => item != "GBP").ToHashSet();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var known = await dbContext.Set<FxRate>().Where(item => item.RateDate == today).Select(item => item.Currency).ToListAsync(cancellationToken);
         if (currencies.Count == 0 || (!isNeeded && currencies.IsSubsetOf(known)))

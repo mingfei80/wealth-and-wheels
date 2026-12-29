@@ -1539,6 +1539,42 @@
         }
       }
     },
+    "/api/trades/sell-plans": {
+      "put": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "SaveSellPlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSellPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/securities/{id}/tickers": {
       "get": {
         "tags": [
@@ -2159,7 +2195,9 @@
           "valueGbp",
           "profitGbp",
           "totalGbp",
-          "totalPercent"
+          "totalPercent",
+          "planTotalGbp",
+          "planPercent"
         ],
         "type": "object",
         "properties": {
@@ -2202,10 +2240,20 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "planTotalGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "planPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are\nnull without a price, and then they only count the holdings that have one.\nThe charges are for information: the cost includes them."
+        "description": "The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are\nnull without a price, and then they only count the holdings that have one. The plan figures are the total when the shares are\nsold at the planned price. The charges are for information: the cost includes them."
       },
       "CurrentGrouping": {
         "enum": [
@@ -2255,6 +2303,7 @@
           "openedDate",
           "daysHeld",
           "price",
+          "plan",
           "figures",
           "lines"
         ],
@@ -2303,6 +2352,19 @@
               },
               {
                 "$ref": "#/components/schemas/CurrentPriceResponse"
+              }
+            ]
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SellPlanResponse"
               }
             ]
           },
@@ -3620,6 +3682,34 @@
         },
         "additionalProperties": false
       },
+      "SaveSellPlanRequest": {
+        "required": [
+          "accountId",
+          "securityId",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "targetPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Without a target price, the plan is removed."
+      },
       "SecurityNameResponse": {
         "required": [
           "id",
@@ -3682,6 +3772,23 @@
             "items": {
               "$ref": "#/components/schemas/SecurityNameResponse"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SellPlanResponse": {
+        "required": [
+          "targetPrice",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "targetPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
           }
         },
         "additionalProperties": false

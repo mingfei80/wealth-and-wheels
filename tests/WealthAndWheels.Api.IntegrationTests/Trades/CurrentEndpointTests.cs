@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
@@ -11,16 +12,16 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Holding_ShowsItsValue_AndIncome()
+    public async Task Holding_ShowsItsValue_IncomeAndPlan()
     {
         var example = await AddExampleAsync("C1");
 
         var current = await GetAsync($"accountId={example.AccountId}");
 
-        // Alder: 6 of 10 shares are left. They cost 600, earned 12 and are worth 6 x 150.
+        // Alder: 6 of 10 shares are left. They cost 600, earned 12 and are worth 6 x 150. The plan is 6 x 200.
         var alder = current.Groups.Items.Single(group => group.Name == "Alder C1").Holdings.ShouldHaveSingleItem();
-        alder.Figures.ShouldBe(new CurrentFigures(1, 0, 600, 6, 12, 900, 300, 312, 52));
-        (alder.Quantity, alder.OpenedDate).ShouldBe((6, new DateOnly(2025, 1, 2)));
+        alder.Figures.ShouldBe(new CurrentFigures(1, 0, 600, 6, 12, 900, 300, 312, 52, 612, 102));
+        (alder.Quantity, alder.OpenedDate, alder.Plan).ShouldBe((6, new DateOnly(2025, 1, 2), new SellPlanResponse(200, "GBP")));
         alder.DaysHeld.ShouldBe(DateOnly.FromDateTime(DateTime.UtcNow).DayNumber - new DateOnly(2025, 1, 2).DayNumber);
         alder.Lines.Select(line => (line.Type, line.Quantity, line.AmountGbp, line.FullAmountGbp)).ShouldBe(
             [(HoldingLineType.Buy, 6, 600, 1000), (HoldingLineType.Dividend, null, 12, 20)]);
@@ -35,8 +36,8 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
 
         // Beech has no price: it cost 500 and earned 5.
         current.Groups.Items.Single(group => group.Name == "Beech C2").Figures
-            .ShouldBe(new CurrentFigures(1, 1, 500, 0, 5, null, null, null, null));
-        current.Total.ShouldBe(new CurrentFigures(2, 1, 1100, 6, 17, 900, 300, 312, 52));
+            .ShouldBe(new CurrentFigures(1, 1, 500, 0, 5, null, null, null, null, null, null));
+        current.Total.ShouldBe(new CurrentFigures(2, 1, 1100, 6, 17, 900, 300, 312, 52, 612, 102));
     }
 
     [Fact]
@@ -85,16 +86,58 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
     }
 
     [Fact]
-    public async Task AnotherUser_SeesNothing()
+    public async Task Plan_CanBeChangedAndRemoved()
+    {
+        var example = await AddExampleAsync("C7");
+
+        await PlanAsync(api.Alex, example.AccountId, example.AlderId, 150);
+        (await GetAlderAsync()).Plan.ShouldBe(new SellPlanResponse(150, "GBP"));
+
+        await PlanAsync(api.Alex, example.AccountId, example.AlderId, null);
+        (await GetAlderAsync()).Plan.ShouldBeNull();
+        (await PlanAsync(api.Alex, example.AccountId, example.AlderId, 0)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        async Task<CurrentHoldingResponse> GetAlderAsync() =>
+            (await GetAsync($"accountId={example.AccountId}")).Groups.Items.Single(group => group.Name == "Alder C7").Holdings.Single();
+    }
+
+    [Fact]
+    public async Task Join_KeepsOnePrice_AndOnePlanInEachAccount()
+    {
+        var example = await AddExampleAsync("C8");
+        var otherId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T9", "C9");
+        var copyId = await AddCompanyAsync("Alder copy C8");
+        await AddAsync(otherId, copyId, "Buy", "2025-03-01", 2, 280);
+        await SetPriceAsync(copyId, 1);
+        await PlanAsync(api.Alex, example.AccountId, copyId, 1);
+        await PlanAsync(api.Alex, otherId, copyId, 300);
+
+        (await api.Alex.PostAsJsonAsync($"/api/trades/securities/{copyId}/join", new { intoSecurityId = example.AlderId }, CancellationToken))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await GetAsync("pageSize=100")).Groups.Items.Single(group => group.Name == "Alder C8").Holdings
+            .Select(holding => (holding.AccountCode, holding.Price!.Price, holding.Plan!.TargetPrice)).ShouldBe([("C8", 150, 200), ("C9", 150, 300)]);
+
+        // Beech has no price, so it gets the one of its copy.
+        var beechCopyId = await AddCompanyAsync("Beech copy C8");
+        await SetPriceAsync(beechCopyId, 60);
+        (await api.Alex.PostAsJsonAsync($"/api/trades/securities/{beechCopyId}/join", new { intoSecurityId = example.BeechId }, CancellationToken))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await GetAsync($"accountId={example.AccountId}")).Total.UnpricedCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task AnotherUser_SeesNothing_AndCannotPlan()
     {
         var example = await AddExampleAsync("C10");
 
         var current = await GetAsync($"accountId={example.AccountId}", api.Robin);
 
         (current.Groups.TotalCount, current.Total.CostGbp).ShouldBe((0, 0));
+        (await PlanAsync(api.Robin, example.AccountId, example.AlderId, 1)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    /// <summary>Alder has a price, and 4 of its 10 shares are sold. Beech has no price.</summary>
+    /// <summary>Alder has a price and a plan, and 4 of its 10 shares are sold. Beech has no price.</summary>
     private async Task<(Guid AccountId, Guid AlderId, Guid BeechId)> AddExampleAsync(string accountCode)
     {
         var accountId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T9", accountCode);
@@ -106,6 +149,7 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
         await AddAsync(accountId, beechId, "Buy", "2025-01-02", 10, 500);
         await AddAsync(accountId, beechId, "Dividend", "2025-02-01", null, 5);
         await SetPriceAsync(alderId, 150);
+        (await PlanAsync(api.Alex, accountId, alderId, 200)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         return (accountId, alderId, beechId);
     }
 
@@ -122,6 +166,9 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
     private async Task SetPriceAsync(Guid securityId, decimal price, string currency = "GBP") =>
         (await api.Alex.PutAsJsonAsync("/api/trades/prices", new { prices = new[] { new { securityId, price, currency } } }, CancellationToken))
             .EnsureSuccessStatusCode();
+
+    private static Task<HttpResponseMessage> PlanAsync(HttpClient client, Guid accountId, Guid securityId, int? targetPrice) =>
+        client.PutAsJsonAsync("/api/trades/sell-plans", new { accountId, securityId, targetPrice, currency = "GBP" }, CancellationToken);
 
     private async Task<CurrentResponse> GetAsync(string query, HttpClient? client = null) =>
         (await (client ?? api.Alex).GetFromJsonAsync<CurrentResponse>($"/api/trades/current?{query}", CancellationToken))!;

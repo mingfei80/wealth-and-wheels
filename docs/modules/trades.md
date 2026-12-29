@@ -97,7 +97,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 - Matching is **per account**. A combined view per company is for reading only.
 - **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Days held count from the first buy since the holding was last empty. Later buys change it only for the shares still held.
 - **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates come with the last part of step 17.
-- **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. A target sell price ("plan to sell") comes in a later part of step 17.
+- **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the total at that price.
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
 
@@ -145,6 +145,7 @@ stateDiagram-v2
 - Current shows **what is held now**, by company or by account. A holding opens to its buys, dividends, bonuses and company events, with the same columns as History.
 - **Value** is the shares × the last known price × the latest exchange rate. **Unrealised profit** is the value − the cost, **Total** adds the income, and **Percent** is the total ÷ the cost.
 - **A holding without a price** counts in the cost and the income, but not in the value, the profit, the total or the percent. The screen says how many there are. A missing price is never shown as 0.
+- **Plan to sell:** one target price for a holding in an account. Current shows the total at that price, before selling charges.
 
 ### Live prices
 
@@ -173,7 +174,7 @@ stateDiagram-v2
 | Company events | List, add, delete, warnings, and the shares held in each account |
 | Sales | Profit per sale and per year; approve, undo, and lock a year |
 | History | Approved sales with their income and charges, grouped by year or by company. Opens down to each buy and dividend. Filters: year, account, company. |
-| Current | What is held, at the last known price: value, unrealised profit, income, charges and days held. Grouped by company or by account. |
+| Current | What is held, at the last known price: value, unrealised profit, income, charges, plan to sell and days held. Grouped by company or by account. |
 | Summary | Cash in and out, fees, interest, total return |
 
 History and Current share a `GroupedTable` component built on the free MUI `Table`. The API does all calculations; React only displays them.
