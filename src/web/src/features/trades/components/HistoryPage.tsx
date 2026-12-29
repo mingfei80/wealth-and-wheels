@@ -115,7 +115,14 @@ export function HistoryPage() {
         </Alert>
       )}
       {history && history.heldIncomeGbp !== 0 && (
-        <Alert severity="info">
+        <Alert
+          severity="info"
+          action={
+            <Button component={Link} to="/trades/current" color="inherit" size="small">
+              Go to Current
+            </Button>
+          }
+        >
           Not included, because it counts when you sell the shares:{' '}
           {formatMoney(history.heldIncomeGbp, 'GBP')} of dividends and bonuses on shares you still
           hold.

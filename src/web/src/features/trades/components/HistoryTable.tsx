@@ -1,12 +1,10 @@
 import Chip from '@mui/material/Chip';
 import {
   HistoryGrouping,
-  HoldingLineType,
   SaleStatus,
   type HistoryFigures,
   type HistoryGroupResponse,
   type HistoryIncomeResponse,
-  type HoldingLineResponse,
   type HistoryResponse,
   type HistorySaleResponse,
 } from '../../../api/generated/client';
@@ -17,9 +15,10 @@ import {
   formatDate,
   formatMoney,
   formatPercent,
-  formatPrice,
   formatShares,
+  joinTexts,
 } from '../../../lib/format';
+import { getLineName, toLineRow } from './holdingLines';
 import { SALE_STATUSES } from './saleStatuses';
 
 /** A single buy or dividend has only some of the figures. */
@@ -41,18 +40,6 @@ const COLUMNS: TableColumn<HistoryCells>[] = [
   { label: 'Total', isNumber: true, render: ({ totalGbp }) => showProfit(totalGbp) },
   { label: '%', isNumber: true, render: ({ totalPercent }) => formatPercent(totalPercent) },
 ];
-
-/** The name of each kind of line, and the column its amount belongs to. */
-const LINE_TYPES: Record<HoldingLineType, { name: string; column?: keyof HistoryFigures }> = {
-  [HoldingLineType.Buy]: { name: 'Bought', column: 'costGbp' },
-  [HoldingLineType.Dividend]: { name: 'Dividend', column: 'incomeGbp' },
-  [HoldingLineType.Bonus]: { name: 'Bonus', column: 'incomeGbp' },
-  [HoldingLineType.Split]: { name: 'Split into' },
-  [HoldingLineType.Merger]: { name: 'Merged into' },
-  [HoldingLineType.Sell]: { name: 'Sold', column: 'proceedsGbp' },
-  [HoldingLineType.Buyout]: { name: 'Buyout', column: 'proceedsGbp' },
-  [HoldingLineType.WriteOff]: { name: 'Written off', column: 'proceedsGbp' },
-};
 
 interface HistoryTableProps {
   history: HistoryResponse;
@@ -110,40 +97,15 @@ function toSaleRow(sale: HistorySaleResponse): HistoryRow {
   };
 }
 
-function toLineRow(line: HoldingLineResponse, index: number, saleCompany: string): HistoryRow {
-  const { name, column } = LINE_TYPES[line.type];
-  const { quantity, fullQuantity, unitPrice, priceCurrency } = line;
-  const price =
-    unitPrice != null && priceCurrency ? ` at ${formatPrice(unitPrice, priceCurrency)}` : '';
-
-  return {
-    key: String(index),
-    name,
-    info: joinTexts(
-      // Shares that came from a merger were bought as another company.
-      line.securityName !== saleCompany && line.securityName,
-      quantity != null && formatShares(quantity, fullQuantity ?? quantity) + price,
-      !!line.fullAmountGbp && `part of ${formatMoney(line.fullAmountGbp, 'GBP')}`,
-    ),
-    date: line.date,
-    chargesGbp: line.chargesGbp || undefined,
-    ...(column && { [column]: line.amountGbp }),
-  };
-}
-
 function toIncomeRow({ accountCode, line }: HistoryIncomeResponse, index: number): HistoryRow {
   return {
     key: `income-${index.toString()}`,
     name: line.securityName,
-    info: joinTexts(accountCode, `${LINE_TYPES[line.type].name} paid when no shares were held`),
+    info: joinTexts(accountCode, `${getLineName(line.type)} paid when no shares were held`),
     date: line.date,
     incomeGbp: line.amountGbp,
     totalGbp: line.amountGbp,
   };
-}
-
-function joinTexts(...texts: (string | false)[]): string {
-  return texts.filter(Boolean).join(' · ');
 }
 
 function showMoney(amountGbp: number | undefined) {

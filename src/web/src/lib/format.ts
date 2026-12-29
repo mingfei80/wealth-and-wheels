@@ -34,6 +34,11 @@ export function formatShares(quantity: number, fullQuantity = quantity): string 
   return part + formatCount(fullQuantity, 'share');
 }
 
+/** "A · B". Leaves out the parts that are empty or false. */
+export function joinTexts(...texts: (string | false)[]): string {
+  return texts.filter(Boolean).join(' · ');
+}
+
 /** Rounded to pence or cents. */
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
