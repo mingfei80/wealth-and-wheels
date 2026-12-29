@@ -16,6 +16,15 @@ public static class PriceConverter
         PriceUnit.Cents => new(price / 100m, "USD"),
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unknown price unit."),
     };
+
+    /// <summary>For the currency codes of a price provider, which has its own codes for pence and for cents of some countries.</summary>
+    public static MajorUnitPrice Convert(decimal price, string currency) => currency switch
+    {
+        "GBp" or "GBX" => Convert(price, PriceUnit.Pence),
+        "ZAc" => new(price / 100m, "ZAR"),
+        "ILA" => new(price / 100m, "ILS"),
+        _ => new(price, currency),
+    };
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<PriceUnit>))]

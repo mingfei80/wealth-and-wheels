@@ -86,7 +86,7 @@ Splits, mergers, buyouts and write-offs are recorded on one screen. **The origin
 | Buyout | Treated as a sale at the cash received, for all shares or only some (a tender offer). It uses a saved `CompanyPayment`. |
 | Write-off | Treated as a sale at £0. |
 
-A **rename** isn't an event: the new name is added on the Companies screen. A **delisting** changes no shares, so its date comes with live prices (step 17). The holding stays open until it is sold, bought out or written off.
+A **rename** isn't an event: the new name is added on the Companies screen. A **delisting** changes no shares. The holding stays open until it is sold, bought out or written off.
 
 - The screen shows the effect before saving, and saves only what it has shown. An event can be deleted and added again, but not edited.
 - Where a file contains an event (T2 lists a split as two zero-price rows), the import shows it instead of saving trades, and the user records it on the screen.
@@ -96,8 +96,8 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 - Matching is **per account**. A combined view per company is for reading only.
 - **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Days held count from the first buy since the holding was last empty. Later buys change it only for the shares still held.
-- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates start in step 17, which adds FX rates.
-- **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the profit at that price.
+- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates come with the last part of step 17.
+- **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. A target sell price ("plan to sell") comes in a later part of step 17.
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
 
@@ -142,18 +142,9 @@ stateDiagram-v2
 
 ### Live prices
 
-```csharp
-public interface IPriceProvider
-{
-    Task<Quote?> GetQuoteAsync(string ticker, CancellationToken cancellationToken);
-    Task<decimal?> GetFxRateAsync(string fromCurrency, string toCurrency, CancellationToken cancellationToken);
-}
-public sealed record Quote(string Ticker, decimal Price, string Currency, DateTimeOffset AsOf);
-```
-
-- **First implementation: Yahoo Finance.** It is unofficial and may break, so it stays behind the interface. Check its coverage before building on it.
-- Prices are cached for about 15 minutes. If there is no quote, show the last known price and its time, or "price unavailable". Never show 0.
-- A price can be typed in, for funds and delisted shares.
+- Prices come from an `IPriceProvider`. The first one is **Yahoo Finance**: free and without a key, but unofficial. If it stops working, only this class has to be replaced.
+- **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
+- Saved prices, and prices that the user types in, come in the next parts of step 17.
 
 ## Real data and backups
 
