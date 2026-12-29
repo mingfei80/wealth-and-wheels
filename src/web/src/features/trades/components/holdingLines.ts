@@ -21,9 +21,13 @@ export const getLineName = (type: HoldingLineType): string => LINE_TYPES[type].n
 /** One buy, dividend or sale as a row of a grouped table. History and Current show it the same way. */
 export function toLineRow(line: HoldingLineResponse, index: number, companyName: string) {
   const { name, column } = LINE_TYPES[line.type];
-  const { quantity, fullQuantity, unitPrice, priceCurrency } = line;
+  const { quantity, fullQuantity, unitPrice, priceCurrency, estimate } = line;
   const price =
     unitPrice != null && priceCurrency ? ` at ${formatPrice(unitPrice, priceCurrency)}` : '';
+  const foreignPrice =
+    estimate?.foreignPrice != null && estimate.foreignCurrency
+      ? ` (${estimate.isPriceEstimated ? '≈ ' : ''}${formatPrice(estimate.foreignPrice, estimate.foreignCurrency)})`
+      : '';
 
   return {
     key: String(index),
@@ -31,11 +35,12 @@ export function toLineRow(line: HoldingLineResponse, index: number, companyName:
     info: joinTexts(
       // Shares that came from a merger were bought as another company.
       line.securityName !== companyName && line.securityName,
-      quantity != null && formatShares(quantity, fullQuantity ?? quantity) + price,
+      quantity != null && formatShares(quantity, fullQuantity ?? quantity) + price + foreignPrice,
       !!line.fullAmountGbp && `part of ${formatMoney(line.fullAmountGbp, 'GBP')}`,
     ),
     date: line.date,
     chargesGbp: line.chargesGbp || undefined,
+    hiddenChargesGbp: estimate?.hiddenChargesGbp,
     ...(column && { [column]: line.amountGbp }),
   };
 }

@@ -11,6 +11,7 @@ import {
   type CurrentHoldingResponse,
   type CurrentResponse,
 } from '../../../api/generated/client';
+import { Charges } from '../../../components/Charges';
 import { GroupedTable, type GroupedRow, type TableColumn } from '../../../components/GroupedTable';
 import { Profit } from '../../../components/Profit';
 import {
@@ -63,7 +64,7 @@ function getColumns(onEdit: CurrentTableProps['onEdit']): TableColumn<CurrentCel
       label: 'Charges (included)',
       isNumber: true,
       isQuiet: true,
-      render: ({ chargesGbp }) => showMoney(chargesGbp),
+      render: (figures) => <Charges {...figures} />,
     },
     {
       label: 'Unrealised profit',

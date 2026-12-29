@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.Features.Trades.Holdings;
 
@@ -17,6 +18,9 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
     /// <summary>Already included in the amount.</summary>
     public decimal ChargesGbp { get; init; }
 
+    /// <summary>What the broker's file doesn't say. For information only. Null when there is nothing to add.</summary>
+    public TradeEstimate? Estimate { get; init; }
+
     /// <summary>The quantity and the amount before a part was sold. Null when the line was never divided.</summary>
     public decimal? FullQuantity { get; init; }
 
@@ -29,7 +33,7 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
 
     public bool IsIncome => Type is HoldingLineType.Dividend or HoldingLineType.Bonus;
 
-    public static HoldingLine From(AccountTransaction item)
+    public static HoldingLine From(AccountTransaction item, TradeEstimate? estimate = null)
     {
         var type = item.Type switch
         {
@@ -45,6 +49,7 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
             Quantity = item.Quantity,
             AmountGbp = item.Type == TransactionType.Buy ? -item.AmountGbp : item.AmountGbp,
             ChargesGbp = item.FeesGbp,
+            Estimate = estimate,
             UnitPrice = item.UnitPrice,
             PriceCurrency = item.PriceCurrency,
         };
@@ -61,6 +66,9 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
             Quantity = Quantity is { } quantity ? Math.Round(quantity * soldQuantity / heldQuantity, 10) : null,
             AmountGbp = Math.Round(AmountGbp * soldQuantity / heldQuantity, 6),
             ChargesGbp = Math.Round(ChargesGbp * soldQuantity / heldQuantity, 6),
+            Estimate = Estimate is null
+                ? null
+                : Estimate with { HiddenChargesGbp = Math.Round(Estimate.HiddenChargesGbp * soldQuantity / heldQuantity, 6) },
             FullQuantity = FullQuantity ?? Quantity,
             FullAmountGbp = FullAmountGbp ?? AmountGbp,
         };
@@ -69,6 +77,9 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
             Quantity = Quantity - sold.Quantity,
             AmountGbp = AmountGbp - sold.AmountGbp,
             ChargesGbp = ChargesGbp - sold.ChargesGbp,
+            Estimate = Estimate is null
+                ? null
+                : Estimate with { HiddenChargesGbp = Estimate.HiddenChargesGbp - sold.Estimate!.HiddenChargesGbp },
         });
     }
 }

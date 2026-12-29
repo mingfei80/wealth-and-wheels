@@ -27,6 +27,8 @@ public sealed partial class T2FileReader : IBrokerFileReader
 
     public string BrokerCode => "T2";
 
+    public bool HidesCurrencyCharge => true;
+
     public BrokerFile Read(string fileName, byte[] content)
     {
         try

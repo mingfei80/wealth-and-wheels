@@ -33,7 +33,10 @@ public static class HistoryGrouper
         var total = proceeds - cost + income;
         return new HistoryFigures(
             approvedSales.Count, cost, proceeds, approvedSales.Sum(item => item.Sale.ChargesGbp), proceeds - cost, income, total,
-            cost == 0 ? null : Math.Round(total / cost * 100, 2));
+            cost == 0 ? null : Math.Round(total / cost * 100, 2))
+        {
+            HiddenChargesGbp = approvedSales.Sum(item => item.Sale.HiddenChargesGbp),
+        };
     }
 
     private static (string Key, string Name) GetGroup(HistoryGrouping groupBy, DateOnly date, Guid securityId, HoldingNames names) =>

@@ -12,6 +12,7 @@ import { Link } from 'react-router';
 import { HistoryGrouping } from '../../../api/generated/client';
 import { formatMoney } from '../../../lib/format';
 import { useHistory, type HistoryFilters } from '../api/useHistory';
+import { useRefreshPrices } from '../api/usePrices';
 import { AccountSelect } from './AccountSelect';
 import { HistoryTable } from './HistoryTable';
 import { SecurityPicker, type SecurityOption } from './SecurityPicker';
@@ -28,6 +29,8 @@ export function HistoryPage() {
     page: page + 1,
     pageSize: PAGE_SIZE,
   });
+  // Adds the exchange rates that the estimated charges need.
+  useRefreshPrices();
   // The same request as the first view, so it's normally already loaded.
   const { data: allYears } = useHistory({
     groupBy: HistoryGrouping.Year,
@@ -51,7 +54,7 @@ export function HistoryPage() {
       </Typography>
       <Typography color="textSecondary">
         Charges are already inside the cost and the received amount. Some brokers hide a currency
-        charge in their exchange rate. It’s in the cost too, but it can’t be shown under Charges.
+        charge in their exchange rate: “≈” is an estimate of it, from the market rate of that day.
       </Typography>
       <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap' }}>
         <ToggleButtonGroup

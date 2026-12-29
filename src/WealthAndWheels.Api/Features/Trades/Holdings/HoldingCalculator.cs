@@ -1,11 +1,15 @@
 using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.Features.Trades.Holdings;
 
 /// <summary>Works out the shares held in each account, their cost, their income and every sale, from the transactions and the company events.</summary>
 public static class HoldingCalculator
 {
-    public static HoldingResult Calculate(IReadOnlyList<AccountTransaction> transactions, IReadOnlyList<CompanyEvent> events)
+    public static HoldingResult Calculate(
+        IReadOnlyList<AccountTransaction> transactions,
+        IReadOnlyList<CompanyEvent> events,
+        IReadOnlyDictionary<Guid, TradeEstimate>? estimates = null)
     {
         var holdings = new Dictionary<(Guid AccountId, Guid SecurityId), Holding>();
         var sales = new List<Sale>();
@@ -47,7 +51,7 @@ public static class HoldingCalculator
         void ApplyTransaction(AccountTransaction item)
         {
             var holding = Get(item.AccountId, item.SecurityId!.Value);
-            var line = HoldingLine.From(item);
+            var line = HoldingLine.From(item, estimates?.GetValueOrDefault(item.Id));
             switch (item.Type)
             {
                 case TransactionType.Buy:
@@ -175,6 +179,9 @@ public sealed record Holding(Guid AccountId, Guid SecurityId, decimal Quantity)
     /// <summary>Of the buys. Already included in the cost.</summary>
     public decimal ChargesGbp => Lines.Sum(line => line.ChargesGbp);
 
+    /// <summary>An estimate, and not in <see cref="ChargesGbp"/>.</summary>
+    public decimal HiddenChargesGbp => Lines.Sum(line => line.Estimate?.HiddenChargesGbp ?? 0);
+
     /// <summary>The first day on which more shares had gone than were held. An event or a file is probably missing.</summary>
     public DateOnly? OversoldDate { get; init; }
 
@@ -212,4 +219,7 @@ public sealed record Sale(
 
     /// <summary>Dealing fees, stamp duty and currency charges. For information: the cost and the proceeds already include them.</summary>
     public decimal ChargesGbp => Lines.Sum(line => line.ChargesGbp);
+
+    /// <summary>An estimate, and not in <see cref="ChargesGbp"/>.</summary>
+    public decimal HiddenChargesGbp => Lines.Sum(line => line.Estimate?.HiddenChargesGbp ?? 0);
 }

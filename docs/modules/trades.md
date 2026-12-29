@@ -96,7 +96,7 @@ A **rename** isn't an event: the new name is added on the Companies screen. A **
 
 - Matching is **per account**. A combined view per company is for reading only.
 - **Average cost.** Each sale costs `quantity sold × average cost per share held`, including buying fees. The average carries on across years. Days held count from the first buy since the holding was last empty. Later buys change it only for the shares still held.
-- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it can be estimated from that day's FX rate and is shown with "≈", or typed in by the user. Estimates come with the last part of step 17.
+- **Past figures use the GBP amount the broker actually charged or paid.** The original currency price is for display only. For providers that only give GBP, it is estimated from that day's FX rate and shown with "≈", or typed in by the user.
 - **Unrealised P/L** is `live price × quantity × today's FX rate − cost`. The user can also enter a target sell price ("plan to sell") to see the total at that price.
 
 Example: 10 shares cost £1,000 and 4 are sold for £500. The sale cost £400, so the profit is £100. The other 6 stay in Current with a cost of £600.
@@ -117,7 +117,7 @@ Example: 10 shares cost £100, earn four dividends of £5 and are sold for £80.
 - History shows **approved sales with their approved cost and received amount**. The screen says how many sales still wait for approval, and how much income belongs to shares that are still held.
 - Every line opens to show what it is made of. A year or company opens to its sales, and a sale opens to its buys, dividends, bonuses, company events and the sale itself. All of them have the same columns, so each level adds up to the line above it.
 - **Total** is the sale profit + the income. **Percent** is the total ÷ the cost.
-- **Charges** are the dealing fees, stamp duty and currency charges of the buys and the sale. They are for information, because the cost and the received amount already include them. Each trade stores one amount for all of them. A charge that a broker hides in its exchange rate is in the cost, but can't be shown.
+- **Charges** are the dealing fees, stamp duty and currency charges of the buys and the sale. They are for information, because the cost and the received amount already include them. Each trade stores one amount for all of them. A charge that a broker hides in its exchange rate is estimated, see [below](#hidden-currency-charges).
 - A sale that needs a review keeps its approved cost and received amount, and is marked. Its details show the new figures.
 - Approving stores no income. A dividend that is imported late can still change the income of a locked year, but not its sale profit.
 - The groups are calculated from the date or the company, and not stored. Another way to group, such as UK tax years, is one more case in `HistoryGrouper`.
@@ -153,9 +153,17 @@ stateDiagram-v2
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
 - **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once. Saving a ticker also saves the currency its price is in.
 - **A price in another currency than expected is refused.** The same ticker can be another company at the provider.
-- Opening Current asks for new prices, and an open page asks again every 15 minutes. Prices checked in the last 15 minutes aren't asked again.
+- Opening Current or History asks for new prices, and an open page asks again every 15 minutes. Prices checked in the last 15 minutes aren't asked again.
 - **The last known price is saved.** It is shown when the provider doesn't answer, and marked as old after a week.
 - **A price can be typed in**, for a fund or a delisted share that the provider doesn't have. It stays until the user changes it.
+
+### Hidden currency charges
+
+T2 takes its currency charge inside the exchange rate, and no file lists it. The app compares the broker's rate with the market rate of that day (the middle of the highest and the lowest rate) and shows the difference with "≈" below the charges.
+
+- It is an **estimate for information only**. The cost and the profit don't use it, because the amounts paid already include the charge.
+- The market moves during the day, so an estimate for one trade can be off. One below zero counts as 0.
+- The rates of past days are asked once and saved. A trade on a day without a rate uses the last one before it.
 
 ## Real data and backups
 

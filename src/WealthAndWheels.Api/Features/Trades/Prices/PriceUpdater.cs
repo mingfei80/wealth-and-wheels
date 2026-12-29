@@ -6,7 +6,7 @@ using WealthAndWheels.Api.Features.Trades.Holdings;
 namespace WealthAndWheels.Api.Features.Trades.Prices;
 
 /// <summary>Saves the last known prices, and the exchange rates they need.</summary>
-public sealed class PriceUpdater(AppDbContext dbContext, HoldingReader holdingReader, IPriceProvider provider)
+public sealed class PriceUpdater(AppDbContext dbContext, HoldingReader holdingReader, TradeEstimator estimator, IPriceProvider provider)
 {
     private static readonly TimeSpan _maxAge = TimeSpan.FromMinutes(15);
 
@@ -40,6 +40,7 @@ public sealed class PriceUpdater(AppDbContext dbContext, HoldingReader holdingRe
 
             await UpdateRatesAsync(saved.Values, isNeeded: due.Count > 0, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
+            await AddPastRatesAsync(cancellationToken);
         }
         finally
         {
@@ -133,6 +134,23 @@ public sealed class PriceUpdater(AppDbContext dbContext, HoldingReader holdingRe
 
             rate.RateToGbp = rateToGbp;
         }
+    }
+
+    /// <summary>Adds the market rates of the days of foreign trades. Asked once, because old rates don't change.</summary>
+    private async Task AddPastRatesAsync(CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        foreach (var missing in (await estimator.GetMissingRatesAsync(cancellationToken)).Where(item => item.Date < today).ToLookup(item => item.Currency, item => item.Date))
+        {
+            // A trade on a day without a rate gets the last one before it.
+            var rates = await provider.GetPastRatesAsync(missing.Key, missing.Min().AddDays(-7), missing.Max(), cancellationToken);
+            dbContext.AddRange(missing
+                .Select(date => (Date: date, Rate: rates.LastOrDefault(rate => rate.Date <= date)))
+                .Where(item => item.Rate is not null)
+                .Select(item => new FxRate { Currency = missing.Key, RateDate = item.Date, RateToGbp = item.Rate!.RateToGbp }));
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 }
 

@@ -56,7 +56,10 @@ export function CurrentPage() {
         % is the total ÷ the cost. Total at plan only counts the holdings with a plan: it is their
         total when you sell at that price, before selling charges.
       </Typography>
-      <Typography color="textSecondary">Charges are already inside the cost.</Typography>
+      <Typography color="textSecondary">
+        Charges are already inside the cost. “≈” is an estimate of a currency charge that some
+        brokers hide in their exchange rate, from the market rate of that day.
+      </Typography>
       <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap' }}>
         <ToggleButtonGroup
           exclusive
