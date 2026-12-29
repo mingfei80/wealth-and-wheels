@@ -154,7 +154,7 @@ erDiagram
 
 - **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
 - **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
-- **Not stored, because it can be calculated:** holdings, average cost, unrealised P/L, percentages, suggested sales, whether an approved sale needs a review, and its company (from the transaction or event). Profit on an approved sale is `ProceedsGbp − CostGbp`.
+- **Not stored, because it can be calculated:** holdings, average cost, the income and charges of a sale, unrealised P/L, percentages, suggested sales, whether an approved sale needs a review, and its company (from the transaction or event). Profit on an approved sale is `ProceedsGbp − CostGbp`.
 - **Enums** (`AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
 - **`AccountTransactions` checks:** a buy or sell needs a security and a quantity, a quantity is always positive (`Type` gives the direction), fees are never negative, and a price needs a currency.
 - **`CompanyEvents` checks:** a split or merger needs both share numbers, all numbers are positive, only a merger has a new security, and only a buyout has a payment.

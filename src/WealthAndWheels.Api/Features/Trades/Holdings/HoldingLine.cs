@@ -1,0 +1,87 @@
+using System.Text.Json.Serialization;
+using WealthAndWheels.Api.Features.Trades.Entities;
+
+namespace WealthAndWheels.Api.Features.Trades.Holdings;
+
+/// <summary>
+/// One thing that happened to the shares of a holding. When some shares are sold, the sale takes its part of every line, the
+/// same way as its part of the cost. The amount is what was paid for a buy, and what was received for the other types.
+/// </summary>
+public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid SecurityId)
+{
+    /// <summary>The shares that were bought, sold or paid for, or the shares there are after a split or merger.</summary>
+    public decimal? Quantity { get; init; }
+
+    public decimal AmountGbp { get; init; }
+
+    /// <summary>Already included in the amount.</summary>
+    public decimal ChargesGbp { get; init; }
+
+    /// <summary>The quantity and the amount before a part was sold. Null when the line was never divided.</summary>
+    public decimal? FullQuantity { get; init; }
+
+    public decimal? FullAmountGbp { get; init; }
+
+    /// <summary>In <see cref="PriceCurrency"/>. For display only.</summary>
+    public decimal? UnitPrice { get; init; }
+
+    public string? PriceCurrency { get; init; }
+
+    public bool IsIncome => Type is HoldingLineType.Dividend or HoldingLineType.Bonus;
+
+    public static HoldingLine From(AccountTransaction item)
+    {
+        var type = item.Type switch
+        {
+            TransactionType.Buy => HoldingLineType.Buy,
+            TransactionType.Sell => HoldingLineType.Sell,
+            TransactionType.Dividend => HoldingLineType.Dividend,
+            TransactionType.Bonus => HoldingLineType.Bonus,
+            _ => throw new ArgumentOutOfRangeException(nameof(item), item.Type, "Doesn't belong to a holding."),
+        };
+
+        return new HoldingLine(type, item.TradeDate, item.SecurityId!.Value)
+        {
+            Quantity = item.Quantity,
+            AmountGbp = item.Type == TransactionType.Buy ? -item.AmountGbp : item.AmountGbp,
+            ChargesGbp = item.FeesGbp,
+            UnitPrice = item.UnitPrice,
+            PriceCurrency = item.PriceCurrency,
+        };
+    }
+
+    public static HoldingLine From(CompanyEvent item, HoldingLineType type, decimal quantity) =>
+        new(type, item.EffectiveDate, item.NewSecurityId ?? item.SecurityId) { Quantity = quantity };
+
+    /// <summary>Divides the line between the shares that are sold and the ones that are left.</summary>
+    public (HoldingLine Sold, HoldingLine Left) Divide(decimal soldQuantity, decimal heldQuantity)
+    {
+        var sold = this with
+        {
+            Quantity = Quantity is { } quantity ? Math.Round(quantity * soldQuantity / heldQuantity, 10) : null,
+            AmountGbp = Math.Round(AmountGbp * soldQuantity / heldQuantity, 6),
+            ChargesGbp = Math.Round(ChargesGbp * soldQuantity / heldQuantity, 6),
+            FullQuantity = FullQuantity ?? Quantity,
+            FullAmountGbp = FullAmountGbp ?? AmountGbp,
+        };
+        return (sold, sold with
+        {
+            Quantity = Quantity - sold.Quantity,
+            AmountGbp = AmountGbp - sold.AmountGbp,
+            ChargesGbp = ChargesGbp - sold.ChargesGbp,
+        });
+    }
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<HoldingLineType>))]
+public enum HoldingLineType
+{
+    Buy,
+    Dividend,
+    Bonus,
+    Split,
+    Merger,
+    Sell,
+    Buyout,
+    WriteOff,
+}

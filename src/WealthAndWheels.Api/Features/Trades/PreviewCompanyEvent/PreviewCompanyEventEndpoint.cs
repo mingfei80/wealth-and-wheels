@@ -29,7 +29,7 @@ public sealed class PreviewCompanyEventEndpoint : IEndpoint
             return TradesRules.EventProblem("This event is already recorded.");
         }
 
-        var (now, after) = await reader.CalculateAsync(companyEvent, cancellationToken);
+        var (now, after) = await reader.PreviewAsync(companyEvent, cancellationToken);
         var names = await reader.GetNamesAsync(cancellationToken);
         var changes = now.Concat(after)
             .Select(holding => (holding.AccountId, holding.SecurityId))

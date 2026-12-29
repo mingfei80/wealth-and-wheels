@@ -18,7 +18,7 @@ public sealed class GetHoldingsEndpoint : IEndpoint
     private static async Task<Ok<PagedList<HoldingResponse>>> HandleAsync(
         [AsParameters] PagedRequest request, HoldingReader reader, CancellationToken cancellationToken)
     {
-        var (holdings, _) = await reader.CalculateAsync(null, cancellationToken);
+        var holdings = (await reader.CalculateAsync(cancellationToken)).Holdings;
         var names = await reader.GetNamesAsync(cancellationToken);
         var items = holdings
             .OrderByDescending(holding => holding.HasWarning)
