@@ -7,12 +7,12 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { CurrentGrouping, type CurrentHoldingResponse } from '../../../api/generated/client';
 import { useCurrent, type CurrentFilters } from '../api/useCurrent';
-import { useRefreshPrices } from '../api/usePrices';
 import { AccountSelect } from './AccountSelect';
 import { CurrentTable } from './CurrentTable';
+import { LinkAlert } from './LinkAlert';
+import { PriceRefreshAlert } from './PriceRefreshAlert';
 import { PricesDialog, type PricedCompany } from './PricesDialog';
 import { SellPlanDialog } from './SellPlanDialog';
 
@@ -28,7 +28,6 @@ export function CurrentPage() {
   const isInShareCurrency = currencyView === 'shareCurrency';
   const [editing, setEditing] = useState<CurrentHoldingResponse | null>(null);
   const [pricing, setPricing] = useState<PricedCompany[] | null>(null);
-  const refresh = useRefreshPrices();
   const { data: current, isError } = useCurrent({
     ...filters,
     page: page + 1,
@@ -119,23 +118,7 @@ export function CurrentPage() {
         </AccountSelect>
       </Stack>
       {isError && <Alert severity="error">Your shares can’t be loaded. Please try again.</Alert>}
-      {refresh.isError && (
-        <Alert
-          severity="warning"
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              loading={refresh.isFetching}
-              onClick={() => void refresh.refetch()}
-            >
-              Try again
-            </Button>
-          }
-        >
-          New prices can’t be loaded, so you see the last known ones.
-        </Alert>
-      )}
+      <PriceRefreshAlert />
       {withoutPrice.length > 0 && (
         <Alert
           severity="info"
@@ -156,16 +139,9 @@ export function CurrentPage() {
         </Alert>
       )}
       {current && current.warningCount > 0 && (
-        <Alert
-          severity="warning"
-          action={
-            <Button component={Link} to="/trades/company-events" color="inherit" size="small">
-              Go to Company events
-            </Button>
-          }
-        >
+        <LinkAlert severity="warning" to="/trades/company-events" linkText="Go to Company events">
           Holdings that don’t add up: {current.warningCount}. Their figures may be wrong.
-        </Alert>
+        </LinkAlert>
       )}
       {current && (
         <CurrentTable

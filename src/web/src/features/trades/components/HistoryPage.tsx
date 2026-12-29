@@ -1,5 +1,4 @@
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TablePagination from '@mui/material/TablePagination';
@@ -8,13 +7,13 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { HistoryGrouping } from '../../../api/generated/client';
 import { formatMoney } from '../../../lib/format';
 import { useHistory, type HistoryFilters } from '../api/useHistory';
 import { useRefreshPrices } from '../api/usePrices';
 import { AccountSelect } from './AccountSelect';
 import { HistoryTable } from './HistoryTable';
+import { LinkAlert } from './LinkAlert';
 import { SecurityPicker, type SecurityOption } from './SecurityPicker';
 
 const PAGE_SIZE = 50;
@@ -105,31 +104,17 @@ export function HistoryPage() {
       </Stack>
       {isError && <Alert severity="error">The history can’t be loaded. Please try again.</Alert>}
       {history && history.waitingCount > 0 && (
-        <Alert
-          severity="info"
-          action={
-            <Button component={Link} to="/trades/sales" color="inherit" size="small">
-              Go to Sales
-            </Button>
-          }
-        >
+        <LinkAlert severity="info" to="/trades/sales" linkText="Go to Sales">
           Not included, because they aren’t approved yet: {history.waitingCount}{' '}
           {history.waitingCount === 1 ? 'sale' : 'sales'}.
-        </Alert>
+        </LinkAlert>
       )}
       {history && history.heldIncomeGbp !== 0 && (
-        <Alert
-          severity="info"
-          action={
-            <Button component={Link} to="/trades/current" color="inherit" size="small">
-              Go to Current
-            </Button>
-          }
-        >
+        <LinkAlert severity="info" to="/trades/current" linkText="Go to Current">
           Not included, because it counts when you sell the shares:{' '}
           {formatMoney(history.heldIncomeGbp, 'GBP')} of dividends and bonuses on shares you still
           hold.
-        </Alert>
+        </LinkAlert>
       )}
       {history && <HistoryTable history={history} groupBy={filters.groupBy} />}
       {history && history.groups.totalCount > PAGE_SIZE && (
