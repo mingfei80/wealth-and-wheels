@@ -80,19 +80,23 @@ const SHARE_COLUMNS: TableColumn<CurrentCells>[] = [
     label: 'Cost',
     isNumber: true,
     render: ({ costGbp, shareFigures }) =>
-      shareFigures ? showShareCost(shareFigures) : showMoney(costGbp),
+      shareFigures ? showShareCost(shareFigures) : formatMoney(costGbp),
   },
   {
     label: 'Value',
     isNumber: true,
     render: ({ valueGbp, shareFigures }) =>
-      shareFigures ? showMoney(shareFigures.value, shareFigures.currency) : showMoney(valueGbp),
+      shareFigures ? formatMoney(shareFigures.value, shareFigures.currency) : formatMoney(valueGbp),
   },
   {
     label: 'Unrealised profit',
     isNumber: true,
-    render: ({ profitGbp, shareFigures }) =>
-      shareFigures ? showProfit(shareFigures.profit, shareFigures.currency) : showProfit(profitGbp),
+    render: ({ profitGbp, shareFigures }) => (
+      <Profit
+        amount={shareFigures ? shareFigures.profit : profitGbp}
+        currency={shareFigures?.currency}
+      />
+    ),
   },
   {
     label: '%',
@@ -104,8 +108,8 @@ const SHARE_COLUMNS: TableColumn<CurrentCells>[] = [
 function getColumns(onEdit: CurrentTableProps['onEdit']): TableColumn<CurrentCells>[] {
   return [
     DATE_COLUMN,
-    { label: 'Cost', isNumber: true, render: ({ costGbp }) => showMoney(costGbp) },
-    { label: 'Value', isNumber: true, render: ({ valueGbp }) => showMoney(valueGbp) },
+    { label: 'Cost', isNumber: true, render: ({ costGbp }) => formatMoney(costGbp) },
+    { label: 'Value', isNumber: true, render: ({ valueGbp }) => formatMoney(valueGbp) },
     {
       label: 'Charges (included)',
       isNumber: true,
@@ -115,10 +119,10 @@ function getColumns(onEdit: CurrentTableProps['onEdit']): TableColumn<CurrentCel
     {
       label: 'Unrealised profit',
       isNumber: true,
-      render: ({ profitGbp }) => showProfit(profitGbp),
+      render: ({ profitGbp }) => <Profit amount={profitGbp} />,
     },
-    { label: 'Income', isNumber: true, render: ({ incomeGbp }) => showMoney(incomeGbp) },
-    { label: 'Total', isNumber: true, render: ({ totalGbp }) => showProfit(totalGbp) },
+    { label: 'Income', isNumber: true, render: ({ incomeGbp }) => formatMoney(incomeGbp) },
+    { label: 'Total', isNumber: true, render: ({ totalGbp }) => <Profit amount={totalGbp} /> },
     { label: '%', isNumber: true, render: ({ totalPercent }) => formatPercent(totalPercent) },
     {
       label: 'Total at plan',
@@ -140,7 +144,7 @@ function PlanCell({
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
       <div>
-        {showProfit(planTotalGbp)}
+        <Profit amount={planTotalGbp} />
         <Typography variant="caption" component="div" color="textSecondary">
           {joinTexts(
             formatPercent(planPercent),
@@ -230,13 +234,5 @@ function toShareLineRows({ lines, securityName, shareFigures }: CurrentHoldingRe
 }
 
 function showShareCost({ cost, currency }: Partial<ShareFigures>) {
-  return (cost?.isEstimated ? '≈ ' : '') + showMoney(cost?.amount, currency);
-}
-
-function showMoney(amount: number | null | undefined, currency = 'GBP') {
-  return amount == null ? '' : formatMoney(amount, currency);
-}
-
-function showProfit(amount: number | null | undefined, currency = 'GBP') {
-  return amount == null ? '' : <Profit amount={amount} currency={currency} />;
+  return (cost?.isEstimated ? '≈ ' : '') + formatMoney(cost?.amount, currency);
 }

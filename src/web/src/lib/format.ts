@@ -34,9 +34,11 @@ export function joinTexts(...texts: (string | false)[]): string {
   return texts.filter(Boolean).join(' · ');
 }
 
-/** Rounded to pence or cents. */
-export function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
+/** Rounded to pence or cents. Empty when there is no amount. */
+export function formatMoney(amount: number | null | undefined, currency = 'GBP'): string {
+  return amount == null
+    ? ''
+    : new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
 }
 
 /** With a plus or minus sign: "+£12.50". */

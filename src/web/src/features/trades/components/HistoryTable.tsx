@@ -28,17 +28,21 @@ type HistoryRow = GroupedRow<HistoryCells>;
 
 const COLUMNS: TableColumn<HistoryCells>[] = [
   { label: 'Date', render: ({ date }) => date && formatDate(date) },
-  { label: 'Cost', isNumber: true, render: ({ costGbp }) => showMoney(costGbp) },
-  { label: 'Received', isNumber: true, render: ({ proceedsGbp }) => showMoney(proceedsGbp) },
+  { label: 'Cost', isNumber: true, render: ({ costGbp }) => formatMoney(costGbp) },
+  { label: 'Received', isNumber: true, render: ({ proceedsGbp }) => formatMoney(proceedsGbp) },
   {
     label: 'Charges (included)',
     isNumber: true,
     isQuiet: true,
     render: (figures) => <Charges {...figures} />,
   },
-  { label: 'Sale profit', isNumber: true, render: ({ profitGbp }) => showProfit(profitGbp) },
-  { label: 'Income', isNumber: true, render: ({ incomeGbp }) => showMoney(incomeGbp) },
-  { label: 'Total', isNumber: true, render: ({ totalGbp }) => showProfit(totalGbp) },
+  {
+    label: 'Sale profit',
+    isNumber: true,
+    render: ({ profitGbp }) => <Profit amount={profitGbp} />,
+  },
+  { label: 'Income', isNumber: true, render: ({ incomeGbp }) => formatMoney(incomeGbp) },
+  { label: 'Total', isNumber: true, render: ({ totalGbp }) => <Profit amount={totalGbp} /> },
   { label: '%', isNumber: true, render: ({ totalPercent }) => formatPercent(totalPercent) },
 ];
 
@@ -107,12 +111,4 @@ function toIncomeRow({ accountCode, line }: HistoryIncomeResponse, index: number
     incomeGbp: line.amountGbp,
     totalGbp: line.amountGbp,
   };
-}
-
-function showMoney(amountGbp: number | undefined) {
-  return amountGbp === undefined ? '' : formatMoney(amountGbp, 'GBP');
-}
-
-function showProfit(amountGbp: number | undefined) {
-  return amountGbp === undefined ? '' : <Profit amount={amountGbp} />;
 }
