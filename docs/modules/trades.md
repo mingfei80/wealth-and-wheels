@@ -144,7 +144,7 @@ stateDiagram-v2
 
 - Current shows **what is held now**, by company or by account. A holding opens to its buys, dividends, bonuses and company events, with the same columns as History.
 - **Value** is the shares × the last known price × the latest exchange rate. **Unrealised profit** is the value − the cost, **Total** adds the income, and **Percent** is the total ÷ the cost.
-- **A holding without a price** counts in the cost and the income, but not in the value, the profit, the total or the percent. A missing price is never shown as 0.
+- **A holding without a price** counts in the cost and the income, but not in the value, the profit, the total or the percent. The screen says how many there are. A missing price is never shown as 0.
 
 ### Live prices
 
@@ -152,7 +152,7 @@ stateDiagram-v2
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
 - **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once. Saving a ticker also saves the currency its price is in.
 - **A price in another currency than expected is refused.** The same ticker can be another company at the provider.
-- Prices checked in the last 15 minutes aren't asked again.
+- Opening Current asks for new prices, and an open page asks again every 15 minutes. Prices checked in the last 15 minutes aren't asked again.
 - **The last known price is saved.** It is shown when the provider doesn't answer, and marked as old after a week.
 - **A price can be typed in**, for a fund or a delisted share that the provider doesn't have. It stays until the user changes it.
 
