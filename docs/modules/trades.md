@@ -175,7 +175,7 @@ public sealed record Quote(string Ticker, decimal Price, string Currency, DateTi
 | Current | Live price, plan to sell, dividends so far, percent and days held |
 | Summary | Cash in and out, fees, interest, total return |
 
-History and Current share a `GroupedTable` component built on free MUI `Table` and `Collapse`. The API does all calculations; React only displays them.
+History and Current share a `GroupedTable` component built on the free MUI `Table`. The API does all calculations; React only displays them.
 
 ## Not planned now
 

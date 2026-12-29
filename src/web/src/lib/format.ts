@@ -2,6 +2,17 @@ const LOCALE = 'en-GB';
 
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone: 'UTC' });
 const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 10 });
+const partFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
+const profitFormat = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'GBP',
+  signDisplay: 'exceptZero',
+});
+const percentFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+});
 
 /** "2025-01-02" becomes "2 Jan 2025". */
 export function formatDate(date: string): string {
@@ -12,9 +23,30 @@ export function formatQuantity(quantity: number): string {
   return quantityFormat.format(quantity);
 }
 
+/** "1 day" or "5 days". */
+export function formatCount(count: number, unit: string): string {
+  return `${formatQuantity(count)} ${unit}${count === 1 ? '' : 's'}`;
+}
+
+/** "5 shares". For a part of them "1.6667 of 5 shares", because the part can have endless decimals. */
+export function formatShares(quantity: number, fullQuantity = quantity): string {
+  const part = quantity === fullQuantity ? '' : `${partFormat.format(quantity)} of `;
+  return part + formatCount(fullQuantity, 'share');
+}
+
 /** Rounded to pence or cents. */
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
+}
+
+/** With a plus or minus sign: "+£12.50". */
+export function formatProfit(amountGbp: number): string {
+  return profitFormat.format(amountGbp);
+}
+
+/** 12.34 becomes "+12.3%". Empty when there is no percent, because nothing was paid. */
+export function formatPercent(percent: number | null | undefined): string {
+  return percent == null ? '' : `${percentFormat.format(percent)}%`;
 }
 
 /** Share prices can be small fractions, so they keep all their decimals. */
