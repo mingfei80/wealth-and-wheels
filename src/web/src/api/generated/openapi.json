@@ -2271,6 +2271,7 @@
           "key",
           "name",
           "figures",
+          "shareFigures",
           "holdings"
         ],
         "type": "object",
@@ -2285,6 +2286,19 @@
           },
           "figures": {
             "$ref": "#/components/schemas/CurrentFigures"
+          },
+          "shareFigures": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ShareFigures"
+              }
+            ]
           },
           "holdings": {
             "type": "array",
@@ -2310,6 +2324,7 @@
           "price",
           "plan",
           "figures",
+          "shareFigures",
           "lines"
         ],
         "type": "object",
@@ -2375,6 +2390,9 @@
           },
           "figures": {
             "$ref": "#/components/schemas/CurrentFigures"
+          },
+          "shareFigures": {
+            "$ref": "#/components/schemas/ShareFigures"
           },
           "lines": {
             "type": "array",
@@ -2783,6 +2801,19 @@
               },
               {
                 "$ref": "#/components/schemas/TradeEstimate"
+              }
+            ]
+          },
+          "shareCost": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ShareCost"
               }
             ]
           }
@@ -3816,6 +3847,69 @@
           }
         },
         "additionalProperties": false
+      },
+      "ShareCost": {
+        "required": [
+          "amount",
+          "isEstimated"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "isEstimated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A cost in the currency of the shares. It is estimated when the broker only gave a price in pounds."
+      },
+      "ShareFigures": {
+        "required": [
+          "currency",
+          "cost",
+          "value",
+          "profit",
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "cost": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ShareCost"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "profit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "percent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One company in the currency of its shares, to compare with a broker that shows the same. The profit is the value minus the\ncost, so it leaves out the income and, for foreign shares, the exchange rate and the charges. A figure is null when a price\nthat it needs isn't known in this currency."
       },
       "SortDirection": {
         "enum": [

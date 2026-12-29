@@ -13,8 +13,10 @@ public sealed record CurrentResponse(PagedList<CurrentGroupResponse> Groups, Cur
 /// <param name="Key">The ID of the company or the account.</param>
 /// <param name="Name">The name of the company, or the code and name of the account.</param>
 /// <param name="Figures">All holdings together.</param>
+/// <param name="ShareFigures">Null for an account, because its shares can have several currencies.</param>
 /// <param name="Holdings">In order of company and account.</param>
-public sealed record CurrentGroupResponse(string Key, string Name, CurrentFigures Figures, IReadOnlyList<CurrentHoldingResponse> Holdings);
+public sealed record CurrentGroupResponse(
+    string Key, string Name, CurrentFigures Figures, ShareFigures? ShareFigures, IReadOnlyList<CurrentHoldingResponse> Holdings);
 
 /// <summary>
 /// The value is what the shares are worth now. The profit is the value minus the cost, and the total adds the income. These are
@@ -38,6 +40,13 @@ public sealed record CurrentFigures(
     public decimal HiddenChargesGbp { get; init; }
 }
 
+/// <summary>
+/// One company in the currency of its shares, to compare with a broker that shows the same. The profit is the value minus the
+/// cost, so it leaves out the income and, for foreign shares, the exchange rate and the charges. A figure is null when a price
+/// that it needs isn't known in this currency.
+/// </summary>
+public sealed record ShareFigures(string Currency, ShareCost? Cost, decimal? Value, decimal? Profit, decimal? Percent);
+
 /// <summary>The shares of one company in one account.</summary>
 public sealed record CurrentHoldingResponse(
     Guid AccountId,
@@ -52,6 +61,7 @@ public sealed record CurrentHoldingResponse(
     CurrentPriceResponse? Price,
     SellPlanResponse? Plan,
     CurrentFigures Figures,
+    ShareFigures ShareFigures,
     IReadOnlyList<HoldingLineResponse> Lines);
 
 /// <summary>Old means that the price is more than a week old.</summary>

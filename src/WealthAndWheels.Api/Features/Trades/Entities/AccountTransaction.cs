@@ -36,7 +36,7 @@ public sealed class AccountTransaction : IUserOwned
 
     public string? PriceCurrency { get; set; }
 
-    /// <summary>Typed in by the user. For display only, never used in a calculation.</summary>
+    /// <summary>Typed in by the user. For display only: no figure in pounds uses it.</summary>
     public decimal? DisplayPriceUsd { get; set; }
 
     public decimal? FxRateToGbp { get; set; }

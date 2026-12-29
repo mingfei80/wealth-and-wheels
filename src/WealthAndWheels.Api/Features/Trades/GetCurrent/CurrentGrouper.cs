@@ -22,6 +22,7 @@ public sealed class CurrentGrouper(
                     ? $"{names.Accounts[group.Key].Code} · {names.Accounts[group.Key].Name}"
                     : names.Securities[group.Key],
                 AddUp([.. group]),
+                groupBy == CurrentGrouping.Company ? GetShareFigures([.. group]) : null,
                 [
                     .. group.Select(ToResponse)
                         .OrderBy(holding => holding.SecurityName, StringComparer.OrdinalIgnoreCase).ThenBy(holding => holding.AccountCode),
@@ -55,7 +56,26 @@ public sealed class CurrentGrouper(
         var value = items.Sum(item => item.Value);
         var cost = items.Sum(item => item.Holding.CostGbp);
         var total = value - cost + items.Sum(item => item.Holding.IncomeGbp);
-        return (value, value - cost, total, cost == 0 ? null : Math.Round(total!.Value / cost * 100, 2));
+        return (value, value - cost, total, GetPercent(total, cost));
+    }
+
+    private static decimal? GetPercent(decimal? result, decimal? cost) =>
+        result is { } amount && cost is { } paid and not 0 ? Math.Round(amount / paid * 100, 2) : null;
+
+    /// <summary>For holdings of one company.</summary>
+    private ShareFigures GetShareFigures(IReadOnlyCollection<Holding> holdings)
+    {
+        var id = holdings.First().SecurityId;
+        var price = prices.Prices.GetValueOrDefault(id);
+        var currency = price?.Currency ?? securities[id].QuoteCurrency;
+        var buys = holdings.SelectMany(holding => holding.Lines).Where(line => line.Type == HoldingLineType.Buy)
+            .Select(line => line.GetShareCost(currency)).ToList();
+        var cost = currency == "GBP" ? new ShareCost(holdings.Sum(holding => holding.CostGbp), false)
+            : buys.Contains(null) ? null
+            : new ShareCost(buys.Sum(buy => buy!.Amount), buys.Exists(buy => buy!.IsEstimated));
+        decimal? value = price is null ? null : holdings.Sum(holding => Math.Round(holding.Quantity * price.Price, 2));
+        var profit = value - cost?.Amount;
+        return new ShareFigures(currency, cost, value, profit, GetPercent(profit, cost?.Amount));
     }
 
     private decimal? GetValueGbp(Holding holding) =>
@@ -70,6 +90,7 @@ public sealed class CurrentGrouper(
     {
         var plan = GetPlan(holding);
         var security = securities[holding.SecurityId];
+        var shareFigures = GetShareFigures([holding]);
         return new CurrentHoldingResponse(
             holding.AccountId,
             names.Accounts[holding.AccountId].Code,
@@ -85,6 +106,10 @@ public sealed class CurrentGrouper(
                 : null,
             plan is null ? null : new SellPlanResponse(plan.TargetPrice, plan.Currency),
             AddUp([holding]),
-            [.. holding.Lines.OrderBy(line => line.Date).Select(line => HoldingLineResponse.From(line, names))]);
+            shareFigures,
+            [
+                .. holding.Lines.OrderBy(line => line.Date)
+                    .Select(line => HoldingLineResponse.From(line, names) with { ShareCost = line.GetShareCost(shareFigures.Currency) }),
+            ]);
     }
 }

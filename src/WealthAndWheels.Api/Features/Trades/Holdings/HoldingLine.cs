@@ -33,6 +33,29 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
 
     public bool IsIncome => Type is HoldingLineType.Dividend or HoldingLineType.Bonus;
 
+    /// <summary>
+    /// What a buy cost in the currency of the shares. In pounds that is the amount that was paid. In another currency it is
+    /// shares × price, so without charges, and null when the price isn't known in that currency.
+    /// </summary>
+    public ShareCost? GetShareCost(string currency)
+    {
+        if (Type != HoldingLineType.Buy)
+        {
+            return null;
+        }
+
+        if (currency == "GBP")
+        {
+            return new ShareCost(AmountGbp, false);
+        }
+
+        var (price, isEstimated) = PriceCurrency == currency ? (UnitPrice, false)
+            : Estimate?.ForeignCurrency == currency ? (Estimate.ForeignPrice, Estimate.IsPriceEstimated)
+            : (null, false);
+        // In whole cents, so the lines on the screen add up.
+        return Quantity * price is { } amount ? new ShareCost(Math.Round(amount, 2), isEstimated) : null;
+    }
+
     public static HoldingLine From(AccountTransaction item, TradeEstimate? estimate = null)
     {
         var type = item.Type switch
@@ -83,6 +106,9 @@ public sealed record HoldingLine(HoldingLineType Type, DateOnly Date, Guid Secur
         });
     }
 }
+
+/// <summary>A cost in the currency of the shares. It is estimated when the broker only gave a price in pounds.</summary>
+public sealed record ShareCost(decimal Amount, bool IsEstimated);
 
 [JsonConverter(typeof(JsonStringEnumConverter<HoldingLineType>))]
 public enum HoldingLineType

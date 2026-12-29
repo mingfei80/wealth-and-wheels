@@ -16,6 +16,9 @@ public sealed record HoldingLineResponse(
     decimal ChargesGbp,
     TradeEstimate? Estimate)
 {
+    /// <summary>Only for a buy on the Current screen.</summary>
+    public ShareCost? ShareCost { get; init; }
+
     public static HoldingLineResponse From(HoldingLine line, HoldingNames names) => new(
         line.Type, line.Date, names.Securities[line.SecurityId], line.Quantity, line.FullQuantity, line.UnitPrice, line.PriceCurrency,
         line.AmountGbp, line.FullAmountGbp, line.ChargesGbp, line.Estimate);

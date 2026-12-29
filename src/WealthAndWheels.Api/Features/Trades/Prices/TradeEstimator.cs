@@ -7,7 +7,7 @@ namespace WealthAndWheels.Api.Features.Trades.Prices;
 
 /// <summary>
 /// Works out what a broker's file doesn't say about a foreign trade, with the market rate of that day. For information only:
-/// no cost or profit uses it.
+/// no figure in pounds uses it.
 /// </summary>
 public sealed class TradeEstimator(AppDbContext dbContext, IEnumerable<IBrokerFileReader> readers)
 {

@@ -80,5 +80,5 @@ The app shell ([src/web/src/app/AppShell.tsx](../src/web/src/app/AppShell.tsx)) 
 ## Money display
 
 - Format with `Intl.NumberFormat` using the amount's currency code.
-- GBP is the reporting currency. Native-currency amounts (for example USD) are shown alongside, never instead.
+- GBP is the reporting currency. Native-currency amounts (for example USD) are shown alongside. Only the share currency view of Current shows them instead, and only when the user picks it.
 - Positive P/L is shown in green and negative in red. The sign is always shown as well, so colour is never the only signal.

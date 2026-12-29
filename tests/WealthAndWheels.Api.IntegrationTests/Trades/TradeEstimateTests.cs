@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
 using WealthAndWheels.Api.Features.Trades.GetHistory;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
+using WealthAndWheels.Api.Features.Trades.Holdings;
 using WealthAndWheels.Api.Features.Trades.Prices;
 
 namespace WealthAndWheels.Api.IntegrationTests.Trades;
@@ -51,11 +52,14 @@ public sealed class TradeEstimateTests(TradesApiFixture api) : IClassFixture<Tra
         await AddAsync(new { accountId, securityId = id, type = "Buy", tradeDate = "2025-01-03", quantity = 1, unitPrice, displayPriceUsd = 99, amountGbp = 80 });
         await RefreshAsync();
 
-        (await GetCurrentAsync(accountId)).Groups.Items.Single().Holdings.Single().Lines.Select(line => line.Estimate).ShouldBe(
+        var holding = (await GetCurrentAsync(accountId)).Groups.Items.Single().Holdings.Single();
+        holding.Lines.Select(line => line.Estimate).ShouldBe(
         [
             new TradeEstimate { ForeignPrice = 100, ForeignCurrency = "USD", IsPriceEstimated = true },
             new TradeEstimate { ForeignPrice = 99, ForeignCurrency = "USD" },
         ]);
+        holding.Lines.Select(line => line.ShareCost).ShouldBe([new ShareCost(100, true), new ShareCost(99, false)]);
+        holding.ShareFigures.Cost.ShouldBe(new ShareCost(199, true));
     }
 
     [Fact]

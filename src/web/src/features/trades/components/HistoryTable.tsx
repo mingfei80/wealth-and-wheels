@@ -114,5 +114,5 @@ function showMoney(amountGbp: number | undefined) {
 }
 
 function showProfit(amountGbp: number | undefined) {
-  return amountGbp === undefined ? '' : <Profit amountGbp={amountGbp} />;
+  return amountGbp === undefined ? '' : <Profit amount={amountGbp} />;
 }
