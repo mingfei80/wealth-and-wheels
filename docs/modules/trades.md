@@ -112,6 +112,16 @@ A dividend or loyalty bonus is income on the shares that earned it:
 
 Example: 10 shares cost £100, earn four dividends of £5 and are sold for £80. The sale profit is −£20, the income is £20 and the total is £0. When only 5 of them are sold, for £40, that sale has a cost of £50, a sale profit of −£10 and an income of £10.
 
+### History
+
+- History shows **approved sales with their approved cost and received amount**. The screen says how many sales still wait for approval, and how much income belongs to shares that are still held.
+- Every line opens to show what it is made of. A year or company opens to its sales, and a sale opens to its buys, dividends, bonuses, company events and the sale itself. All of them have the same columns, so each level adds up to the line above it.
+- **Total** is the sale profit + the income. **Percent** is the total ÷ the cost.
+- **Charges** are the dealing fees, stamp duty and currency charges of the buys and the sale. They are for information, because the cost and the received amount already include them. Each trade stores one amount for all of them. A charge that a broker hides in its exchange rate is in the cost, but can't be shown.
+- A sale that needs a review keeps its approved cost and received amount, and is marked. Its details show the new figures.
+- Approving stores no income. A dividend that is imported late can still change the income of a locked year, but not its sale profit.
+- The groups are calculated from the date or the company, and not stored. Another way to group, such as UK tax years, is one more case in `HistoryGrouper`.
+
 ### Approving and locking
 
 ```mermaid

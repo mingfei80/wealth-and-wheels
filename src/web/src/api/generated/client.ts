@@ -1097,6 +1097,89 @@ export class TradesClient {
      * @param pageSize (optional) 
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
+     * @param groupBy (optional) 
+     * @param year (optional) 
+     * @param accountId (optional) 
+     * @param securityId (optional) 
+     * @return OK
+     */
+    getHistory(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, groupBy?: HistoryGrouping | undefined, year?: number | undefined, accountId?: string | undefined, securityId?: string | undefined, signal?: AbortSignal): Promise<HistoryResponse> {
+        let url_ = this.baseUrl + "/api/trades/history?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (groupBy === null)
+            throw new globalThis.Error("The parameter 'groupBy' cannot be null.");
+        else if (groupBy !== undefined)
+            url_ += "GroupBy=" + encodeURIComponent("" + groupBy) + "&";
+        if (year === null)
+            throw new globalThis.Error("The parameter 'year' cannot be null.");
+        else if (year !== undefined)
+            url_ += "Year=" + encodeURIComponent("" + year) + "&";
+        if (accountId === null)
+            throw new globalThis.Error("The parameter 'accountId' cannot be null.");
+        else if (accountId !== undefined)
+            url_ += "AccountId=" + encodeURIComponent("" + accountId) + "&";
+        if (securityId === null)
+            throw new globalThis.Error("The parameter 'securityId' cannot be null.");
+        else if (securityId !== undefined)
+            url_ += "SecurityId=" + encodeURIComponent("" + securityId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetHistory(_response);
+        });
+    }
+
+    protected processGetHistory(response: Response): Promise<HistoryResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HistoryResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<HistoryResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
      * @return OK
      */
     getHoldings(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfHoldingResponse> {
@@ -1831,12 +1914,95 @@ export interface GetCurrentUserResponse {
     displayName: string;
 }
 
+/** The total is the sale profit and the income: the dividends and bonuses on the sold shares. The percent compares it with the cost, and is null when they cost nothing. The charges are for information: the cost and the proceeds include them. */
+export interface HistoryFigures {
+    saleCount: number;
+    costGbp: number;
+    proceedsGbp: number;
+    chargesGbp: number;
+    profitGbp: number;
+    incomeGbp: number;
+    totalGbp: number;
+    totalPercent: number | undefined;
+}
+
+export enum HistoryGrouping {
+    Year = "Year",
+    Company = "Company",
+}
+
+export interface HistoryGroupResponse {
+    /** The year, or the ID of the company. */
+    key: string;
+    /** The year, or the name of the company. */
+    name: string;
+    figures: HistoryFigures;
+    /** Newest first. */
+    sales: HistorySaleResponse[];
+    /** Paid in a later year than the last sale, so it counts in the year it was paid. */
+    otherIncome: HistoryIncomeResponse[];
+}
+
+export interface HistoryIncomeResponse {
+    accountCode: string;
+    line: HistoryLineResponse;
+}
+
+/** The quantity, amount and charges of the sold shares only. See HoldingLine for the full ones. */
+export interface HistoryLineResponse {
+    type: HoldingLineType;
+    date: string;
+    securityName: string;
+    quantity: number | undefined;
+    fullQuantity: number | undefined;
+    unitPrice: number | undefined;
+    priceCurrency: string | undefined;
+    amountGbp: number;
+    fullAmountGbp: number | undefined;
+    chargesGbp: number;
+}
+
+/** One page of groups, and the total of all pages. The last two say what isn't in any figure yet. */
+export interface HistoryResponse {
+    groups: PagedListOfHistoryGroupResponse;
+    total: HistoryFigures;
+    /** The sales that aren't approved. */
+    waitingCount: number;
+    /** Income on shares that are still held, of all years. It counts when the shares are sold. */
+    heldIncomeGbp: number;
+}
+
+/** The cost and the proceeds are the approved ones. When the sale needs a review, its lines show what the calculation gives now. */
+export interface HistorySaleResponse {
+    id: string;
+    saleDate: string;
+    accountCode: string;
+    securityName: string;
+    isCompanyEvent: boolean;
+    quantity: number;
+    daysHeld: number;
+    status: SaleStatus;
+    figures: HistoryFigures;
+    lines: HistoryLineResponse[];
+}
+
 /** The shares held today, before and after the event is saved. */
 export interface HoldingChangeResponse {
     accountCode: string;
     securityName: string;
     quantityBefore: number;
     quantityAfter: number;
+}
+
+export enum HoldingLineType {
+    Buy = "Buy",
+    Dividend = "Dividend",
+    Bonus = "Bonus",
+    Split = "Split",
+    Merger = "Merger",
+    Sell = "Sell",
+    Buyout = "Buyout",
+    WriteOff = "WriteOff",
 }
 
 /** The last two are warnings; see Holding. */
@@ -1931,6 +2097,13 @@ export interface PagedListOfBrokerResponse {
 
 export interface PagedListOfCompanyEventResponse {
     items: CompanyEventResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
+export interface PagedListOfHistoryGroupResponse {
+    items: HistoryGroupResponse[];
     page: number;
     pageSize: number;
     totalCount: number;
