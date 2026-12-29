@@ -26,7 +26,7 @@ import { UserMenu } from './UserMenu';
 const DRAWER_WIDTH = 220;
 
 const NAV_ITEMS = [
-  { label: 'Trades', path: '/trades', icon: <ShowChartIcon /> },
+  { label: 'Summary', path: '/trades', icon: <ShowChartIcon /> },
   { label: 'Current', path: '/trades/current', icon: <AccountBalanceWalletIcon /> },
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
   { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },

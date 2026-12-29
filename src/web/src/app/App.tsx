@@ -12,7 +12,7 @@ import { CurrentPage } from '../features/trades/components/CurrentPage';
 import { HistoryPage } from '../features/trades/components/HistoryPage';
 import { ImportPage } from '../features/trades/components/ImportPage';
 import { SalesPage } from '../features/trades/components/SalesPage';
-import { TradesPage } from '../features/trades/components/TradesPage';
+import { SummaryPage } from '../features/trades/components/SummaryPage';
 import { TransactionsPage } from '../features/trades/components/TransactionsPage';
 import { AppShell } from './AppShell';
 import { queryClient } from './queryClient';
@@ -28,7 +28,7 @@ export function App() {
             <Route path="login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
-                <Route path="trades" element={<TradesPage />} />
+                <Route path="trades" element={<SummaryPage />} />
                 <Route path="trades/current" element={<CurrentPage />} />
                 <Route path="trades/transactions" element={<TransactionsPage />} />
                 <Route path="trades/sales" element={<SalesPage />} />

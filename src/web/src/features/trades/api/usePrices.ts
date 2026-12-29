@@ -15,6 +15,7 @@ export function useRefreshPrices() {
     queryKey: ['trades', 'price-refresh'],
     queryFn: async ({ signal }) => {
       await tradesClient.refreshPrices(signal);
+      void queryClient.invalidateQueries({ queryKey: ['trades', 'summary'] });
       void queryClient.invalidateQueries({ queryKey: ['trades', 'current'] });
       void queryClient.invalidateQueries({ queryKey: ['trades', 'history'] });
       return new Date();

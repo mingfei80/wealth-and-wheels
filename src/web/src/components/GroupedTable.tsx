@@ -117,7 +117,8 @@ function Line<T>({ row, columns, level }: LineProps<T>) {
                 {isOpen ? <KeyboardArrowDownIcon /> : <KeyboardArrowRightIcon />}
               </IconButton>
             ) : (
-              <Box sx={{ width: 34, flexShrink: 0 }} />
+              // On the first level, either every line opens or none does.
+              level > 0 && <Box sx={{ width: 34, flexShrink: 0 }} />
             )}
             <span>
               {name}{' '}
