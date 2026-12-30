@@ -1134,6 +1134,112 @@
         }
       }
     },
+    "/api/trades/reminders": {
+      "get": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "GetReminders",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "isDone",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedListOfReminderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "SaveReminder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReminderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/trades/sales/years": {
       "get": {
         "tags": [
@@ -3379,6 +3485,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfReminderResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfSaleResponse": {
         "required": [
           "items",
@@ -3644,6 +3780,87 @@
         },
         "additionalProperties": false
       },
+      "ReminderPlan": {
+        "enum": [
+          "Sell",
+          "SellHalf",
+          "Keep",
+          "Wait",
+          "Gamble",
+          "NotDecided",
+          null
+        ]
+      },
+      "ReminderResponse": {
+        "required": [
+          "id",
+          "securityId",
+          "securityName",
+          "text",
+          "dueDate",
+          "isDateGuess",
+          "plan",
+          "comment",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "securityName": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "isDateGuess": {
+            "type": "boolean"
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ReminderPlan"
+              }
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReminderStatus"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReminderStatus": {
+        "enum": [
+          "Overdue",
+          "DueSoon",
+          "Later",
+          "NoDate",
+          "Done"
+        ]
+      },
       "SaleKey": {
         "required": [
           "accountId"
@@ -3831,6 +4048,59 @@
           }
         },
         "additionalProperties": false
+      },
+      "SaveReminderRequest": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "securityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "isDateGuess": {
+            "type": "boolean",
+            "default": false
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ReminderPlan"
+              }
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDone": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Without an ID, a reminder is added. With one, all its values are replaced."
       },
       "SaveSellPlanRequest": {
         "required": [

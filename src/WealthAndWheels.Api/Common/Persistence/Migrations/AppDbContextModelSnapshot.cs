@@ -602,6 +602,54 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Reminder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDateGuess")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Plan")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid?>("SecurityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reminders", "trades", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reminders_GuessHasDate", "[IsDateGuess] = 0 OR [DueDate] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Security", b =>
                 {
                     b.Property<Guid>("Id")
@@ -930,6 +978,16 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Reminder", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Trades.Entities.Security", "Security")
+                        .WithMany()
+                        .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Security");
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.SecurityAlias", b =>

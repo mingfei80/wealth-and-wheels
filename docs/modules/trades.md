@@ -174,6 +174,17 @@ UK shares, accounts and the total stay in pounds there. "≈" marks a cost with 
 
 Example: £2,000 is paid in and £100 is taken out. The accounts are now worth £2,300, so the total return is £2,300 + £100 − £2,000 = £400, which is 20%.
 
+### Reminders
+
+A reminder is a note in the user's own words. It can have a company, a date, a plan and a comment about what was done.
+
+- **To do** starts with the earliest date, so what is overdue comes first. Notes without a date come last. **Archive** has what is done, the latest date first.
+- **Only the user moves a reminder to Archive.** One with a date in the past stays in To do as overdue, so it can't be missed.
+- **Due soon** is today and the next 7 days. A date ends at midnight in the UK.
+- **A date can be marked as a guess,** when the company hasn't confirmed it.
+- **The plan** (sell, sell half, keep, wait, gamble or not decided) is only a label. Nothing is calculated from it, and it isn't the "plan to sell" price of Current.
+- A company can have several reminders. A reminder isn't for one account.
+
 ### Live prices
 
 - Prices come from an `IPriceProvider`. The first one is **Yahoo Finance**: free and without a key, but unofficial. If it stops working, only this class has to be replaced.
@@ -216,4 +227,4 @@ Summary, History and Current share a `GroupedTable` component built on the free 
 
 ## Not planned now
 
-Broker APIs, watch lists, pensions and tax reports.
+Company news, price alerts, phone alerts, broker APIs, watch lists, pensions and tax reports.
