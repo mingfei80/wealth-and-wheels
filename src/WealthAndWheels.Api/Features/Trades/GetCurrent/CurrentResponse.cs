@@ -62,7 +62,11 @@ public sealed record CurrentHoldingResponse(
     SellPlanResponse? Plan,
     CurrentFigures Figures,
     ShareFigures ShareFigures,
-    IReadOnlyList<HoldingLineResponse> Lines);
+    IReadOnlyList<HoldingLineResponse> Lines,
+    IReadOnlyList<HoldingReminderResponse> Reminders);
+
+/// <summary>A reminder about the company that is still to do.</summary>
+public sealed record HoldingReminderResponse(string Text, DateOnly? DueDate, ReminderPlan? Plan);
 
 /// <summary>Old means that the price is more than a week old.</summary>
 public sealed record CurrentPriceResponse(decimal Price, string Currency, DateTimeOffset QuotedAt, PriceSource Source, bool IsOld);

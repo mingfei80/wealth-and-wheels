@@ -6,7 +6,12 @@ namespace WealthAndWheels.Api.Features.Trades.GetCurrent;
 
 /// <summary>Values what is held now, and adds it up by company or by account.</summary>
 public sealed class CurrentGrouper(
-    HoldingNames names, IReadOnlyDictionary<Guid, Security> securities, PriceBook prices, IReadOnlyList<SellPlan> plans, DateTimeOffset now)
+    HoldingNames names,
+    IReadOnlyDictionary<Guid, Security> securities,
+    PriceBook prices,
+    IReadOnlyList<SellPlan> plans,
+    IReadOnlyList<Reminder> reminders,
+    DateTimeOffset now)
 {
     private static readonly TimeSpan _oldAge = TimeSpan.FromDays(7);
 
@@ -107,6 +112,11 @@ public sealed class CurrentGrouper(
             [
                 .. holding.Lines.OrderBy(line => line.Date)
                     .Select(line => HoldingLineResponse.From(line, names) with { ShareCost = line.GetShareCost(shareFigures.Currency) }),
+            ],
+            [
+                .. reminders.Where(reminder => reminder.SecurityId == security.Id)
+                    .OrderBy(reminder => reminder.DueDate ?? DateOnly.MaxValue)
+                    .Select(reminder => new HoldingReminderResponse(reminder.Text, reminder.DueDate, reminder.Plan)),
             ]);
     }
 }

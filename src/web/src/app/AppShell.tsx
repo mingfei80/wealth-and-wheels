@@ -11,6 +11,7 @@ import ShowChartIcon from '@mui/icons-material/ShowChart';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AppBar from '@mui/material/AppBar';
+import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -22,14 +23,17 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { useDueReminderCount } from '../features/trades/api/useReminders';
 import { UserMenu } from './UserMenu';
 
 const DRAWER_WIDTH = 220;
 
+const REMINDERS_PATH = '/trades/reminders';
+
 const NAV_ITEMS = [
   { label: 'Summary', path: '/trades', icon: <ShowChartIcon /> },
   { label: 'Current', path: '/trades/current', icon: <AccountBalanceWalletIcon /> },
-  { label: 'Reminders', path: '/trades/reminders', icon: <EventNoteIcon /> },
+  { label: 'Reminders', path: REMINDERS_PATH, icon: <EventNoteIcon /> },
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
   { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },
   { label: 'History', path: '/trades/history', icon: <HistoryIcon /> },
@@ -43,6 +47,7 @@ const NAV_ITEMS = [
 /** Layout for every signed-in page: top bar, side navigation and the page content. */
 export function AppShell() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const dueCount = useDueReminderCount();
 
   const navigation = (
     <>
@@ -59,7 +64,11 @@ export function AppShell() {
             }}
             sx={{ '&.active': { bgcolor: 'action.selected' } }}
           >
-            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemIcon>
+              <Badge color="error" badgeContent={item.path === REMINDERS_PATH ? dueCount : 0}>
+                {item.icon}
+              </Badge>
+            </ListItemIcon>
             <ListItemText primary={item.label} />
           </ListItemButton>
         ))}
@@ -80,7 +89,9 @@ export function AppShell() {
             }}
             sx={{ mr: 2, display: { sm: 'none' } }}
           >
-            <MenuIcon />
+            <Badge color="error" badgeContent={dueCount}>
+              <MenuIcon />
+            </Badge>
           </IconButton>
           <Typography variant="h6" component="div" noWrap>
             Wealth and Wheels

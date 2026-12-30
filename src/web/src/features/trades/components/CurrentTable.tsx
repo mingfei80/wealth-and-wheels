@@ -26,6 +26,7 @@ import {
   joinTexts,
 } from '../../../lib/format';
 import { toLineRow } from './holdingLines';
+import { ReminderIcon } from './ReminderIcon';
 
 /** A single buy or dividend has only some of the figures. */
 type CurrentCells = Partial<CurrentFigures> & {
@@ -180,9 +181,14 @@ function toGroupRow(group: CurrentGroupResponse, view: CurrentView): CurrentRow 
   return {
     key,
     name,
-    info: isByCompany
-      ? formatCount(holdings.length, 'account')
-      : formatCount(holdings.length, 'holding'),
+    info:
+      isByCompany && first ? (
+        <>
+          {formatCount(holdings.length, 'account')} <ReminderIcon {...first} />
+        </>
+      ) : (
+        formatCount(holdings.length, 'holding')
+      ),
     ...figures,
     shareFigures,
     getRows: () => holdings.map((holding) => toHoldingRow(holding, view)),
@@ -210,6 +216,7 @@ function toHoldingRow(
         {price?.isOld && (
           <Chip size="small" color="warning" label={`Old price: ${formatDate(price.quotedAt)}`} />
         )}
+        <ReminderIcon {...holding} />
       </>
     ),
     date: holding.openedDate,

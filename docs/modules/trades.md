@@ -183,6 +183,7 @@ A reminder is a note in the user's own words. It can have a company, a date, a p
 - **Due soon** is today and the next 7 days. A date ends at midnight in the UK.
 - **A date can be marked as a guess,** when the company hasn't confirmed it.
 - **The plan** (sell, sell half, keep, wait, gamble or not decided) is only a label. Nothing is calculated from it, and it isn't the "plan to sell" price of Current.
+- The menu shows how many are overdue or due soon. Current shows an icon beside a company with something to do.
 - A company can have several reminders. A reminder isn't for one account.
 
 ### Live prices

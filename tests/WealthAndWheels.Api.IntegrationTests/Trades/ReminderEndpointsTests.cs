@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using WealthAndWheels.Api.Common.Pagination;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.GetReminders;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
@@ -92,7 +91,7 @@ public sealed class ReminderEndpointsTests(TradesApiFixture api) : IClassFixture
     }
 
     [Fact]
-    public async Task AnotherUser_CannotReadOrChangeIt_OrUseTheCompany()
+    public async Task AnotherUser_CannotReadChangeOrDeleteIt_OrUseTheCompany()
     {
         var securityId = await AddCompanyAsync("Cedar plc");
         await AddAsync(new { text = "Private", securityId });
@@ -101,17 +100,48 @@ public sealed class ReminderEndpointsTests(TradesApiFixture api) : IClassFixture
         (await FindAsync("", client: api.Robin)).ShouldBeEmpty();
         (await SaveAsync(api.Robin, new { id, text = "Changed" })).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await SaveAsync(api.Robin, new { text = "Linked", securityId })).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await DeleteAsync(api.Robin, id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await FindAsync("Private")).ShouldHaveSingleItem().SecurityId.ShouldBe(securityId);
     }
+
+    [Fact]
+    public async Task DueCount_HasWhatIsOverdueOrDueSoon()
+    {
+        // Only this test adds reminders for Robin.
+        foreach (var (days, isDone) in (List<(int, bool)>)[(-1, false), (7, false), (8, false), (-1, true)])
+        {
+            (await SaveAsync(api.Robin, new { text = "Count", dueDate = _today.AddDays(days), isDone })).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        }
+
+        (await GetAsync(api.Robin)).DueCount.ShouldBe(2);
+        (await GetAsync(api.Robin, isDone: true)).DueCount.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Delete_RemovesIt()
+    {
+        await AddAsync(new { text = "Delete" });
+        var id = (await FindAsync("Delete")).Single().Id;
+
+        (await DeleteAsync(api.Alex, id)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await FindAsync("Delete")).ShouldBeEmpty();
+        (await DeleteAsync(api.Alex, id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    private static Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid id) =>
+        client.DeleteAsync($"/api/trades/reminders/{id}", CancellationToken);
 
     private static Task<HttpResponseMessage> SaveAsync(HttpClient client, object request) =>
         client.PutAsJsonAsync("/api/trades/reminders", request, CancellationToken);
 
     private async Task AddAsync(object request) => (await SaveAsync(api.Alex, request)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
+    private static async Task<RemindersResponse> GetAsync(HttpClient client, bool isDone = false) =>
+        (await client.GetFromJsonAsync<RemindersResponse>($"/api/trades/reminders?pageSize=100&isDone={isDone}", CancellationToken))!;
+
     private async Task<List<ReminderResponse>> FindAsync(string text, bool isDone = false, HttpClient? client = null) =>
-        [.. (await (client ?? api.Alex).GetFromJsonAsync<PagedList<ReminderResponse>>($"/api/trades/reminders?pageSize=100&isDone={isDone}", CancellationToken))!
-            .Items.Where(item => item.Text.StartsWith(text, StringComparison.Ordinal))];
+        [.. (await GetAsync(client ?? api.Alex, isDone)).Reminders.Items.Where(item => item.Text.StartsWith(text, StringComparison.Ordinal))];
 
     private async Task<Guid> AddCompanyAsync(string name)
     {

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
 using WealthAndWheels.Api.Features.Trades.Holdings;
@@ -102,6 +103,24 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
 
         async Task<CurrentHoldingResponse> GetAlderAsync() =>
             (await GetAsync($"accountId={example.AccountId}")).Groups.Items.Single(group => group.Name == "Alder C7").Holdings.Single();
+    }
+
+    [Fact]
+    public async Task Reminders_AreShown_UntilTheyAreDone()
+    {
+        var example = await AddExampleAsync("C11");
+        await RemindAsync(new { text = "Without a date", securityId = example.AlderId });
+        await RemindAsync(new { text = "With a date", securityId = example.AlderId, dueDate = "2031-02-03", plan = "Keep" });
+        await RemindAsync(new { text = "Done", securityId = example.AlderId, isDone = true });
+
+        var holdings = (await GetAsync($"accountId={example.AccountId}")).Groups.Items.SelectMany(group => group.Holdings).ToList();
+
+        holdings.Single(holding => holding.SecurityId == example.AlderId).Reminders.ShouldBe(
+            [new HoldingReminderResponse("With a date", new DateOnly(2031, 2, 3), ReminderPlan.Keep), new HoldingReminderResponse("Without a date", null, null)]);
+        holdings.Single(holding => holding.SecurityId == example.BeechId).Reminders.ShouldBeEmpty();
+
+        async Task RemindAsync(object request) =>
+            (await api.Alex.PutAsJsonAsync("/api/trades/reminders", request, CancellationToken)).EnsureSuccessStatusCode();
     }
 
     [Fact]

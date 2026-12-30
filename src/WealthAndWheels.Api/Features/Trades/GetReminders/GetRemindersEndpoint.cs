@@ -22,7 +22,7 @@ public sealed class GetRemindersEndpoint : IEndpoint
             .WithName("GetReminders")
             .WithValidation<PagedRequest>();
 
-    private static async Task<Ok<PagedList<ReminderResponse>>> HandleAsync(
+    private static async Task<Ok<RemindersResponse>> HandleAsync(
         [AsParameters] PagedRequest request, AppDbContext dbContext, CancellationToken cancellationToken, bool isDone = false)
     {
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _london).DateTime);
@@ -46,7 +46,10 @@ public sealed class GetRemindersEndpoint : IEndpoint
             .ToListAsync(cancellationToken);
 
         var totalCount = await reminders.CountAsync(cancellationToken);
-        return TypedResults.Ok(new PagedList<ReminderResponse>(items, request.Page, request.PageSize, totalCount));
+        var lastSoonDate = today.AddDays(SoonDays);
+        var dueCount = await dbContext.Set<Reminder>().CountAsync(item => item.DoneAt == null && item.DueDate <= lastSoonDate, cancellationToken);
+        return TypedResults.Ok(new RemindersResponse(
+            new PagedList<ReminderResponse>(items, request.Page, request.PageSize, totalCount), dueCount));
     }
 
     private static ReminderStatus GetStatus(DateOnly? dueDate, DateOnly today) =>

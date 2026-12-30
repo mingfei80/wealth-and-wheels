@@ -911,6 +911,47 @@ export class TradesClient {
     /**
      * @return No Content
      */
+    deleteReminder(id: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/reminders/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteReminder(_response);
+        });
+    }
+
+    protected processDeleteReminder(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     deleteSecurityName(nameId: string, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/trades/securities/names/{nameId}";
         if (nameId === undefined || nameId === null)
@@ -1319,7 +1360,7 @@ export class TradesClient {
      * @param isDone (optional) 
      * @return OK
      */
-    getReminders(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, isDone?: boolean | undefined, signal?: AbortSignal): Promise<PagedListOfReminderResponse> {
+    getReminders(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, isDone?: boolean | undefined, signal?: AbortSignal): Promise<RemindersResponse> {
         let url_ = this.baseUrl + "/api/trades/reminders?";
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
@@ -1356,13 +1397,13 @@ export class TradesClient {
         });
     }
 
-    protected processGetReminders(response: Response): Promise<PagedListOfReminderResponse> {
+    protected processGetReminders(response: Response): Promise<RemindersResponse> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
             return response.text().then((_responseText) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfReminderResponse;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as RemindersResponse;
             return result200;
             });
         } else if (status === 400) {
@@ -1376,7 +1417,7 @@ export class TradesClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
             });
         }
-        return Promise.resolve<PagedListOfReminderResponse>(null as any);
+        return Promise.resolve<RemindersResponse>(null as any);
     }
 
     /**
@@ -2367,6 +2408,7 @@ export interface CurrentHoldingResponse {
     figures: CurrentFigures;
     shareFigures: ShareFigures;
     lines: HoldingLineResponse[];
+    reminders: HoldingReminderResponse[];
 }
 
 /** Old means that the price is more than a week old. */
@@ -2500,6 +2542,13 @@ export enum HoldingLineType {
     Sell = "Sell",
     Buyout = "Buyout",
     WriteOff = "WriteOff",
+}
+
+/** A reminder about the company that is still to do. */
+export interface HoldingReminderResponse {
+    text: string;
+    dueDate: string | undefined;
+    plan: ReminderPlan | undefined;
 }
 
 /** The last two are warnings; see Holding. */
@@ -2721,6 +2770,12 @@ export interface ReminderResponse {
     plan: ReminderPlan | undefined;
     comment: string | undefined;
     status: ReminderStatus;
+}
+
+export interface RemindersResponse {
+    reminders: PagedListOfReminderResponse;
+    /** How many are overdue or due soon, on all pages. */
+    dueCount: number;
 }
 
 export enum ReminderStatus {
