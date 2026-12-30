@@ -2,6 +2,7 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import BusinessIcon from '@mui/icons-material/Business';
 import CallSplitIcon from '@mui/icons-material/CallSplit';
+import EventNoteIcon from '@mui/icons-material/EventNote';
 import HistoryIcon from '@mui/icons-material/History';
 import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
@@ -28,6 +29,7 @@ const DRAWER_WIDTH = 220;
 const NAV_ITEMS = [
   { label: 'Summary', path: '/trades', icon: <ShowChartIcon /> },
   { label: 'Current', path: '/trades/current', icon: <AccountBalanceWalletIcon /> },
+  { label: 'Reminders', path: '/trades/reminders', icon: <EventNoteIcon /> },
   { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
   { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },
   { label: 'History', path: '/trades/history', icon: <HistoryIcon /> },

@@ -11,6 +11,7 @@ import { CompanyEventsPage } from '../features/trades/components/CompanyEventsPa
 import { CurrentPage } from '../features/trades/components/CurrentPage';
 import { HistoryPage } from '../features/trades/components/HistoryPage';
 import { ImportPage } from '../features/trades/components/ImportPage';
+import { RemindersPage } from '../features/trades/components/RemindersPage';
 import { SalesPage } from '../features/trades/components/SalesPage';
 import { SummaryPage } from '../features/trades/components/SummaryPage';
 import { TransactionsPage } from '../features/trades/components/TransactionsPage';
@@ -30,6 +31,7 @@ export function App() {
               <Route element={<AppShell />}>
                 <Route path="trades" element={<SummaryPage />} />
                 <Route path="trades/current" element={<CurrentPage />} />
+                <Route path="trades/reminders" element={<RemindersPage />} />
                 <Route path="trades/transactions" element={<TransactionsPage />} />
                 <Route path="trades/sales" element={<SalesPage />} />
                 <Route path="trades/history" element={<HistoryPage />} />
