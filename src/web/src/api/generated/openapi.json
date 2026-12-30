@@ -3787,8 +3787,7 @@
           "Keep",
           "Wait",
           "Gamble",
-          "NotDecided",
-          null
+          "NotDecided"
         ]
       },
       "ReminderResponse": {

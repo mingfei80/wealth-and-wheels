@@ -28,6 +28,12 @@ public static class OpenApiExtensions
             // Comments have the line endings of the source file, which differ between systems.
             schema.Description = schema.Description?.ReplaceLineEndings("\n");
 
+            // An optional enum has null as one of its values. The client's generator doesn't understand that.
+            if (schema.Enum?.Contains(null!) == true)
+            {
+                schema.Enum = [.. schema.Enum.Where(value => value is not null)];
+            }
+
             // Without this, the client's types accept any property name, so typos aren't caught.
             if (schema.Type?.HasFlag(JsonSchemaType.Object) == true && schema.AdditionalProperties is null)
             {

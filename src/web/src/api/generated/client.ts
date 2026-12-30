@@ -2718,7 +2718,7 @@ export interface ReminderResponse {
     text: string;
     dueDate: string | undefined;
     isDateGuess: boolean;
-    plan: Plan | undefined;
+    plan: ReminderPlan | undefined;
     comment: string | undefined;
     status: ReminderStatus;
 }
@@ -2790,7 +2790,7 @@ export interface SaveReminderRequest {
     securityId?: string | undefined;
     dueDate?: string | undefined;
     isDateGuess?: boolean;
-    plan?: Plan2 | undefined;
+    plan?: ReminderPlan | undefined;
     comment?: string | undefined;
     isDone?: boolean;
 }
@@ -2951,16 +2951,6 @@ export interface YearFigures {
 export interface YearSummaryResponse {
     year: number;
     figures: YearFigures;
-}
-
-export interface Plan {
-
-    [key: string]: any;
-}
-
-export interface Plan2 {
-
-    [key: string]: any;
 }
 
 export class ApiException extends Error {
