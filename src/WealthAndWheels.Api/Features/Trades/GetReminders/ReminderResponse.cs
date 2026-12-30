@@ -17,7 +17,21 @@ public sealed record ReminderResponse(
     bool IsDateGuess,
     ReminderPlan? Plan,
     string? Comment,
-    ReminderStatus Status);
+    ReminderStatus Status)
+{
+    /// <summary>Null when no shares of the company are held, or when the prices weren't asked for.</summary>
+    public SharePricesResponse? Prices { get; init; }
+}
+
+/// <summary>For one share, in the currency of the shares. The average is what the shares that are still held cost, in all accounts together.</summary>
+/// <param name="Currency">Of both prices.</param>
+/// <param name="Price">The last known price. Null when there is none.</param>
+/// <param name="IsOld">The last known price is more than a week old.</param>
+/// <param name="AveragePrice">Null when the price of a buy isn't known in this currency.</param>
+/// <param name="IsAverageEstimated">The price of a buy is an estimate.</param>
+/// <param name="ProfitPercent">The unrealised profit ÷ the cost, without dividends. Null when one of the prices isn't known.</param>
+public sealed record SharePricesResponse(
+    string Currency, decimal? Price, bool IsOld, decimal? AveragePrice, bool IsAverageEstimated, decimal? ProfitPercent);
 
 [JsonConverter(typeof(JsonStringEnumConverter<ReminderStatus>))]
 public enum ReminderStatus

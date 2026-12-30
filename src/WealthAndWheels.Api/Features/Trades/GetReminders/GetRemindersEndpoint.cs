@@ -5,6 +5,7 @@ using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Common.Pagination;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
+using WealthAndWheels.Api.Features.Trades.GetCurrent;
 
 namespace WealthAndWheels.Api.Features.Trades.GetReminders;
 
@@ -23,7 +24,12 @@ public sealed class GetRemindersEndpoint : IEndpoint
             .WithValidation<PagedRequest>();
 
     private static async Task<Ok<RemindersResponse>> HandleAsync(
-        [AsParameters] PagedRequest request, AppDbContext dbContext, CancellationToken cancellationToken, bool isDone = false)
+        [AsParameters] PagedRequest request,
+        AppDbContext dbContext,
+        CurrentReader currentReader,
+        CancellationToken cancellationToken,
+        bool isDone = false,
+        bool includePrices = false)
     {
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _london).DateTime);
         var reminders = dbContext.Set<Reminder>().AsNoTracking().Where(item => item.DoneAt != null == isDone);
@@ -45,11 +51,39 @@ public sealed class GetRemindersEndpoint : IEndpoint
                 isDone ? ReminderStatus.Done : GetStatus(item.DueDate, today)))
             .ToListAsync(cancellationToken);
 
+        if (includePrices)
+        {
+            var prices = await GetPricesAsync(currentReader, cancellationToken);
+            items = [.. items.Select(item => item with { Prices = item.SecurityId is { } id ? prices.GetValueOrDefault(id) : null })];
+        }
+
         var totalCount = await reminders.CountAsync(cancellationToken);
         var lastSoonDate = today.AddDays(SoonDays);
         var dueCount = await dbContext.Set<Reminder>().CountAsync(item => item.DoneAt == null && item.DueDate <= lastSoonDate, cancellationToken);
         return TypedResults.Ok(new RemindersResponse(
             new PagedList<ReminderResponse>(items, request.Page, request.PageSize, totalCount), dueCount));
+    }
+
+    /// <summary>The same figures as the share currency view of Current.</summary>
+    private static async Task<Dictionary<Guid, SharePricesResponse>> GetPricesAsync(CurrentReader currentReader, CancellationToken cancellationToken)
+    {
+        var (holdings, grouper) = await currentReader.GetAsync(cancellationToken);
+        return grouper.Group(holdings.Where(item => item.Quantity > 0), CurrentGrouping.Company).ToDictionary(
+            company => company.Holdings[0].SecurityId,
+            company =>
+            {
+                var (currency, cost) = (company.ShareFigures!.Currency, company.ShareFigures.Cost);
+                var average = cost?.Amount / company.Holdings.Sum(holding => holding.Quantity);
+                var price = company.Holdings[0].Price;
+                // A share that costs less than 1 needs more decimals.
+                return new SharePricesResponse(
+                    currency,
+                    price?.Price,
+                    price?.IsOld ?? false,
+                    average is { } amount ? Math.Round(amount, amount < 1 ? 4 : 2) : null,
+                    cost?.IsEstimated ?? false,
+                    company.ShareFigures.Percent);
+            });
     }
 
     private static ReminderStatus GetStatus(DateOnly? dueDate, DateOnly today) =>

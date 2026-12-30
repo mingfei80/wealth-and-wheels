@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
+using WealthAndWheels.Api.Features.Trades.GetReminders;
 using WealthAndWheels.Api.Features.Trades.GetSecurities;
 using WealthAndWheels.Api.Features.Trades.Holdings;
 
@@ -118,9 +119,38 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
         holdings.Single(holding => holding.SecurityId == example.AlderId).Reminders.ShouldBe(
             [new HoldingReminderResponse("With a date", new DateOnly(2031, 2, 3), ReminderPlan.Keep), new HoldingReminderResponse("Without a date", null, null)]);
         holdings.Single(holding => holding.SecurityId == example.BeechId).Reminders.ShouldBeEmpty();
+    }
 
-        async Task RemindAsync(object request) =>
-            (await api.Alex.PutAsJsonAsync("/api/trades/reminders", request, CancellationToken)).EnsureSuccessStatusCode();
+    [Fact]
+    public async Task Reminders_HaveThePrice_AndTheAverageOfAllAccounts()
+    {
+        var example = await AddExampleAsync("C12");
+        var otherId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T9", "C13");
+        await AddAsync(otherId, example.AlderId, "Buy", "2025-03-01", 2, 280);
+        var foreignId = await AddCompanyAsync("Cedar C12");
+        await SetPriceAsync(foreignId, 0.75m, "USD");
+        (await api.Alex.PostAsJsonAsync("/api/trades/transactions", new
+        {
+            accountId = otherId, securityId = foreignId, type = "Buy", tradeDate = "2025-01-02", quantity = 3, amountGbp = 2, unitPrice = new { amount = 0.8765, unit = "Dollars" },
+        }, CancellationToken)).EnsureSuccessStatusCode();
+        var notHeldId = await AddCompanyAsync("Dogwood C12");
+        foreach (var securityId in (Guid?[])[example.AlderId, example.BeechId, foreignId, notHeldId, null])
+        {
+            await RemindAsync(new { text = $"Prices {securityId}", securityId });
+        }
+
+        var prices = (await GetRemindersAsync("&includePrices=true")).Where(item => item.Text.StartsWith("Prices", StringComparison.Ordinal))
+            .ToDictionary(item => item.SecurityId ?? Guid.Empty, item => item.Prices);
+
+        // Alder: 6 shares for 600 and 2 for 280. Cedar: 3 shares cost 2.63 dollars in whole cents.
+        prices[example.AlderId].ShouldBe(new SharePricesResponse("GBP", 150, false, 110, false, 36.36m));
+        prices[example.BeechId].ShouldBe(new SharePricesResponse("GBP", null, false, 50, false, null));
+        prices[foreignId].ShouldBe(new SharePricesResponse("USD", 0.75m, false, 0.8767m, false, -14.45m));
+        (prices[notHeldId], prices[Guid.Empty]).ShouldBe((null, null));
+        (await GetRemindersAsync("")).ShouldAllBe(item => item.Prices == null);
+
+        async Task<IReadOnlyList<ReminderResponse>> GetRemindersAsync(string query) =>
+            (await api.Alex.GetFromJsonAsync<RemindersResponse>($"/api/trades/reminders?pageSize=100{query}", CancellationToken))!.Reminders.Items;
     }
 
     [Fact]
@@ -184,6 +214,9 @@ public sealed class CurrentEndpointTests(TradesApiFixture api) : IClassFixture<T
     private async Task AddAsync(Guid accountId, Guid securityId, string type, string tradeDate, int? quantity, int amountGbp, int feesGbp = 0) =>
         (await api.Alex.PostAsJsonAsync(
             "/api/trades/transactions", new { accountId, securityId, type, tradeDate, quantity, amountGbp, feesGbp }, CancellationToken)).EnsureSuccessStatusCode();
+
+    private async Task RemindAsync(object request) =>
+        (await api.Alex.PutAsJsonAsync("/api/trades/reminders", request, CancellationToken)).EnsureSuccessStatusCode();
 
     private async Task SetPriceAsync(Guid securityId, decimal price, string currency = "GBP") =>
         (await api.Alex.PutAsJsonAsync("/api/trades/prices", new { prices = new[] { new { securityId, price, currency } } }, CancellationToken))
