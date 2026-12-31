@@ -28,7 +28,7 @@ C4Container
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-In development, Aspire starts all three containers. The web app never talks to the database or the price provider directly.
+In development, Aspire starts all three containers. Outside development, the API also serves the built web app (`Common/WebPages/`), so one program has both. The web app never talks to the database or the price provider directly.
 
 ## Solution layout (target)
 
@@ -155,9 +155,9 @@ If the app is ever served from a different origin than the API, this needs revis
 
 **Other**
 
-- **Secure by default.** A fallback authorization policy requires a signed-in user on **every** endpoint. Only endpoints that call `.AllowAnonymous()` are public: `POST /api/auth/login` and the health checks (Development only). A test checks that list.
+- **Secure by default.** A fallback authorization policy requires a signed-in user on **every** endpoint. Only endpoints that call `.AllowAnonymous()` are public: `POST /api/auth/login`, the health checks (Development only) and the web pages (outside Development only), which have no data. Tests check this.
 - The API answers **401 / 403** instead of redirecting to a login page. The web app decides what to show.
-- In development, the Vite dev server proxies `/api` to the API, so the browser sees one origin. That keeps the strict cookie settings working.
+- In development, the Vite dev server proxies `/api` to the API, so the browser sees one origin. That keeps the strict cookie settings working. Outside development, the API serves the pages itself, so it is one origin there too.
 - **Outside Development:** the exception handler returns ProblemDetails without stack traces, and HSTS and HTTPS redirection are on.
 - **Later:** passkeys (WebAuthn), which ASP.NET Core Identity supports from .NET 10, for passwordless sign-in. They'd be planned as their own step.
 

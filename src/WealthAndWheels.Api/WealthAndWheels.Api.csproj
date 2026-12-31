@@ -30,4 +30,13 @@
     <ProjectReference Include="..\WealthAndWheels.ServiceDefaults\WealthAndWheels.ServiceDefaults.csproj" />
   </ItemGroup>
 
+  <!-- "dotnet publish" adds the web app, so one folder has everything. A build doesn't need it. -->
+  <Target Name="AddWebPages" AfterTargets="ComputeFilesToPublish">
+    <Error Condition="!Exists('../web/dist/index.html')" Text="Build the web app first: run 'npm run build' in src/web." />
+    <ItemGroup>
+      <WebPage Include="../web/dist/**" />
+      <ResolvedFileToPublish Include="@(WebPage->'%(FullPath)')" RelativePath="wwwroot/%(WebPage.RecursiveDir)%(WebPage.Filename)%(WebPage.Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>
