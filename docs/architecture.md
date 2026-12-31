@@ -158,7 +158,7 @@ If the app is ever served from a different origin than the API, this needs revis
 - **Secure by default.** A fallback authorization policy requires a signed-in user on **every** endpoint. Only endpoints that call `.AllowAnonymous()` are public: `POST /api/auth/login`, the health checks (Development only) and the web pages (outside Development only), which have no data. Tests check this.
 - The API answers **401 / 403** instead of redirecting to a login page. The web app decides what to show.
 - In development, the Vite dev server proxies `/api` to the API, so the browser sees one origin. That keeps the strict cookie settings working. Outside development, the API serves the pages itself, so it is one origin there too.
-- **Outside Development:** the exception handler returns ProblemDetails without stack traces, and HSTS and HTTPS redirection are on.
+- **Outside Development:** the exception handler returns ProblemDetails without stack traces, and HSTS and HTTPS redirection are on. [Live](live.md) only answers at its own address, and keeps the keys of its sign-in cookies in a protected folder, so a restart signs nobody out.
 - **Later:** passkeys (WebAuthn), which ASP.NET Core Identity supports from .NET 10, for passwordless sign-in. They'd be planned as their own step.
 
 | Endpoint | Auth | Result |

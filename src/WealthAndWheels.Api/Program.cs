@@ -1,6 +1,7 @@
 using FluentValidation;
 using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Identity;
+using WealthAndWheels.Api.Common.Live;
 using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Common.WebPages;
@@ -14,6 +15,7 @@ using WealthAndWheels.Api.Features.Trades.SuggestTickers;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddLive();
 builder.AddServiceDefaults();
 builder.AddPersistence();
 builder.AddIdentityAuth();

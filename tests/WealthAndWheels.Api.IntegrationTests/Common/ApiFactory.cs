@@ -12,7 +12,7 @@ namespace WealthAndWheels.Api.IntegrationTests.Common;
 /// Startup applies the real migrations and seeds the made-up accounts below.
 /// With a folder of web pages it runs as it does live, outside development.
 /// </summary>
-public sealed class ApiFactory(string connectionString, string? webPagesFolder = null) : WebApplicationFactory<Program>
+public sealed class ApiFactory(string connectionString, string? webPagesFolder = null, string? liveFolder = null) : WebApplicationFactory<Program>
 {
     public const string Password = "Correct-Horse-42";
 
@@ -53,6 +53,7 @@ public sealed class ApiFactory(string connectionString, string? webPagesFolder =
 
         builder.UseSetting("ConnectionStrings:wealthdb", connectionString);
         builder.UseSetting("Database:AutoMigrate", "true");
+        builder.UseSetting("LiveFolder", liveFolder);
         builder.ConfigureTestServices(services => services.AddSingleton<IPriceProvider>(Prices));
 
         TestAccount[] accounts = [Alex, Sam, Robin];
