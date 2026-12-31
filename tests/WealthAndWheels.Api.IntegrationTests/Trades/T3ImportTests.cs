@@ -81,6 +81,18 @@ public sealed class T3ImportTests(TradesApiFixture api) : IClassFixture<TradesAp
         (await response.Content.ReadAsStringAsync(CancellationToken)).ShouldContain("from another type of account");
     }
 
+    [Fact]
+    public async Task Import_SavesAReinvestedDividendAndItsBuy_WithoutTheMoveBetweenThem()
+    {
+        var accountId = await TradesApiFixture.GetOrAddAccountAsync(api.Alex, "T3", "C5");
+        object[] files = [Create(ReinvestmentIn, Buy("B301", "Cygnus plc")), Create(Dividend("Cygnus plc"), ReinvestmentOut)];
+        object[] choices = [new { name = "Cygnus plc", newName = "Cygnus", quoteCurrency = "GBP" }];
+
+        (await SendAsync("", accountId, choices, files)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        (await ListAsync(accountId)).Select(row => row.AmountGbp).ShouldBe([-1511.95m, 5m], ignoreOrder: true);
+    }
+
     private static async Task<Guid> AddCompanyAsync(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/trades/securities", new { name = "Borealis", quoteCurrency = "GBP" }, CancellationToken);
