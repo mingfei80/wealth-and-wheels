@@ -27,6 +27,7 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 | Back up the development database (run by the user) | `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>` |
 | Prepare the laptop for live (run by the user) | `./scripts/setup-live-service.ps1`, see [docs/live.md](docs/live.md) |
 | Put the latest `main` live (run by the user) | `./scripts/deploy-live.ps1` |
+| Back up live every night (set up by the user) | `./scripts/backup-live.ps1 -Register` |
 | Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
 | Regenerate the API client (after changing an endpoint) | `dotnet build`, then `npm run generate:api` (in `src/web`) |
 
