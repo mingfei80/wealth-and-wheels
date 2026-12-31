@@ -1358,9 +1358,10 @@ export class TradesClient {
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
      * @param isDone (optional) 
+     * @param includePrices (optional) 
      * @return OK
      */
-    getReminders(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, isDone?: boolean | undefined, signal?: AbortSignal): Promise<RemindersResponse> {
+    getReminders(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, isDone?: boolean | undefined, includePrices?: boolean | undefined, signal?: AbortSignal): Promise<RemindersResponse> {
         let url_ = this.baseUrl + "/api/trades/reminders?";
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
@@ -1382,6 +1383,10 @@ export class TradesClient {
             throw new globalThis.Error("The parameter 'isDone' cannot be null.");
         else if (isDone !== undefined)
             url_ += "isDone=" + encodeURIComponent("" + isDone) + "&";
+        if (includePrices === null)
+            throw new globalThis.Error("The parameter 'includePrices' cannot be null.");
+        else if (includePrices !== undefined)
+            url_ += "includePrices=" + encodeURIComponent("" + includePrices) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2770,6 +2775,7 @@ export interface ReminderResponse {
     plan: ReminderPlan | undefined;
     comment: string | undefined;
     status: ReminderStatus;
+    prices?: SharePricesResponse | undefined;
 }
 
 export interface RemindersResponse {
@@ -2893,6 +2899,22 @@ export interface ShareFigures {
     value: number | undefined;
     profit: number | undefined;
     percent: number | undefined;
+}
+
+/** For one share, in the currency of the shares. The average is what the shares that are still held cost, in all accounts together. */
+export interface SharePricesResponse {
+    /** Of both prices. */
+    currency: string;
+    /** The last known price. Null when there is none. */
+    price: number | undefined;
+    /** The last known price is more than a week old. */
+    isOld: boolean;
+    /** Null when the price of a buy isn't known in this currency. */
+    averagePrice: number | undefined;
+    /** The price of a buy is an estimate. */
+    isAverageEstimated: boolean;
+    /** The unrealised profit ÷ the cost, without dividends. Null when one of the prices isn't known. */
+    profitPercent: number | undefined;
 }
 
 export enum SortDirection {

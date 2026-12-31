@@ -1207,6 +1207,14 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "includePrices",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -3914,6 +3922,19 @@
           },
           "status": {
             "$ref": "#/components/schemas/ReminderStatus"
+          },
+          "prices": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SharePricesResponse"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -4359,6 +4380,51 @@
         },
         "additionalProperties": false,
         "description": "One company in the currency of its shares, to compare with a broker that shows the same. The profit is the value minus the\ncost, so it leaves out the income and, for foreign shares, the exchange rate and the charges. A figure is null when a price\nthat it needs isn't known in this currency."
+      },
+      "SharePricesResponse": {
+        "required": [
+          "currency",
+          "price",
+          "isOld",
+          "averagePrice",
+          "isAverageEstimated",
+          "profitPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Of both prices."
+          },
+          "price": {
+            "type": "number",
+            "description": "The last known price. Null when there is none.",
+            "format": "double",
+            "nullable": true
+          },
+          "isOld": {
+            "type": "boolean",
+            "description": "The last known price is more than a week old."
+          },
+          "averagePrice": {
+            "type": "number",
+            "description": "Null when the price of a buy isn't known in this currency.",
+            "format": "double",
+            "nullable": true
+          },
+          "isAverageEstimated": {
+            "type": "boolean",
+            "description": "The price of a buy is an estimate."
+          },
+          "profitPercent": {
+            "type": "number",
+            "description": "The unrealised profit ÷ the cost, without dividends. Null when one of the prices isn't known.",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "For one share, in the currency of the shares. The average is what the shares that are still held cost, in all accounts together."
       },
       "SortDirection": {
         "enum": [

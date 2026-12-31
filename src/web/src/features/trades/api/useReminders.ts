@@ -11,17 +11,27 @@ import type { SaveReminderRequest } from '../../../api/generated/client';
 interface RemindersQuery {
   /** True for the archive. */
   isDone: boolean;
+  /** Also what one share costs now, and what it cost on average. */
+  shouldIncludePrices?: boolean;
   /** Starts at 1. */
   page: number;
   pageSize: number;
 }
 
 /** What is still to do, the earliest date first, or the archive, the latest date first. */
-export function useReminders({ isDone, page, pageSize }: RemindersQuery) {
+export function useReminders({ isDone, shouldIncludePrices, page, pageSize }: RemindersQuery) {
   return useQuery({
-    queryKey: ['trades', 'reminders', isDone, page, pageSize],
+    queryKey: ['trades', 'reminders', isDone, shouldIncludePrices, page, pageSize],
     queryFn: ({ signal }) =>
-      tradesClient.getReminders(page, pageSize, undefined, undefined, isDone, signal),
+      tradesClient.getReminders(
+        page,
+        pageSize,
+        undefined,
+        undefined,
+        isDone,
+        shouldIncludePrices,
+        signal,
+      ),
     placeholderData: keepPreviousData,
   });
 }

@@ -18,6 +18,7 @@ export function useRefreshPrices() {
       void queryClient.invalidateQueries({ queryKey: ['trades', 'summary'] });
       void queryClient.invalidateQueries({ queryKey: ['trades', 'current'] });
       void queryClient.invalidateQueries({ queryKey: ['trades', 'history'] });
+      void queryClient.invalidateQueries({ queryKey: ['trades', 'reminders'] });
       return new Date();
     },
     staleTime: REFRESH_MS,

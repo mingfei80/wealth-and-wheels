@@ -184,6 +184,7 @@ A reminder is a note in the user's own words. It can have a company, a date, a p
 - **A date can be marked as a guess,** when the company hasn't confirmed it.
 - **The plan** (sell, sell half, keep, wait, gamble or not decided) is only a label. Nothing is calculated from it, and it isn't the "plan to sell" price of Current.
 - The menu shows how many are overdue or due soon. Current shows an icon beside a company with something to do.
+- **To do shows the price now and the average price** of the shares that are still held, in all accounts together. The coloured % is the unrealised profit ÷ the cost, so without dividends. They are the same figures as in the share currency view of Current.
 - A company can have several reminders. A reminder isn't for one account.
 
 ### Live prices
@@ -192,7 +193,7 @@ A reminder is a note in the user's own words. It can have a company, a date, a p
 - **Only names, ISINs, tickers and currencies are sent**, never shares, amounts or accounts.
 - **Each company needs a ticker.** Broker files give only names, or tickers without the exchange. So the app searches for the ISIN or the name and suggests the main listing in the right currency, and the user confirms it once. Saving a ticker also saves the currency its price is in.
 - **A price in another currency than expected is refused.** The same ticker can be another company at the provider.
-- Opening Summary, Current or History asks for new prices, and an open page asks again every 15 minutes. Prices checked in the last 15 minutes aren't asked again.
+- Opening Summary, Current, History or Reminders asks for new prices, and an open page asks again every 15 minutes. Prices checked in the last 15 minutes aren't asked again.
 - **The last known price is saved.** It is shown when the provider doesn't answer, and marked as old after a week.
 - **A price can be typed in**, for a fund or a delisted share that the provider doesn't have. It stays until the user changes it.
 

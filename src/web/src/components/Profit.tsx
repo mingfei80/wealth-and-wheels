@@ -1,13 +1,15 @@
 import Box from '@mui/material/Box';
-import { formatProfit } from '../lib/format';
+import { formatPercent, formatProfit } from '../lib/format';
 
 interface ProfitProps {
   amount: number | null | undefined;
   currency?: string;
+  /** The amount is a percentage, not money. */
+  isPercent?: boolean;
 }
 
 /** A profit in green or a loss in red. The sign is always shown, so the colour is never the only signal. */
-export function Profit({ amount, currency = 'GBP' }: ProfitProps) {
+export function Profit({ amount, currency = 'GBP', isPercent = false }: ProfitProps) {
   if (amount == null) {
     return null;
   }
@@ -16,7 +18,7 @@ export function Profit({ amount, currency = 'GBP' }: ProfitProps) {
 
   return (
     <Box component="span" sx={{ color }}>
-      {formatProfit(amount, currency)}
+      {isPercent ? formatPercent(amount) : formatProfit(amount, currency)}
     </Box>
   );
 }
