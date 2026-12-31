@@ -221,6 +221,7 @@ T2 takes its currency charge inside the exchange rate, and no file lists it. The
 | Sales | Profit per sale and per year; approve, undo, and lock a year |
 | History | Approved sales with their income and charges, grouped by year or by company. Opens down to each buy and dividend. Filters: year, account, company. |
 | Current | What is held, at the last known price: value, unrealised profit, income, charges, plan to sell and days held. Grouped by company or by account, in pounds or in the currency of the shares. |
+| Reminders | Notes with an optional company, date and plan, in two tabs: To do and Archive. Done asks what the user did. |
 | Summary | What the accounts are worth, money paid in and taken out, and the total return. Per account, and per year with the sale profit, dividends, bonuses, interest, account fees and charges. |
 
 Summary, History and Current share a `GroupedTable` component built on the free MUI `Table`. The API does all calculations; React only displays them.
