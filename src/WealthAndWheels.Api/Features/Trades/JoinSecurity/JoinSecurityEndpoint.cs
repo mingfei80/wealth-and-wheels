@@ -7,7 +7,7 @@ using WealthAndWheels.Api.Features.Trades.Entities;
 namespace WealthAndWheels.Api.Features.Trades.JoinSecurity;
 
 /// <summary>
-/// Joins two companies that are really one. The transactions, names, events and sell plans move to the company that is kept,
+/// Joins two companies that are really one. The transactions, names, events, reminders and sell plans move to the company that is kept,
 /// and the other one is removed. Everything is saved together, or nothing is.
 /// </summary>
 public sealed class JoinSecurityEndpoint : IEndpoint
@@ -63,6 +63,9 @@ public sealed class JoinSecurityEndpoint : IEndpoint
         var transactions = await dbContext.Set<AccountTransaction>()
             .Where(transaction => transaction.SecurityId == id).ToListAsync(cancellationToken);
         transactions.ForEach(transaction => transaction.SecurityId = kept.Id);
+
+        var reminders = await dbContext.Set<Reminder>().Where(item => item.SecurityId == id).ToListAsync(cancellationToken);
+        reminders.ForEach(reminder => reminder.SecurityId = kept.Id);
 
         var names = removed.Aliases.ToList();
         names.ForEach(alias => alias.SecurityId = kept.Id);

@@ -1,6 +1,6 @@
 # Trades: database design
 
-> **Built** (steps 08 to 17). The EF Core configurations and migrations are the source of truth; update this page in the same PR as a change to them.
+> **Built** (steps 08 to 18b). The EF Core configurations and migrations are the source of truth; update this page in the same PR as a change to them.
 
 This page describes structure only. Never add real names, holdings or amounts to it.
 
@@ -26,6 +26,7 @@ erDiagram
     CompanyEvents |o--o{ ApprovedSales : "is approved as, per account"
     Accounts ||--o{ SellPlans : "has"
     Securities ||--o{ SellPlans : "has"
+    Securities |o--o{ Reminders : "is about"
 
     Brokers {
         guid Id PK
@@ -119,6 +120,16 @@ erDiagram
         decimal TargetPrice
         string Currency
     }
+    Reminders {
+        guid Id PK
+        guid SecurityId FK "null if general"
+        string Text
+        date DueDate "optional"
+        bool IsDateGuess
+        string Plan "optional, only a label"
+        string Comment "optional, what was done"
+        datetimeoffset DoneAt "null while to do"
+    }
     SecurityPrices {
         guid Id PK
         guid SecurityId FK
@@ -151,15 +162,17 @@ erDiagram
 | `SecurityPrices` | The last known price of a company, live or typed in. A new one replaces it. | 17 |
 | `FxRates` | Exchange rates: the latest one, and those of the days of foreign trades | 17 |
 | `SellPlans` | The user's target sell price | 17 |
+| `Reminders` | The user's notes, with the date to look at them again | 18b |
 
 ## Rules
 
 - **Precision:** quantities, prices and FX rates are `decimal(28,10)`, set in each entity's configuration, because one provider exports 10 decimal places. GBP amounts keep the default `decimal(18,6)`.
 - **`AmountGbp`** is the actual cash movement: negative for buys and fees, positive for sells and dividends. `FeesGbp` is already included in it.
 - **Not stored, because it can be calculated:** holdings, average cost, the income and charges of a sale, unrealised P/L, percentages, suggested sales, whether an approved sale needs a review, and its company (from the transaction or event). Profit on an approved sale is `ProceedsGbp − CostGbp`.
-- **Enums** (`AccountType`, `FileKind`, `Type`, `Source`) are stored as text so the data is readable.
+- **Enums** (`AccountType`, `FileKind`, `Type`, `Source`, `Plan`) are stored as text so the data is readable.
 - **`AccountTransactions` checks:** a buy or sell needs a security and a quantity, a quantity is always positive (`Type` gives the direction), fees are never negative, and a price needs a currency.
 - **`CompanyEvents` checks:** a split or merger needs both share numbers, all numbers are positive, only a merger has a new security, and only a buyout has a payment.
+- **`Reminders` check:** only a date can be a guess.
 - **An `ApprovedSales` row** comes from exactly one of a transaction or a company event (check constraint).
 - **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account, security or transaction through the user filter before linking to it. Isolation tests cover this.
 - **No cascade deletes.** An account or security with transactions can't be deleted.

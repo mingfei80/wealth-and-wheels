@@ -1316,6 +1316,122 @@ export class TradesClient {
      * @param pageSize (optional) 
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
+     * @param isDone (optional) 
+     * @return OK
+     */
+    getReminders(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, isDone?: boolean | undefined, signal?: AbortSignal): Promise<PagedListOfReminderResponse> {
+        let url_ = this.baseUrl + "/api/trades/reminders?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (isDone === null)
+            throw new globalThis.Error("The parameter 'isDone' cannot be null.");
+        else if (isDone !== undefined)
+            url_ += "isDone=" + encodeURIComponent("" + isDone) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetReminders(_response);
+        });
+    }
+
+    protected processGetReminders(response: Response): Promise<PagedListOfReminderResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfReminderResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfReminderResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    saveReminder(body: SaveReminderRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/trades/reminders";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSaveReminder(_response);
+        });
+    }
+
+    protected processSaveReminder(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
      * @return OK
      */
     getSaleYears(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfSaleYearResponse> {
@@ -2504,6 +2620,13 @@ export interface PagedListOfHoldingResponse {
     totalCount: number;
 }
 
+export interface PagedListOfReminderResponse {
+    items: ReminderResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfSaleResponse {
     items: SaleResponse[];
     page: number;
@@ -2579,6 +2702,35 @@ export interface ProblemDetails {
     instance?: string | undefined;
 }
 
+export enum ReminderPlan {
+    Sell = "Sell",
+    SellHalf = "SellHalf",
+    Keep = "Keep",
+    Wait = "Wait",
+    Gamble = "Gamble",
+    NotDecided = "NotDecided",
+}
+
+export interface ReminderResponse {
+    id: string;
+    securityId: string | undefined;
+    securityName: string | undefined;
+    text: string;
+    dueDate: string | undefined;
+    isDateGuess: boolean;
+    plan: ReminderPlan | undefined;
+    comment: string | undefined;
+    status: ReminderStatus;
+}
+
+export enum ReminderStatus {
+    Overdue = "Overdue",
+    DueSoon = "DueSoon",
+    Later = "Later",
+    NoDate = "NoDate",
+    Done = "Done",
+}
+
 /** Says which sale: an account, with a transaction or a company event. */
 export interface SaleKey {
     accountId: string;
@@ -2629,6 +2781,18 @@ export interface SavePricesRequest {
 export interface SavePricesResponse {
     /** The companies that weren't changed, because the price provider doesn't know their ticker. */
     unknownTickers: string[];
+}
+
+/** Without an ID, a reminder is added. With one, all its values are replaced. */
+export interface SaveReminderRequest {
+    text: string;
+    id?: string | undefined;
+    securityId?: string | undefined;
+    dueDate?: string | undefined;
+    isDateGuess?: boolean;
+    plan?: ReminderPlan | undefined;
+    comment?: string | undefined;
+    isDone?: boolean;
 }
 
 /** Without a target price, the plan is removed. */
