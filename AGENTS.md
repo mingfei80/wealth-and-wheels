@@ -26,6 +26,7 @@ Examples, seed data and test fixtures must use **made-up** data. Before committi
 | Add a migration | `dotnet ef migrations add <Name> --project src/WealthAndWheels.Api --output-dir Common/Persistence/Migrations` |
 | Back up the development database (run by the user) | `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>` |
 | Prepare the laptop for live (run by the user) | `./scripts/setup-live-service.ps1`, see [docs/live.md](docs/live.md) |
+| Put the latest `main` live (run by the user) | `./scripts/deploy-live.ps1` |
 | Frontend lint / types / format | `npm run lint`, `npm run typecheck`, `npm run format` (in `src/web`) |
 | Regenerate the API client (after changing an endpoint) | `dotnet build`, then `npm run generate:api` (in `src/web`) |
 
@@ -65,7 +66,7 @@ Full detail: [docs/architecture.md](docs/architecture.md).
 - Development and tests use the **containerised** SQL Server that Aspire / Testcontainers start (Podman or Docker).
 - The development database may hold the user's **real data**. Never delete or reset it or its container volume, and never copy its contents into code, tests, docs, logs or PRs.
 - The **live** database is a separately installed SQL Server. Agents must **never** connect to it, run migrations against it, or change its connection settings.
-- Migrations are applied automatically **only in Development**. Live migrations are applied by a person, using a reviewed idempotent script ([docs/architecture.md](docs/architecture.md#applying-migrations-to-the-live-database)).
+- Migrations are applied automatically **only in Development**. Live migrations are applied by a person, with `scripts/deploy-live.ps1` ([docs/architecture.md](docs/architecture.md#applying-migrations-to-the-live-database)).
 - `dotnet build` starts the API to write its OpenAPI document. Startup work that touches a database must stay inside the `IsDescribingApi` check in `Program.cs`, so a build never connects to one.
 - One migration per schema change, named for what it does. No empty migrations. Never edit a migration that has been merged; add a new one.
 

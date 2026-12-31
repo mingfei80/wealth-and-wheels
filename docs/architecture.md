@@ -173,7 +173,7 @@ If the app is ever served from a different origin than the API, this needs revis
 |---|---|---|
 | **Development** (`https` profile, the default) | A container started by Aspire (`AddSqlServer("sql").WithDataVolume()`, persistent lifetime), running on Podman | Applied on API startup, because the AppHost sets `Database__AutoMigrate=true` |
 | **Tests** | A throwaway SQL Server 2025 container started by Testcontainers (one per test run), reset with Respawn before each test | `EnsureCreated` on the test model |
-| **Live** (`live` profile) | A separately installed SQL Server. The AppHost `live` launch profile sets `UseLiveDatabase=true`, which switches to `AddConnectionString("wealthdb")`, with the value kept in AppHost user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
+| **Live** ([live.md](live.md)) | SQL Server installed on Windows. The connection string is in the settings file of the service. | **Never automatic.** The deploy script shows the SQL, and a person says yes. |
 
 Agents and automated tooling must never connect to the live database.
 
@@ -197,20 +197,7 @@ Rules:
 
 ### Applying migrations to the live database
 
-This is always done by a person, never by the app or an agent. It's first needed after step 04, which adds the first tables.
-
-1. **Back up the live database** (SSMS: right-click the database → *Tasks* → *Back Up…*).
-2. **Generate an idempotent script.** It checks `__EFMigrationsHistory` and skips migrations that are already applied, so running it twice is safe:
-
-   ```bash
-   dotnet ef migrations script --idempotent --project src/WealthAndWheels.Api -o migrate.sql
-   ```
-
-3. **Read `migrate.sql`.** Look for `DROP` statements or anything unexpected.
-4. **Run it against the live database** in SSMS (or Azure Data Studio / `sqlcmd`).
-5. Start the app with the `live` profile and check that it works.
-
-Don't commit `migrate.sql`: it's a build output and easy to regenerate (it's in `.gitignore`).
+This is always done by a person, never by the app or an agent. [`scripts/deploy-live.ps1`](../scripts/deploy-live.ps1) makes an idempotent script of the migrations that live doesn't have yet, shows it, warns about lines that remove something, and waits for a yes. It backs up the database before it changes anything. See [live.md](live.md#put-a-new-version-live).
 
 ## Observability
 
