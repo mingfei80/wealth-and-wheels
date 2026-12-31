@@ -27,6 +27,30 @@ There is no password in the settings: the service has its own Windows account, `
 
 The service isn't started yet: it has no app and no database.
 
+## Copy your data to live, once
+
+Do this after the setup and before the first deploy. A copy has everything: the accounts to sign in with, approvals, locked years, company events and typed prices. Importing the broker files again would lose those.
+
+1. Start the **development** app and note the figures on Summary and History.
+2. Back up the development database, and **enter nothing in it after this**:
+
+   ```powershell
+   ./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>
+   ```
+
+3. In PowerShell as administrator, with the file that step 2 named:
+
+   ```powershell
+   ./scripts/copy-to-live.ps1 -BackupFile <file>
+   ```
+
+   It stops if live already has a database. It only goes one way: a database of SQL Server 2025 can't go back to the 2022 of development. So keep the backup file.
+4. Deploy (below), open `https://wealth-wheels.localhost` and sign in as before.
+5. Check that the top bar says **Live**, and that the figures are the same. Those with live prices may have moved.
+6. Turn on the [nightly backup](#back-up-every-night).
+
+**From then on, enter real data only where the top bar says Live.** The development database keeps its old copy, which is still real data.
+
 ## Put a new version live
 
 Do this for the first version and for every later one. Stop the development app first. In PowerShell as administrator, on an up-to-date `main`:
@@ -40,7 +64,7 @@ Do this for the first version and for every later one. Stop the development app 
 3. It stops the app, backs up the database, changes it, replaces the app and starts it. This takes a moment.
 4. It checks that the app answers and can read its database.
 
-The first time, it creates an empty database without accounts, so nobody can sign in until your data is copied there (step 24 of the roadmap).
+If live has no database, it creates an empty one without accounts, so nobody can sign in. That is why you copy your data first.
 
 If a step fails before the database or the app is changed, the version from before starts again by itself. Otherwise the script says so, and you choose: solve the problem and run it again, or go back.
 

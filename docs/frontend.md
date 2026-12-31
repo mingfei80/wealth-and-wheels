@@ -89,6 +89,8 @@ dotnet publish src/WealthAndWheels.Api --configuration Release --output <folder 
 
 The app shell ([src/web/src/app/AppShell.tsx](../src/web/src/app/AppShell.tsx)) follows MUI's responsive drawer layout: a top bar, side navigation that is always visible on larger screens and slides in on small ones, and the page content. It only uses components from the allowed list above. The theme follows the system's light or dark setting.
 
+The top bar always shows which data is in use: **Development** (orange) from the Vite dev server, or **Live** (green) from the built web app.
+
 ## Money display
 
 - Format with `Intl.NumberFormat` using the amount's currency code.

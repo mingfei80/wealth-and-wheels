@@ -207,9 +207,9 @@ T2 takes its currency charge inside the exchange rate, and no file lists it. The
 
 ## Real data and backups
 
-- **For now, real files are imported into the development database**, by the user. A live database is set up later, as its own step. Tests always use made-up data in a throwaway database.
+- **Real files are imported into the development database until the user copies it to live** ([how](../live.md#copy-your-data-to-live-once)). After that, real data goes only into live. Tests always use made-up data in a throwaway database.
 - The development database lives in a container volume. **Never delete or reset that volume**: files can be imported again, but approvals, manual entries and company events would be lost.
-- [scripts/backup-dev-database.ps1](../../scripts/backup-dev-database.ps1) backs up the development database, and can restore a backup. Start the app first, then run `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>`.
+- [scripts/backup-dev-database.ps1](../../scripts/backup-dev-database.ps1) backs up the development database, and can restore a backup. Live has [its own backups](../live.md#back-up-every-night). Start the app first, then run `./scripts/backup-dev-database.ps1 -Folder <folder outside the repo>`.
 - Back up the database before each import, before unlocking a year, and before a migration that changes existing tables. Keep a backup and the original broker files, encrypted, on another drive or in the cloud.
 
 ## Screens
