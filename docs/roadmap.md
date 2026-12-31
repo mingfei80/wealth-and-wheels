@@ -78,8 +78,22 @@ Agents write and test these scripts against development or throwaway databases o
 | 24 | `live-database-label` | A Live or Development label in the top bar, and the steps to copy the development database to live. A person then does the copy by backup and restore. It only goes one way, from SQL Server 2022 to 2025, so the original backup is kept. |
 | Later | `sql-server-2025` | The development container moves to SQL Server 2025 too. It only goes one way, so after the real data is in live, and with a backup first. |
 
+## Module 2: Expenses
+
+Design: [modules/expenses.md](modules/expenses.md) and [modules/expenses-database.md](modules/expenses-database.md). Later steps may change as earlier ones are built, and any step over the size budget is split into parts when it is reached.
+
+| # | Branch | Scope |
+|---|---|---|
+| 25 | `expenses-plan` | This plan, the table design, and `.ods` and `.pdf` files blocked from Git. **No code.** |
+| 26 | `expenses-import` | Move the import code that both modules need to `Common/`. Accounts, payments, the E1, E2 and E3 readers, preview, save and the Import screen. |
+| 27 | `expenses-categories` | Groups, categories, payment types, shop rules, and the To sort screen. |
+| 28 | `expenses-months` | The Month and Year screens. |
+| 29 | `expenses-more-accounts` | The E4 and E5 readers, and cash typed by hand. |
+| 30 | `expenses-orders` | Gift card and marketplace orders, linked to their payments. |
+| 31 | `expenses-older-years` | The older years, from the old workbooks. |
+
 ## Modules: planned later
 
-Expenses and Vehicles are **not planned yet**. The module docs ([expenses](modules/expenses.md), [vehicles](modules/vehicles.md)) are early drafts.
+Vehicles is **not planned yet**. Its [module doc](modules/vehicles.md) is an early draft.
 
 Each module gets its own planning step: requirements are confirmed, its doc is updated, and its PRs are added to this page. Only then does building start.

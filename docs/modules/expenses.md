@@ -1,45 +1,133 @@
-# Module 2: Yearly expenses and statement imports
+# Module 2: Expenses
 
-> **Draft.** This module is not planned yet. Requirements are confirmed in its own planning step after roadmap step 06 (see [../roadmap.md](../roadmap.md)).
+> **Planned, not built yet.** Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
-Import statements (credit card, gift card, bank and similar), categorise each transaction, and report spending per year and per category.
+Replace a hand-kept spreadsheet and show where the money goes, month by month. Import statements, give each payment a category, and show:
 
-## Entity
+- **Month:** each category with its total, then the shops in it, then the payments.
+- **Year:** categories by month.
+- **To sort:** payments without a category yet.
 
-`ExpenseTransaction : IUserOwned`
+GBP is the reporting currency. All examples here are made up.
 
-| Field | Type | Notes |
+## How it works
+
+```mermaid
+flowchart LR
+    F[Statement file] --> P[Preview]
+    M[Cash typed by hand] --> T[(Payments)]
+    P -->|new rows| T
+    P -->|already saved| X[Skipped]
+    T --> R[Shop rules give a type and category]
+    R -->|shop known| V[Month and Year]
+    R -->|shop unknown| S[To sort]
+    S -->|user chooses, a rule is saved| V
+    O[Order file: gift cards, marketplace] -->|adds the shop or product name| T
+```
+
+## Rules
+
+### Count each pound once
+
+This is the most important rule. A wrong category is easy to fix, but a payment counted twice makes every total wrong.
+
+- **Payments are the only rows that are added up.** They come from bank, card and wallet files, and from cash typed by hand.
+- **Orders are details.** Gift card and marketplace orders are linked to a payment and add a shop or product name. Their amounts are never added to a total, even when no payment is found for them.
+- **Every payment has a type**, and only `Spending` counts and has a category:
+
+| Type | Used for |
+|---|---|
+| `Spending` | Money that leaves the household, including money given to family. A refund is negative spending in the same category. |
+| `MoneyIn` | Salary, interest, benefits, sales. |
+| `Moved` | Between the user's own accounts: paying off a card, topping up a wallet. Also a payment made for someone who pays it back, and the payback. |
+| `Investment` | Money sent to or from a broker. The Trades module shows what happens to it. |
+| `Betting` | Stays in the list, outside every total. |
+
+- **Wallets:** the wallet's own file shows what was bought, so a bank payment to the wallet is `Moved`. If the wallet charged a card and its file doesn't list the payment, the card row counts instead.
+- **Cash:** a withdrawal is `Spending` in the category Cash. Cash payments typed by hand get their own category and are taken off that amount, so only the unexplained rest stays in Cash.
+
+### Gift cards and marketplace orders
+
+- **A gift card counts on the day it is bought**, at the price paid, not its face value. Using it in the shop never reaches a statement, so it can't count twice.
+- **A marketplace order can have several payments**, for example part wallet and part card. Each payment counts once, and all of them show the product name.
+- **Matching** uses the order number when the statement has one. Otherwise it uses the date and amount.
+- If the payments found are less than the order total, the rest is shown as "paid another way", for example with money from the user's own sales. It isn't counted, because it never left a bank, card or wallet.
+
+Example:
+
+| Order | Counted | Detail only |
 |---|---|---|
-| `Id` | `Guid` | |
-| `UserId` | `string` | Set automatically; filtered globally |
-| `Date` | `DateOnly` | Transaction date |
-| `Merchant` | `string` | Description as it appears on the statement, trimmed |
-| `Amount` | `decimal` | Positive = spend, negative = refund/credit |
-| `Currency` | `string` (ISO 4217) | Defaults to `GBP` |
-| `Category` | `string` | Defaults to a value from the merchant rules (later); the user can edit it |
-| `Source` | `string` | e.g. `CreditCard`, `GiftCard`, `Bank` |
-| `SourceAccount` | `string` | User-chosen label, **not** an account number |
-| `ExternalTransactionHash` | `string` | Unique per user. Stops a re-import from creating duplicate rows. |
+| £50 gift card for Shop A | £47.50 on a card | Shop A, face value £50 |
+| Lamp, £40 | £25 on the wallet | Lamp, total £40, £15 paid another way |
 
-## Import
+### Groups and categories
 
-1. The user uploads a CSV and picks a **statement format** (one mapping per provider: column names, date format, sign convention).
-2. `CsvHelper` parses the file using a `ClassMap` for that format.
-3. Each row is normalised: date, trimmed merchant, amount with the correct sign.
-4. `ExternalTransactionHash = SHA256(UserId | Source | SourceAccount | Date | Amount | Merchant | occurrence index)`. The occurrence index tells genuine same-day, same-amount repeats apart.
-5. Rows whose hash already exists are **skipped and counted**, not duplicated.
-6. The response reports how many rows were imported, skipped as duplicates, and rejected, with a reason for each rejection.
+Categories say what the money was for, not where it was spent. Each belongs to one group. These are the defaults:
 
-- Uploaded files are processed in memory and **not stored**.
-- Test fixtures use made-up statements only.
+| Group | Categories |
+|---|---|
+| Home | Mortgage, Council tax, Energy & water, Property charges, Phone, broadband & subscriptions, Home & DIY |
+| Food | Groceries, Eating out |
+| Getting around | Fuel, Car costs, Train, bus & parking |
+| Personal | Clothes & shoes, Health, Beauty & hair, Online shopping |
+| Family & fun | Kids & school, Money to family, Days out, Holidays |
+| Other | Cash, Bank fees & interest, Everything else |
 
-## Reports
+- The user can add, rename, move and join categories. Old payments follow.
+- "To sort" is a waiting list, not a category. Its total is always shown, so nothing is hidden.
 
-- Yearly total, monthly breakdown, and per category. Charts use `@mui/x-charts`.
-- Complex reports may use raw SQL (`SqlQuery<T>`). It must still filter by `UserId`, because raw SQL bypasses the global query filter. Each report needs an isolation test.
+### Shop rules
 
-## Planned slices
+A rule says: if the description contains this text, show this shop name, type and category.
 
-`ImportStatement`, `GetExpenses` (paged, filterable by year, category and source), `UpdateExpenseCategory`, `DeleteExpense`, `GetYearlyReport`.
+| Contains | Shop | Category |
+|---|---|---|
+| `SHOP A PETROL` | Shop A fuel | Fuel |
+| `SHOP A` | Shop A | Groceries |
+
+- **The longest matching text wins**, so `SHOP A PETROL` beats `SHOP A`.
+- Choosing a category in To sort can save a rule, so each shop is asked once.
+- **A choice made by hand on one payment is never overwritten.** Changing a rule updates the other payments of that shop.
+- If no rule matches, the category from the file is offered as a suggestion.
+- Rules are the user's own data. They stay in the database and are never committed.
+
+### Accounts and privacy
+
+- Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app.
+- **Never name a bank, card or wallet provider in this repo.** Use the codes, as Trades does for brokers.
+- Never commit real shop rules, statements or amounts. Test files are made-up text inside the test code.
+- Readers drop names, addresses, emails, phone numbers and card numbers. File names are not stored.
+
+### Importing
+
+It works like [Trades](trades.md#importing): choose files, see a preview, then save.
+
+- **Repeats** are found by the reference. Rows without one are compared by content and counted, because two equal payments on one day can both be real.
+- **Overlap is safe; gaps are not.** The screen shows the last date saved for each account.
+- **The import warns about missing files:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up.
+- Files are sent as JSON, as in Trades.
+
+| Format | Kind | Watch out for |
+|---|---|---|
+| E1 | Credit card | Use the detailed CSV export: it has a unique reference, a town and a category. |
+| E2 | Credit card | No reference. The newer layout has a type column that can be empty, so repeats ignore it. A file for an open statement overlaps the next one. |
+| E3 | Bank account | No reference and no balance. A description can hold a comma without quotes. |
+| E4 | Wallet | Has a reference and a balance. Rows that don't change the balance are skipped. A foreign payment uses its GBP conversion row. |
+| E5 | Bank account | Has a running balance. |
+| E0 | Our own simple CSV | Date, description, amount and an optional category. For the older years. |
+
+PDF statements and old workbooks are converted once, by a script outside the app, and checked against their printed totals. The app reads CSV and Excel files only.
+
+### Older years
+
+- Detailed statements start on **1 January 2025**.
+- Earlier years come **only from the old workbooks**, never also from bank files, or payments would count twice.
+- Old categories move to the new ones by a fixed list. Mixed ones are decided by the shop rules.
+
+## Not in this module
+
+- Vehicle running costs in detail: see [vehicles.md](vehicles.md).
+- Results of betting: the payments are kept, but nothing is calculated.
+- Accounts in other currencies.

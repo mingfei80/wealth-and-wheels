@@ -5,7 +5,7 @@ A small, self-hosted household finance app with one login per household member. 
 | Module | What it does | Status |
 |---|---|---|
 | **Trades** | Buy/sell history with realized P/L. Open positions are priced live for unrealized P/L, reported in GBP with the native currency alongside. A summary shows what each account is worth and its total return. | Built |
-| **Expenses** | Imports credit-card, gift-card and other statements (CSV), categorises the spending and reports it by year. | Planned |
+| **Expenses** | Imports card, bank and wallet statements, sorts the spending into categories and reports it by month and year. | Planned |
 | **Vehicles** | Maintenance and service history. | Later |
 
 > **Status:** signing in and the Trades module work. The rest arrives one small PR at a time; see [docs/roadmap.md](docs/roadmap.md).
@@ -32,6 +32,7 @@ Details and the reasons behind each choice are in [docs/tech-stack.md](docs/tech
 | [docs/modules/trades.md](docs/modules/trades.md) | Trades module design |
 | [docs/modules/trades-database.md](docs/modules/trades-database.md) | Trades table design, with a diagram |
 | [docs/modules/expenses.md](docs/modules/expenses.md) | Expenses module design |
+| [docs/modules/expenses-database.md](docs/modules/expenses-database.md) | Expenses table design |
 | [docs/modules/vehicles.md](docs/modules/vehicles.md) | Vehicles module (future) |
 | [docs/pr-workflow.md](docs/pr-workflow.md) | One PR at a time, the size budget, and splitting big steps |
 | [docs/roadmap.md](docs/roadmap.md) | The planned PRs |

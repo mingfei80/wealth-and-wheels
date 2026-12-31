@@ -43,6 +43,8 @@ secrets.json
 *.xls
 *.xlsx
 *.xlsm
+*.ods
+*.pdf
 *.ofx
 *.qif
 *.bak
