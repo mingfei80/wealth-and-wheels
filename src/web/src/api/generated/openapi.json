@@ -752,6 +752,33 @@
         }
       }
     },
+    "/api/trades/reminders/{id}": {
+      "delete": {
+        "tags": [
+          "Trades"
+        ],
+        "operationId": "DeleteReminder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trades/securities/names/{nameId}": {
       "delete": {
         "tags": [
@@ -1188,7 +1215,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedListOfReminderResponse"
+                  "$ref": "#/components/schemas/RemindersResponse"
                 }
               }
             }
@@ -2526,7 +2553,8 @@
           "plan",
           "figures",
           "shareFigures",
-          "lines"
+          "lines",
+          "reminders"
         ],
         "type": "object",
         "properties": {
@@ -2599,6 +2627,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HoldingLineResponse"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingReminderResponse"
             }
           }
         },
@@ -3033,6 +3067,39 @@
           "Buyout",
           "WriteOff"
         ]
+      },
+      "HoldingReminderResponse": {
+        "required": [
+          "text",
+          "dueDate",
+          "plan"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ReminderPlan"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "A reminder about the company that is still to do."
       },
       "HoldingResponse": {
         "required": [
@@ -3847,6 +3914,24 @@
           },
           "status": {
             "$ref": "#/components/schemas/ReminderStatus"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RemindersResponse": {
+        "required": [
+          "reminders",
+          "dueCount"
+        ],
+        "type": "object",
+        "properties": {
+          "reminders": {
+            "$ref": "#/components/schemas/PagedListOfReminderResponse"
+          },
+          "dueCount": {
+            "type": "integer",
+            "description": "How many are overdue or due soon, on all pages.",
+            "format": "int32"
           }
         },
         "additionalProperties": false

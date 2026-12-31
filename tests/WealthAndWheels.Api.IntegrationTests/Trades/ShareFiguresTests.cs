@@ -85,7 +85,7 @@ public sealed class ShareFiguresTests
             .ToDictionary(_ => _company, amount => new SecurityPrice { SecurityId = _company, Price = amount, Currency = currency });
         var names = new HoldingNames(
             new[] { _account, _otherAccount }.ToDictionary(account => account.Id), securities.ToDictionary(item => item.Key, item => item.Value.Name));
-        return new CurrentGrouper(names, securities, new PriceBook(prices, new Dictionary<string, decimal>()), [], DateTimeOffset.UtcNow)
+        return new CurrentGrouper(names, securities, new PriceBook(prices, new Dictionary<string, decimal>()), [], [], DateTimeOffset.UtcNow)
             .Group(HoldingCalculator.Calculate(transactions, companyEvent is null ? [] : [companyEvent]).Holdings, groupBy).ShouldHaveSingleItem();
     }
 

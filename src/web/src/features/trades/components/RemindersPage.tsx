@@ -1,3 +1,4 @@
+import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -11,14 +12,16 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { useState } from 'react';
 import { getErrorMessage } from '../../../api/getErrorMessage';
 import { ReminderStatus, type ReminderResponse } from '../../../api/generated/client';
+import { FormDialog } from '../../../components/FormDialog';
 import { formatDate } from '../../../lib/format';
-import { useReminders, useSaveReminder } from '../api/useReminders';
+import { useDeleteReminder, useReminders, useSaveReminder } from '../api/useReminders';
 import { ReminderDialog } from './ReminderDialog';
 import { ReminderDoneDialog } from './ReminderDoneDialog';
 import { REMINDER_PLANS } from './reminderPlans';
 
 type OpenDialog =
-  { kind: 'save'; reminder?: ReminderResponse } | { kind: 'done'; reminder: ReminderResponse };
+  | { kind: 'save'; reminder?: ReminderResponse }
+  | { kind: 'done' | 'delete'; reminder: ReminderResponse };
 
 const COLUMNS: GridColDef<ReminderResponse>[] = [
   {
@@ -64,15 +67,17 @@ export function RemindersPage() {
     pageSize: paging.pageSize,
   });
   const save = useSaveReminder();
+  const remove = useDeleteReminder();
 
   const closeDialog = () => {
     setDialog(null);
+    remove.reset();
   };
 
   const actions: GridColDef<ReminderResponse> = {
     field: 'actions',
     headerName: '',
-    width: 140,
+    width: 170,
     renderCell: ({ row }) => (
       <>
         <Button
@@ -95,6 +100,15 @@ export function RemindersPage() {
           }}
         >
           <EditIcon fontSize="small" />
+        </IconButton>
+        <IconButton
+          size="small"
+          aria-label="Delete"
+          onClick={() => {
+            setDialog({ kind: 'delete', reminder: row });
+          }}
+        >
+          <DeleteIcon fontSize="small" />
         </IconButton>
       </>
     ),
@@ -132,9 +146,9 @@ export function RemindersPage() {
       {isError && <Alert severity="error">The reminders can’t be loaded. Please try again.</Alert>}
       {save.error && <Alert severity="error">{getErrorMessage(save.error)}</Alert>}
       <DataGrid
-        rows={data?.items ?? []}
+        rows={data?.reminders.items ?? []}
         columns={[...COLUMNS, actions]}
-        rowCount={data?.totalCount ?? 0}
+        rowCount={data?.reminders.totalCount ?? 0}
         loading={isFetching}
         paginationMode="server"
         paginationModel={paging}
@@ -163,6 +177,21 @@ export function RemindersPage() {
       )}
       {dialog?.kind === 'done' && (
         <ReminderDoneDialog reminder={dialog.reminder} onClose={closeDialog} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <FormDialog
+          title="Delete this reminder?"
+          submitLabel="Delete"
+          error={remove.error}
+          isSaving={remove.isPending}
+          onClose={closeDialog}
+          onSubmit={() => {
+            remove.mutate(dialog.reminder.id, { onSuccess: closeDialog });
+          }}
+        >
+          <Typography>{dialog.reminder.text}</Typography>
+          <Typography color="textSecondary">This can’t be undone.</Typography>
+        </FormDialog>
       )}
     </Stack>
   );
