@@ -99,16 +99,9 @@ dotnet test
 - The integration tests start their own throwaway SQL Server container, so Podman must be running.
 - CI runs both on every PR.
 
-### Live database (optional)
+### Live
 
-The `live` launch profile points the app at a separately installed SQL Server instead of the container. Migrations are **never** applied to it automatically (see [docs/architecture.md](docs/architecture.md#environments-and-databases)).
-
-```bash
-dotnet user-secrets set "ConnectionStrings:wealthdb" "<your connection string>" --project src/WealthAndWheels.AppHost
-dotnet run --project src/WealthAndWheels.AppHost --launch-profile live
-```
-
-Apply the migrations to the live database **before** the first run with this profile (see [Applying migrations to the live database](docs/architecture.md#applying-migrations-to-the-live-database)). The household accounts are created on startup, so their tables must already exist.
+The app can also run for real on one Windows laptop, as a service with its own SQL Server. See [docs/live.md](docs/live.md).
 
 ### Project layout
 
