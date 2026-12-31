@@ -10,6 +10,7 @@ The app runs as a Windows service, `WealthAndWheels`, at `https://wealth-wheels.
 | Settings and sign-in keys | `C:\ProgramData\WealthAndWheels`. Only administrators and the service can open it. |
 | Certificate | The certificate store of Windows, trusted on this laptop only. Its private key can't be exported. |
 | The version from before | `C:\Program Files\WealthAndWheels.old` |
+| Nightly backups | `C:\ProgramData\WealthAndWheels\backups`. Only administrators, SQL Server and the person who set it up can open it. |
 | Warnings and errors | The Windows event log |
 
 There is no password in the settings: the service has its own Windows account, `NT SERVICE\WealthAndWheels`, and signs in to SQL Server with it.
@@ -63,6 +64,49 @@ ALTER DATABASE wealthdb SET MULTI_USER;
 ```
 
 Then start the app with `Start-Service WealthAndWheels`, and delete the `WealthAndWheels.failed` folder. If the script stopped before it replaced the app, there is still a `WealthAndWheels.new` folder: skip the two `Rename-Item` lines.
+
+## Back up every night
+
+Once, after the first deploy, in PowerShell as administrator:
+
+```powershell
+./scripts/backup-live.ps1 -Register
+```
+
+Windows Task Scheduler then makes a backup every day at 21:00 (`-At 19:30` for another time), and the script makes the first one at once. If the laptop is off or asleep, the backup is made when it is on again.
+
+**Each backup is really restored**, into a temporary database next to live, and checked for damage. Only then does it count as a backup, and only then are old ones removed. Backups are kept for 30 days, and the first of each month for a year.
+
+- **See the last results:** `Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'WealthAndWheels'; Id = 100, 101 } -MaxEvents 5`. 100 is a good backup, 101 a failed one. **Look now and then:** nothing else tells you when it fails.
+- **After a change to the script,** run `-Register` again. The task uses its own copy.
+- **Stop it:** `./scripts/backup-live.ps1 -Unregister`. The backups are kept.
+
+### Keep an encrypted copy off the laptop
+
+The nightly backups are lost when the laptop is lost, stolen or broken. So copy one to a USB drive or a cloud folder, for example each week and after each import. A backup has everything in it and isn't encrypted, so **never copy the `.bak` file itself.**
+
+1. Once: install [7-Zip](https://www.7-zip.org/) (free), and choose a long passphrase. Keep it in a password manager, or on paper away from the laptop. **Without it, nobody can open the copy.**
+2. Encrypt the newest backup. 7-Zip asks for the passphrase twice:
+
+   ```powershell
+   $newest = Get-ChildItem 'C:\ProgramData\WealthAndWheels\backups\*.bak' | Sort-Object Name | Select-Object -Last 1
+   & 'C:\Program Files\7-Zip\7z.exe' a -mhe=on -p "<USB or cloud folder>\$($newest.BaseName).7z" $newest.FullName
+   ```
+
+3. Check that the copy opens: `& 'C:\Program Files\7-Zip\7z.exe' t '<the .7z file>'`. It should end with "Everything is Ok".
+
+### Restore a backup
+
+Everything saved after the backup is lost. For an encrypted copy, first extract the `.bak` with 7-Zip into the backups folder, because SQL Server can read files there. On a new laptop, do [Set up, once](#set-up-once) first. Then stop the app with `Stop-Service WealthAndWheels`, and in SSMS:
+
+```sql
+USE master;
+ALTER DATABASE wealthdb SET SINGLE_USER WITH ROLLBACK IMMEDIATE;  -- leave out if there is no wealthdb
+RESTORE DATABASE wealthdb FROM DISK = 'C:\ProgramData\WealthAndWheels\backups\<file>.bak' WITH REPLACE, CHECKSUM;
+ALTER DATABASE wealthdb SET MULTI_USER;
+```
+
+Then run `./scripts/deploy-live.ps1`: it lets the service use the restored database, and starts the app.
 
 ## Later
 
