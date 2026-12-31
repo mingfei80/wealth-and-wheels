@@ -10,8 +10,9 @@ namespace WealthAndWheels.Api.IntegrationTests.Common;
 /// <summary>
 /// Hosts the real API in memory against its own database on the test container.
 /// Startup applies the real migrations and seeds the made-up accounts below.
+/// With a folder of web pages it runs as it does live, outside development.
 /// </summary>
-public sealed class ApiFactory(string connectionString) : WebApplicationFactory<Program>
+public sealed class ApiFactory(string connectionString, string? webPagesFolder = null) : WebApplicationFactory<Program>
 {
     public const string Password = "Correct-Horse-42";
 
@@ -44,7 +45,12 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(webPagesFolder is null ? "Development" : "Production");
+        if (webPagesFolder is not null)
+        {
+            builder.UseWebRoot(webPagesFolder);
+        }
+
         builder.UseSetting("ConnectionStrings:wealthdb", connectionString);
         builder.UseSetting("Database:AutoMigrate", "true");
         builder.ConfigureTestServices(services => services.AddSingleton<IPriceProvider>(Prices));

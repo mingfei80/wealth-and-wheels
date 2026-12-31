@@ -3,6 +3,7 @@ using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Identity;
 using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
+using WealthAndWheels.Api.Common.WebPages;
 using WealthAndWheels.Api.Features.Trades.ApproveSales;
 using WealthAndWheels.Api.Features.Trades.GetSaleYears;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
@@ -55,6 +56,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler();
     app.UseHsts();
     app.UseHttpsRedirection();
+    app.UseWebPageFiles();
 }
 
 app.UseAuthentication();
@@ -63,6 +65,11 @@ app.UseAuthorization();
 // /health and /alive (Development only; see ServiceDefaults).
 app.MapDefaultEndpoints();
 app.MapEndpoints();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.MapWebPages();
+}
 
 await app.RunAsync();
 

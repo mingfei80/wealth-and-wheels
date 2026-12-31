@@ -73,6 +73,18 @@ Import the ready-made clients from `src/api/apiClient.ts`, and wrap calls in rea
 
 Aspire starts the Vite dev server (`AddViteApp` in the AppHost) and runs `npm install` first. Vite forwards every `/api` request to the API, so the browser only ever talks to one origin. That keeps the auth cookie's `SameSite=Strict` setting working without loosening it. The forwarding is development-only; it is set up in [src/web/vite.config.ts](../src/web/vite.config.ts).
 
+## Running outside development
+
+The API serves the built web app. Build it first, because `dotnet publish` copies `src/web/dist` into the `wwwroot` folder of the published app, and stops if it isn't there:
+
+```bash
+npm run build    # in src/web
+dotnet publish src/WealthAndWheels.Api --configuration Release --output <folder outside the repo>
+```
+
+- Every address that isn't a file or under `/api` opens `index.html`, and the router in the web app shows the right page.
+- Browsers check for a new `index.html` each time, so a new version shows after a refresh. They keep the files in `assets/`, whose names change with their content.
+
 ## Layout
 
 The app shell ([src/web/src/app/AppShell.tsx](../src/web/src/app/AppShell.tsx)) follows MUI's responsive drawer layout: a top bar, side navigation that is always visible on larger screens and slides in on small ones, and the page content. It only uses components from the allowed list above. The theme follows the system's light or dark setting.
