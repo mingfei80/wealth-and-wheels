@@ -38,7 +38,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
         {
             try
             {
-                if (row.Reference == "Transfer")
+                if (IsTransfer(row))
                 {
                     transferDates.Add(ReadDate(row.TradeDate));
                 }
@@ -96,7 +96,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
         var kinds = rows.Where(row => row.Reference != "MANAGE FEE").Select(row => row.Reference switch
         {
             "ST DIV" or "OVR CR" or "UTC CR" or "LOYALTYU" or "LOYALTYC" => FileKind.Income,
-            "Transfer" when row.Description.StartsWith("Transfer to", StringComparison.Ordinal) => FileKind.Income,
+            _ when IsTransfer(row) && row.Value is ['-', ..] => FileKind.Income,
             _ => FileKind.Capital,
         }).Distinct().ToList();
         return kinds.Count == 1
@@ -104,6 +104,13 @@ public sealed partial class T3FileReader : IBrokerFileReader
             : throw new BrokerFileException(
                 "Can't tell if this is a capital or an income file. Export one of them at a time, for a longer period.");
     }
+
+    /// <summary>
+    /// Cash that leaves the income account and enters the capital account, so both files have it. Re-investing a dividend
+    /// moves cash too: the dividend and the buy have their own rows.
+    /// </summary>
+    private static bool IsTransfer(Row row) =>
+        row.Reference == "Transfer" || row.Description.StartsWith("Income Re-Investment", StringComparison.Ordinal);
 
     private static AccountType? ReadAccountType(List<Row> rows)
     {

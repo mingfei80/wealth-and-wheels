@@ -9,6 +9,8 @@ public static class T3TestFile
     public const string LifetimeIsaFee = "02/01/2025,02/01/2025,MANAGE FEE,Lifetime ISA To A/C 01X0000000000,n/a,n/a,-1.50";
     public const string TransferIn = "10/01/2025,10/01/2025,Transfer,Transfer from Income Account ,n/a,n/a,5.00";
     public const string TransferOut = "10/01/2025,10/01/2025,Transfer,Transfer to Capital Account ,n/a,n/a,-5.00";
+    public const string ReinvestmentIn = "10/01/2025,10/01/2025,DRIBAAAAA1,Income Re-Investment Example PLC,n/a,n/a,5.00";
+    public const string ReinvestmentOut = "10/01/2025,10/01/2025,DRIBAAAAA1,Income Re-Investment Example PLC,n/a,n/a,-5.00";
 
     private const string Header =
         "Portfolio Summary\nClient Name:,Someone Made-up\nClient Number:,0000000\nValuation as at,01-07-2025 10:00\n\n" +

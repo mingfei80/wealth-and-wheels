@@ -50,11 +50,13 @@ public sealed class T3FileReaderTests
         row.Note.ShouldBe(type == TransactionType.Fee ? "Refund" : null);
     }
 
-    [Fact]
-    public void Read_KeepsTransfersApart_AndHashesTheSameFeeDifferentlyInEachKind()
+    [Theory]
+    [InlineData(TransferIn, TransferOut)]
+    [InlineData(ReinvestmentIn, ReinvestmentOut)]
+    public void Read_KeepsTransfersApart_AndHashesTheSameFeeDifferentlyInEachKind(string moneyIn, string moneyOut)
     {
-        var capital = Read(TransferIn, IsaFee);
-        var income = Read(TransferOut, IsaFee);
+        var capital = Read(moneyIn, IsaFee);
+        var income = Read(moneyOut, IsaFee);
 
         (capital.Kind, income.Kind).ShouldBe((FileKind.Capital, FileKind.Income));
         capital.TransferDates.ShouldBe([new DateOnly(2025, 1, 10)]);
