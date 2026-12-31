@@ -54,6 +54,29 @@ Design: [modules/trades.md](modules/trades.md) and [modules/trades-database.md](
 | Later | `late-payments` | Extra cash from a company after its shares are gone, for example a right from a takeover. It counts as a sale of 0 shares at no cost, in the year it is paid, so the year of the takeover stays locked. Built when the first such payment arrives, because the brokers’ files must show what it looks like. |
 | Later | `trade-charges` | Dealing fee, stamp duty and currency charge of a trade stored apart, instead of one amount. Changes a table, so back up first. |
 
+## Live on one laptop
+
+For family use on a single laptop, at no cost and with nothing reachable from another device. Development stays as it is: Aspire, Vite and SQL Server in Podman.
+
+**Decided:**
+
+- **App:** one Windows service. The API also serves the built web pages, so live needs neither Aspire nor Vite.
+- **Database:** SQL Server 2025, installed on Windows.
+- **Address:** `https://wealth-wheels.localhost`, with a free self-signed certificate. Its own name keeps the live sign-in cookie apart from development's.
+- **CI/CD:** GitHub tests every PR, as now. A person deploys with a script. No self-hosted GitHub runner: this repo is public, so a stranger's PR could run code on the laptop.
+
+Agents write and test these scripts against development or throwaway databases only. A person runs them against live.
+
+| # | Branch | Scope |
+|---|---|---|
+| 19 | `live-plan` | This plan. **No code.** |
+| 20 | `live-web-pages` | The API serves the built web pages outside development, from the same address as `/api`. Tests that the pages open without signing in and that the API still requires it. |
+| 21 | `live-service` | The API runs as a Windows service that only this laptop can reach, and writes its own logs. A one-time setup script creates the certificate and the service. Settings and passwords stay outside the repo. |
+| 22 | `live-deploy` | A deploy script: build the latest `main`, back up live, show the database changes and wait for a yes, then update and restart the app. It stops if a step fails, and the docs say how to go back. Replaces the AppHost `live` profile. |
+| 23 | `live-backup` | A nightly backup with Windows Task Scheduler, a check that a backup can be restored, and how to keep an encrypted copy off the laptop. |
+| 24 | `live-database-label` | A Live or Development label in the top bar, and the steps to copy the development database to live. A person then does the copy by backup and restore. It only goes one way, from SQL Server 2022 to 2025, so the original backup is kept. |
+| Later | `sql-server-2025` | Development and test containers move to SQL Server 2025, to match live. After the real data is in live, and with a backup first. |
+
 ## Modules: planned later
 
 Expenses and Vehicles are **not planned yet**. The module docs ([expenses](modules/expenses.md), [vehicles](modules/vehicles.md)) are early drafts.
