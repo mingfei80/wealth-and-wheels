@@ -172,7 +172,7 @@ If the app is ever served from a different origin than the API, this needs revis
 | Environment | SQL Server | Migrations |
 |---|---|---|
 | **Development** (`https` profile, the default) | A container started by Aspire (`AddSqlServer("sql").WithDataVolume()`, persistent lifetime), running on Podman | Applied on API startup, because the AppHost sets `Database__AutoMigrate=true` |
-| **Tests** | A throwaway container started by Testcontainers (one per test run), reset with Respawn before each test | `EnsureCreated` on the test model |
+| **Tests** | A throwaway SQL Server 2025 container started by Testcontainers (one per test run), reset with Respawn before each test | `EnsureCreated` on the test model |
 | **Live** (`live` profile) | A separately installed SQL Server. The AppHost `live` launch profile sets `UseLiveDatabase=true`, which switches to `AddConnectionString("wealthdb")`, with the value kept in AppHost user-secrets. | **Never automatic.** Generate an idempotent script (`dotnet ef migrations script --idempotent`), review it, then apply it by hand. |
 
 Agents and automated tooling must never connect to the live database.
