@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
 import { CategoriesPage } from '../features/expenses/components/CategoriesPage';
+import { MonthPage } from '../features/expenses/components/MonthPage';
 import { PaymentsPage } from '../features/expenses/components/PaymentsPage';
 import { ShopRulesPage } from '../features/expenses/components/ShopRulesPage';
 import { SpendingAccountsPage } from '../features/expenses/components/SpendingAccountsPage';
@@ -44,6 +45,7 @@ export function App() {
                 <Route path="trades/companies" element={<CompaniesPage />} />
                 <Route path="trades/company-events" element={<CompanyEventsPage />} />
                 <Route path="trades/accounts" element={<AccountsPage />} />
+                <Route path="expenses/month" element={<MonthPage />} />
                 <Route path="expenses/payments" element={<PaymentsPage />} />
                 <Route path="expenses/to-sort" element={<ToSortPage />} />
                 <Route path="expenses/categories" element={<CategoriesPage />} />

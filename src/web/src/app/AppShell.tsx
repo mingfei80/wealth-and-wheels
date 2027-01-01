@@ -1,6 +1,7 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import BusinessIcon from '@mui/icons-material/Business';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CallSplitIcon from '@mui/icons-material/CallSplit';
 import CategoryIcon from '@mui/icons-material/Category';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
@@ -55,6 +56,7 @@ const NAV_SECTIONS = [
   {
     title: 'Expenses',
     items: [
+      { label: 'Month', path: '/expenses/month', icon: <CalendarMonthIcon /> },
       { label: 'Payments', path: '/expenses/payments', icon: <ReceiptLongIcon /> },
       { label: 'To sort', path: '/expenses/to-sort', icon: <InboxIcon /> },
       { label: 'Categories', path: '/expenses/categories', icon: <CategoryIcon /> },
