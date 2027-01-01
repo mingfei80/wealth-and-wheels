@@ -43,9 +43,9 @@ public static partial class StatementCsv
         }
     }
 
-    /// <summary>A file named "2025-01-01 till 2025-12-31.csv" states its dates. Others cover their first to last payment.</summary>
-    public static (DateOnly Start, DateOnly End) ReadPeriod(string fileName, IEnumerable<FilePayment> payments) =>
-        FileParsing.ReadPeriod(PeriodPattern().Match(fileName), payments.Select(payment => payment.PaymentDate));
+    /// <summary>A file named "2025-01-01 till 2025-12-31.csv" states its dates. Others cover the first to the last date of their rows.</summary>
+    public static (DateOnly Start, DateOnly End) ReadPeriod(string fileName, IEnumerable<DateOnly> rowDates) =>
+        FileParsing.ReadPeriod(PeriodPattern().Match(fileName), rowDates);
 
     public static DateOnly ReadDate(this CsvReader csv, string column) =>
         DateOnly.TryParseExact(csv.GetText(column), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)

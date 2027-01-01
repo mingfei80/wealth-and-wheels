@@ -91,14 +91,16 @@ public sealed class PreviewStatementImportTests(ExpensesApiFixture api) : IClass
     }
 
     [Theory]
-    [InlineData("18/01/2025", 0)]
-    [InlineData("19/01/2025", 1)]
-    public async Task Preview_AllowsAQuietWeek_WhenTheFormatDoesNotStateItsFirstDay(string firstClearedDate, int gapCount)
+    [InlineData("0000_10022025.csv", "18/01/2025", 0)]
+    [InlineData("0000_10022025.csv", "19/01/2025", 1)]
+    [InlineData("2025-01-11 till 2025-02-10.csv", "08/02/2025", 0)]
+    [InlineData("2025-02-11 till 2025-03-10.csv", "12/02/2025", 1)]
+    public async Task Preview_AllowsAQuietWeek_OrAnyQuietTimeWithTheDatesInTheName(string fileName, string firstClearedDate, int gapCount)
     {
         var preview = await PreviewAsync(
             "E2",
             CreateFile(E2, "0000_10012025.csv", ["02/01/2025,03/01/2025,,SHOP,5"]),
-            CreateFile(E2, "0000_10022025.csv", [$"12/01/2025,{firstClearedDate},,SHOP,5"]));
+            CreateFile(E2, fileName, [$"12/01/2025,{firstClearedDate},,SHOP,5"]));
 
         preview.Gaps.Count.ShouldBe(gapCount);
     }

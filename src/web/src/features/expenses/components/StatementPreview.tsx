@@ -72,7 +72,8 @@ export function StatementPreview({ preview }: { preview: StatementPreviewRespons
         <Alert key={gap.afterDate} severity="warning">
           No file covers the days between {formatDate(gap.afterDate)} and{' '}
           {formatDate(gap.beforeDate)}. Import a file for those days too, or some payments may be
-          missing.
+          missing. If you paid nothing on those days, rename the file to the dates it covers, such
+          as “2025-01-01 till 2025-01-31.csv”, and choose it again.
         </Alert>
       ))}
       {problemCount > 0 && (
