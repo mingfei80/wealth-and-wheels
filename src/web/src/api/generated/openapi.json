@@ -179,6 +179,49 @@
         }
       }
     },
+    "/api/expenses/imports": {
+      "post": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "CreateStatementImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateStatementImportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/imports/preview": {
       "post": {
         "tags": [
@@ -2541,6 +2584,19 @@
         },
         "additionalProperties": false
       },
+      "CreateStatementImportResponse": {
+        "required": [
+          "savedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "savedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateTransactionRequest": {
         "required": [
           "accountId",
@@ -3399,10 +3455,15 @@
           "content": {
             "type": "string",
             "format": "byte"
+          },
+          "modifiedDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "The content is base64 in JSON, not a form upload (docs/architecture.md#authentication)."
+        "description": "The content is base64 in JSON, not a form upload (docs/architecture.md#authentication). A downloaded file was last\nmodified on the day of the download."
       },
       "ImportGap": {
         "required": [
@@ -4695,7 +4756,8 @@
           "name",
           "accountType",
           "fileFormat",
-          "note"
+          "note",
+          "importedToDate"
         ],
         "type": "object",
         "properties": {
@@ -4725,9 +4787,15 @@
           "note": {
             "type": "string",
             "nullable": true
+          },
+          "importedToDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The next file must start by the day after ImportedToDate."
       },
       "SpendingAccountType": {
         "enum": [
@@ -4768,16 +4836,53 @@
         "additionalProperties": false,
         "description": "Files to import into one account. They are sent again to save them, so the server never trusts a preview."
       },
-      "StatementPreviewResponse": {
+      "StatementPreviewFile": {
         "required": [
-          "rows"
+          "name",
+          "periodStartDate",
+          "periodEndDate"
         ],
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string"
+          },
+          "periodStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEndDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The dates for which the file has every payment."
+      },
+      "StatementPreviewResponse": {
+        "required": [
+          "files",
+          "rows",
+          "gaps"
+        ],
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPreviewFile"
+            }
+          },
           "rows": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StatementPreviewRow"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportGap"
             }
           }
         },

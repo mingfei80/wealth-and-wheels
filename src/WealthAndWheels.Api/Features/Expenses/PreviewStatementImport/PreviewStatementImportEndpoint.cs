@@ -31,6 +31,8 @@ public sealed class PreviewStatementImportEndpoint : IEndpoint
     }
 
     private static StatementPreviewResponse ToResponse(StatementPlan plan) => new(
+        [.. plan.Files.Select(file => new StatementPreviewFile(file.Name, file.PeriodStartDate, file.PeriodEndDate))],
         [.. plan.Files.SelectMany(file => file.Rows.Select(row => new StatementPreviewRow(
-            file.Name, row.LineNumber, row.Status, row.Message, row.Payment?.PaymentDate, row.Payment?.Description, row.Payment?.AmountGbp)))]);
+            file.Name, row.LineNumber, row.Status, row.Message, row.Payment?.PaymentDate, row.Payment?.Description, row.Payment?.AmountGbp)))],
+        plan.Gaps);
 }

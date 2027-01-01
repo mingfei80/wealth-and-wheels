@@ -33,6 +33,8 @@ public sealed class PreviewStatementImportTests(ExpensesApiFixture api) : IClass
             (5, PaymentRowStatus.New, new DateOnly(2025, 1, 4), "REFUND", -2.5m),
         ]);
         preview.Rows[2].Message.ShouldBe("The row needs either a credit amount or a debit amount.");
+        preview.Files.ShouldBe(
+            [new StatementPreviewFile("2024-12-01 till 2025-01-31.csv", new DateOnly(2024, 12, 1), new DateOnly(2025, 1, 31))]);
     }
 
     [Fact]
@@ -71,6 +73,43 @@ public sealed class PreviewStatementImportTests(ExpensesApiFixture api) : IClass
         preview.Rows.Select(row => row.Status).ShouldBe(
             [PaymentRowStatus.New, PaymentRowStatus.New, PaymentRowStatus.AlreadySaved, PaymentRowStatus.Problem]);
         preview.Rows[3].Message.ShouldBe("Already saved with another date or amount. The saved one is kept.");
+    }
+
+    [Theory]
+    [InlineData("2025-06-01", "2025-02-01", null)]
+    [InlineData("2025-06-01", "2025-02-02", "2025-01-31")]
+    [InlineData("2025-01-31", "2025-01-25", null)]
+    [InlineData("2025-01-31", "2025-01-26", "2025-01-24")]
+    public async Task Preview_WarnsAboutAGap_AndDoesNotTrustTheWeekBeforeADownload(string downloadDate, string nextStart, string? gapAfter)
+    {
+        var preview = await PreviewAsync(
+            "E3",
+            CreateFile(E3, "2025-01-01 till 2025-01-31.csv", [], downloadDate),
+            CreateFile(E3, $"{nextStart} till 2025-02-28.csv", []));
+
+        preview.Gaps.Select(gap => $"{gap.AfterDate:yyyy-MM-dd}").ShouldBe(gapAfter is null ? [] : [gapAfter]);
+    }
+
+    [Theory]
+    [InlineData("18/01/2025", 0)]
+    [InlineData("19/01/2025", 1)]
+    public async Task Preview_AllowsAQuietWeek_WhenTheFormatDoesNotStateItsFirstDay(string firstClearedDate, int gapCount)
+    {
+        var preview = await PreviewAsync(
+            "E2",
+            CreateFile(E2, "0000_10012025.csv", ["02/01/2025,03/01/2025,,SHOP,5"]),
+            CreateFile(E2, "0000_10022025.csv", [$"12/01/2025,{firstClearedDate},,SHOP,5"]));
+
+        preview.Gaps.Count.ShouldBe(gapCount);
+    }
+
+    [Fact]
+    public async Task Preview_IgnoresAGapBeforeTheFirstYear()
+    {
+        var preview = await PreviewAsync(
+            "E3", CreateFile(E3, "2023-01-01 till 2023-12-31.csv", []), CreateFile(E3, "2025-01-01 till 2025-12-31.csv", []));
+
+        preview.Gaps.ShouldBeEmpty();
     }
 
     [Theory]

@@ -263,6 +263,57 @@ export class ExpensesClient {
     /**
      * @return OK
      */
+    createStatementImport(body: StatementImportRequest, signal?: AbortSignal): Promise<CreateStatementImportResponse> {
+        let url_ = this.baseUrl + "/api/expenses/imports";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateStatementImport(_response);
+        });
+    }
+
+    protected processCreateStatementImport(response: Response): Promise<CreateStatementImportResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as CreateStatementImportResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CreateStatementImportResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     previewStatementImport(body: StatementImportRequest, signal?: AbortSignal): Promise<StatementPreviewResponse> {
         let url_ = this.baseUrl + "/api/expenses/imports/preview";
         url_ = url_.replace(/[?&]$/, "");
@@ -2570,6 +2621,10 @@ export interface CreateSecurityRequest {
     isin?: string | undefined;
 }
 
+export interface CreateStatementImportResponse {
+    savedCount: number;
+}
+
 /** A transaction typed in by the user. The amount is the total after fees, always positive: the type gives the direction. */
 export interface CreateTransactionRequest {
     accountId: string;
@@ -2797,10 +2852,11 @@ export interface HttpValidationProblemDetails {
     errors?: { [key: string]: string[]; };
 }
 
-/** The content is base64 in JSON, not a form upload (docs/architecture.md#authentication). */
+/** The content is base64 in JSON, not a form upload (docs/architecture.md#authentication). A downloaded file was last modified on the day of the download. */
 export interface ImportFile {
     name: string;
     content: string;
+    modifiedDate?: string | undefined;
 }
 
 /** Dates between two files that no file covers. */
@@ -3164,12 +3220,14 @@ export interface SpendingAccountRequest {
     note?: string | undefined;
 }
 
+/** The next file must start by the day after ImportedToDate. */
 export interface SpendingAccountResponse {
     id: string;
     name: string;
     accountType: SpendingAccountType;
     fileFormat: StatementFormat | undefined;
     note: string | undefined;
+    importedToDate: string | undefined;
 }
 
 export enum SpendingAccountType {
@@ -3194,8 +3252,17 @@ export interface StatementImportRequest {
     files: ImportFile[];
 }
 
+/** The dates for which the file has every payment. */
+export interface StatementPreviewFile {
+    name: string;
+    periodStartDate: string;
+    periodEndDate: string;
+}
+
 export interface StatementPreviewResponse {
+    files: StatementPreviewFile[];
     rows: StatementPreviewRow[];
+    gaps: ImportGap[];
 }
 
 /** One line of a file. Only the message is set when the line can't be read. */

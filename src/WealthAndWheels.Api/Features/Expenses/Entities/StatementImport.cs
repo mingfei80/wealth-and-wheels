@@ -2,7 +2,7 @@ using WealthAndWheels.Api.Common.Interfaces;
 
 namespace WealthAndWheels.Api.Features.Expenses.Entities;
 
-/// <summary>One imported statement file and the dates it covers. The file's name isn't stored: it can contain an account number.</summary>
+/// <summary>One imported statement file and the dates for which it has every payment. The file's name isn't stored: it can contain an account number.</summary>
 public sealed class StatementImport : IUserOwned
 {
     public Guid Id { get; set; }
