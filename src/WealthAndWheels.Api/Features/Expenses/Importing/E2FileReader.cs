@@ -29,16 +29,15 @@ public sealed partial class E2FileReader : IStatementFileReader
             clearedDates.Add(csv.ReadDate("Transaction Cleared Date"));
             return payment;
         });
-        if (clearedDates.Count == 0)
-        {
-            throw new ImportFileException("The file has no rows that can be read.");
-        }
 
-        // The name ends with the day the statement closed, or the day of the export if it was still open. Without a date
-        // in the name, this is the lowest date there is.
+        // The bank's name ends with the day the statement closed, or the day of the export if it was still open. Without a
+        // date in the name, this is the lowest date there is.
         _ = DateOnly.TryParseExact(
             LastDayPattern().Match(fileName).Value, "ddMMyyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var lastDay);
-        return new StatementFile(clearedDates.Min(), clearedDates.Append(lastDay).Max(), payments, problems);
+
+        // After quiet weeks, the first payment is long after the statement began. Then the name can state both days.
+        var (start, end) = StatementCsv.ReadPeriod(fileName, clearedDates);
+        return new StatementFile(start, end > lastDay ? end : lastDay, payments, problems);
     }
 
     private static FilePayment ReadPayment(CsvReader csv) => new(

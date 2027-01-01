@@ -83,6 +83,8 @@ public sealed class StatementFileReaderTests
     [InlineData(E3, "renamed.csv", "2025-01-02", "2025-01-05")]
     [InlineData(E2, "0000_10012025.csv", "2025-01-03", "2025-01-10")]
     [InlineData(E2, "renamed.csv", "2025-01-03", "2025-01-06")]
+    [InlineData(E2, "2024-12-11 till 2025-01-10.csv", "2024-12-11", "2025-01-10")]
+    [InlineData(E2, "2024-12-11 till 2025-01-10 made-up_10012025.csv", "2024-12-11", "2025-01-10")]
     public void Read_FindsTheDatesThatTheFileCovers(StatementFormat format, string fileName, string start, string end)
     {
         string[] lines = format == E2
@@ -92,6 +94,14 @@ public sealed class StatementFileReaderTests
         var file = ReadFile(format, fileName, lines);
 
         (file.PeriodStartDate, file.PeriodEndDate).ShouldBe((Date(start), Date(end)));
+    }
+
+    [Fact]
+    public void E2_CanBeEmpty_WhenItsNameStatesTheDates()
+    {
+        var file = ReadFile(E2, "2024-12-11 till 2025-01-10.csv", []);
+
+        (file.PeriodStartDate, file.PeriodEndDate, file.Payments.Count).ShouldBe((Date("2024-12-11"), Date("2025-01-10"), 0));
     }
 
     [Fact]

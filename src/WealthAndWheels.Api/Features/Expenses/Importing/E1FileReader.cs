@@ -15,7 +15,7 @@ public sealed class E1FileReader : IStatementFileReader
     public StatementFile Read(string fileName, byte[] content)
     {
         var (payments, problems) = StatementCsv.Read(Format, content, FileParsing.CsvOptions, _columns, ReadPayment);
-        var (start, end) = StatementCsv.ReadPeriod(fileName, payments);
+        var (start, end) = StatementCsv.ReadPeriod(fileName, payments.Select(payment => payment.PaymentDate));
         return new StatementFile(start, end, payments, problems);
     }
 
