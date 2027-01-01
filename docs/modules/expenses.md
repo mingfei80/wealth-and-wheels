@@ -6,7 +6,7 @@
 
 Replace a hand-kept spreadsheet and show where the money goes, month by month. Import statements, give each payment a category, and show:
 
-- **Month:** each category with its total, then the shops in it, then the payments.
+- **Month:** each group and category with its total, then the shops in it, then the payments. Next to it, [a usual month](#a-usual-month).
 - **Year:** categories by month.
 - **To sort:** payments without a category yet.
 - **Payments:** every payment with its shop, type and category, to search and to check against the statements. Its totals are of the payments shown, of any type.
@@ -109,6 +109,14 @@ A rule says: if the description contains this text, show this shop name, type an
 - A row with a new text adds a rule. If the text already has a rule, the file wins. Rules that aren't in the file stay as they are, so the same file can be loaded again.
 - A row without a type is skipped. A row with a mistake, such as an unknown category, is shown with the reason and isn't saved; the other rows are.
 
+### A usual month
+
+- A payment counts in the month of its own date, not in the month in which the card bill is paid.
+- **The usual amount is the average of the 12 months before.** With less history, it is the average of the months there are, from the first payment on. A month without payments in a category counts as zero.
+- It is shown for groups, categories and the total, not for a shop or a payment.
+- A category without payments this month is still shown if it has a usual amount, so that every column adds up.
+- "To sort" has its own line, so nothing is hidden. `MoneyIn` is shown for information, outside the total.
+
 ### Accounts and privacy
 
 - Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app. Cash has no file format.
@@ -126,7 +134,7 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 - **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The import warns when no file covers some days. Name E1 and E3 files by the dates that were asked for, such as `2025-01-01 till 2025-12-31.csv`, so gaps can be found.
 - **A file is complete only up to 7 days before it was downloaded,** because a card payment can reach the list up to a week after it was made. The next file must start by the day after that date, which the screen shows for each account. An E2 file doesn't state its first day, so it can start up to a week later. After more weeks without payments, put its dates in the name too, as for E1 and E3.
-- **More checks come later:** the payment of a card bill should equal the closed statement, less any refund made in between (with the payment types), and a running balance should add up (with E4 and E5).
+- **More checks come later:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up (both with E4 and E5).
 - Files are sent as JSON, as in Trades, with the day each file was last changed. For a download, that is the day it was made.
 
 | Format | Kind | Watch out for |

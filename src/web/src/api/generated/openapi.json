@@ -475,6 +475,36 @@
         }
       }
     },
+    "/api/expenses/month": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "GetMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/payments": {
       "get": {
         "tags": [
@@ -4562,6 +4592,192 @@
         },
         "additionalProperties": false,
         "description": "Payments between these dates are also in this kind of file, but no such file covers them all."
+      },
+      "MonthCategoryResponse": {
+        "required": [
+          "name",
+          "amountGbp",
+          "usualGbp",
+          "shops"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "usualGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "shops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthShopResponse"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonthGroupResponse": {
+        "required": [
+          "name",
+          "amountGbp",
+          "usualGbp",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "usualGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCategoryResponse"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonthPaymentResponse": {
+        "required": [
+          "id",
+          "paymentDate",
+          "description",
+          "amountGbp",
+          "accountName",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonthResponse": {
+        "required": [
+          "month",
+          "firstMonth",
+          "lastMonth",
+          "spendingGbp",
+          "usualGbp",
+          "usualMonthCount",
+          "moneyInGbp",
+          "groups",
+          "toSort"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "firstMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "spendingGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "usualGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "usualMonthCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "moneyInGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthGroupResponse"
+            }
+          },
+          "toSort": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MonthCategoryResponse"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "The spending of one month. Every level adds up to the level above, and the groups and `ToSort` to the total.\nThe usual amount is the average of up to 12 months before, and null if there are none."
+      },
+      "MonthShopResponse": {
+        "required": [
+          "name",
+          "amountGbp",
+          "payments"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthPaymentResponse"
+            }
+          }
+        },
+        "additionalProperties": false
       },
       "MoveSecurityNameRequest": {
         "required": [
