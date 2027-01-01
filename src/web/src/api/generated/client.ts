@@ -261,6 +261,57 @@ export class ExpensesClient {
     }
 
     /**
+     * @return OK
+     */
+    previewStatementImport(body: StatementImportRequest, signal?: AbortSignal): Promise<StatementPreviewResponse> {
+        let url_ = this.baseUrl + "/api/expenses/imports/preview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreviewStatementImport(_response);
+        });
+    }
+
+    protected processPreviewStatementImport(response: Response): Promise<StatementPreviewResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as StatementPreviewResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<StatementPreviewResponse>(null as any);
+    }
+
+    /**
      * @return No Content
      */
     updateSpendingAccount(id: string, body: SpendingAccountRequest, signal?: AbortSignal): Promise<void> {
@@ -2885,6 +2936,13 @@ export interface PagedListOfTransactionResponse {
     totalCount: number;
 }
 
+export enum PaymentRowStatus {
+    New = "New",
+    AlreadySaved = "AlreadySaved",
+    TooEarly = "TooEarly",
+    Problem = "Problem",
+}
+
 export interface PreviewFileResponse {
     name: string;
     periodStartDate: string;
@@ -3128,6 +3186,27 @@ export enum StatementFormat {
     E3 = "E3",
     E4 = "E4",
     E5 = "E5",
+}
+
+/** Files to import into one account. They are sent again to save them, so the server never trusts a preview. */
+export interface StatementImportRequest {
+    spendingAccountId: string;
+    files: ImportFile[];
+}
+
+export interface StatementPreviewResponse {
+    rows: StatementPreviewRow[];
+}
+
+/** One line of a file. Only the message is set when the line can't be read. */
+export interface StatementPreviewRow {
+    fileName: string;
+    lineNumber: number;
+    status: PaymentRowStatus;
+    message: string | undefined;
+    paymentDate: string | undefined;
+    description: string | undefined;
+    amountGbp: number | undefined;
 }
 
 /** What the accounts are worth, and where the return came from. There are only a few accounts and years, so no pages. */

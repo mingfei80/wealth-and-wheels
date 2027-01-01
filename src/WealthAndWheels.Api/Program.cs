@@ -5,6 +5,7 @@ using WealthAndWheels.Api.Common.Live;
 using WealthAndWheels.Api.Common.OpenApi;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Common.WebPages;
+using WealthAndWheels.Api.Features.Expenses.Importing;
 using WealthAndWheels.Api.Features.Trades.ApproveSales;
 using WealthAndWheels.Api.Features.Trades.GetSaleYears;
 using WealthAndWheels.Api.Features.Trades.GetCurrent;
@@ -35,6 +36,10 @@ builder.Services.AddScoped<PriceUpdater>();
 builder.Services.AddScoped<PriceReader>();
 builder.Services.AddScoped<CurrentReader>();
 builder.Services.AddScoped<TradeEstimator>();
+builder.Services.AddSingleton<IStatementFileReader, E1FileReader>();
+builder.Services.AddSingleton<IStatementFileReader, E2FileReader>();
+builder.Services.AddSingleton<IStatementFileReader, E3FileReader>();
+builder.Services.AddScoped<StatementPlanner>();
 builder.Services.AddTransient<TickerFinder>();
 builder.Services.AddHttpClient<IPriceProvider, YahooPriceProvider>(client =>
 {

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Expenses.Entities;
 using WealthAndWheels.Api.Features.Expenses.Importing;
@@ -110,13 +109,8 @@ public sealed class StatementFileReaderTests
 
     private static StatementFile ReadFile(StatementFormat format, string fileName, string[] lines)
     {
-        (IStatementFileReader reader, string header) = format switch
-        {
-            E1 => ((IStatementFileReader)new E1FileReader(), "Date,Description,Amount,Address,Reference,Category"),
-            E2 => (new E2FileReader(), "Transaction Date,Transaction Cleared Date,Transaction Type,Transaction Description,Transaction Amount"),
-            _ => (new E3FileReader(), "Transaction Date,Transaction Description,Transaction Type,Credit Amount,Debit Amount"),
-        };
+        IStatementFileReader reader = format switch { E1 => new E1FileReader(), E2 => new E2FileReader(), _ => new E3FileReader() };
         reader.Format.ShouldBe(format);
-        return reader.Read(fileName, Encoding.UTF8.GetBytes($"{header}\n{string.Join('\n', lines)}\n"));
+        return reader.Read(fileName, StatementTestFile.GetContent(format, lines));
     }
 }

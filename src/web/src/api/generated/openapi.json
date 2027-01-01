@@ -179,6 +179,49 @@
         }
       }
     },
+    "/api/expenses/imports/preview": {
+      "post": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "PreviewStatementImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementPreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/accounts/{id}": {
       "put": {
         "tags": [
@@ -3882,6 +3925,14 @@
         },
         "additionalProperties": false
       },
+      "PaymentRowStatus": {
+        "enum": [
+          "New",
+          "AlreadySaved",
+          "TooEarly",
+          "Problem"
+        ]
+      },
       "PreviewFileResponse": {
         "required": [
           "name",
@@ -4695,6 +4746,86 @@
           "E4",
           "E5"
         ]
+      },
+      "StatementImportRequest": {
+        "required": [
+          "spendingAccountId",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "spendingAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportFile"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Files to import into one account. They are sent again to save them, so the server never trusts a preview."
+      },
+      "StatementPreviewResponse": {
+        "required": [
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPreviewRow"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatementPreviewRow": {
+        "required": [
+          "fileName",
+          "lineNumber",
+          "status",
+          "message",
+          "paymentDate",
+          "description",
+          "amountGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentRowStatus"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One line of a file. Only the message is set when the line can't be read."
       },
       "SummaryResponse": {
         "required": [

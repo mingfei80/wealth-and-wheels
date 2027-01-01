@@ -3,7 +3,21 @@ using FluentValidation;
 namespace WealthAndWheels.Api.Common.Importing;
 
 /// <summary>The content is base64 in JSON, not a form upload (docs/architecture.md#authentication).</summary>
-public sealed record ImportFile(string Name, byte[] Content);
+public sealed record ImportFile(string Name, byte[] Content)
+{
+    /// <summary>Reads the file. An error says which file it is about.</summary>
+    public T Read<T>(Func<string, byte[], T> read)
+    {
+        try
+        {
+            return read(Name, Content);
+        }
+        catch (ImportFileException exception)
+        {
+            throw new ImportFileException($"{Name}: {exception.Message}");
+        }
+    }
+}
 
 /// <summary>A file can't be read or imported. The message is shown to the user.</summary>
 public sealed class ImportFileException(string message) : Exception(message);

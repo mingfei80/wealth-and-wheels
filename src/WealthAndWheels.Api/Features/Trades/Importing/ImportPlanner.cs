@@ -25,7 +25,7 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
         var reader = readers.SingleOrDefault(item => item.BrokerCode == account.Code)
             ?? throw new ImportFileException($"Files from {account.Code} can't be imported yet.");
         var files = request.Files
-            .Select(file => (file.Name, Hash: Convert.ToHexString(SHA256.HashData(file.Content)), Content: Read(reader, file)))
+            .Select(file => (file.Name, Hash: Convert.ToHexString(SHA256.HashData(file.Content)), Content: file.Read(reader.Read)))
             .OrderBy(file => file.Content.PeriodStartDate)
             .ToList();
         if (files.Find(file => file.Content.AccountType is { } type && type != account.AccountType) is { Content: not null } wrong)
@@ -61,18 +61,6 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
             .SelectMany(kind => ImportGap.Find(kind.Select(period => (period.StartDate, period.EndDate))))
             .ToList();
         return new ImportPlan(planned, gaps, FindMissingFiles(contents, periods));
-    }
-
-    private static BrokerFile Read(IBrokerFileReader reader, ImportFile file)
-    {
-        try
-        {
-            return reader.Read(file.Name, file.Content);
-        }
-        catch (ImportFileException exception)
-        {
-            throw new ImportFileException($"{file.Name}: {exception.Message}");
-        }
     }
 
     private static PlannedRow PlanByReference(FileTransaction row, Guid accountId, Dictionary<string, SavedRow> saved)
