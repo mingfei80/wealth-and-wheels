@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Payments screen, the Categories screen and the Shop rules screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Payments screen, the To sort screen, the Categories screen and the Shop rules screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -100,7 +100,7 @@ A rule says: if the description contains this text, show this shop name, type an
 
 **To sort shows each shop once**, not each payment. Choosing a category there saves a rule, which sorts all its payments.
 
-- The suggested text for the rule is the start of the description, up to the first word with a number: `SHOP A` for `SHOP A 123 TOWN`. All payments that this rule would sort are in one row.
+- The suggested text for the rule is the start of the description, up to the first word with a number: `SHOP A` for `SHOP A 123 TOWN`. All payments that this rule would sort are in one row. The same text is the suggested shop name. The user can change both.
 - The category in the file can give a suggestion, but only if at least 3 of 4 shops with that category in the file have the same category in the app, and at least 2 shops. Otherwise there is none: no suggestion is better than a wrong one.
 
 **Many rules can be loaded from a CSV file**, with a preview first. Its columns are `Contains`, `Shop`, `Type` and `Category`; other columns, such as notes, are ignored.

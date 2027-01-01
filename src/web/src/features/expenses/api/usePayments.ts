@@ -44,3 +44,18 @@ export function usePayments(query: PaymentsQuery) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** One page of shops with spending to sort, and the totals of all pages. */
+export function usePaymentsToSort(
+  page: number,
+  pageSize: number,
+  sortBy?: string,
+  sortDirection?: SortDirection,
+) {
+  return useQuery({
+    queryKey: ['expenses', 'to-sort', page, pageSize, sortBy, sortDirection],
+    queryFn: ({ signal }) =>
+      expensesClient.getPaymentsToSort(page, pageSize, sortBy, sortDirection, signal),
+    placeholderData: keepPreviousData,
+  });
+}
