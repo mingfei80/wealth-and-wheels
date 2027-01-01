@@ -28,6 +28,9 @@ public sealed class Payment : IUserOwned
     /// <summary>An imported payment is <see cref="PaymentType.Spending"/> until it is sorted.</summary>
     public PaymentType Type { get; set; }
 
+    /// <summary>Only for <see cref="PaymentType.Spending"/>. Null there means it still has to be sorted.</summary>
+    public Guid? CategoryId { get; set; }
+
     /// <summary>The category or kind of payment in the file, if it has one. It only helps with sorting.</summary>
     public string? SourceCategory { get; set; }
 

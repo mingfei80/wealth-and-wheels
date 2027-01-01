@@ -134,6 +134,50 @@ public sealed class PaymentTablesTests(SqlServerFixture database) : IAsyncLifeti
         await database.ShouldBeIsolatedAsync<StatementImport>(UserA, UserB);
     }
 
+    [Fact]
+    public async Task Payment_KeepsItsCategory_WhenItIsSpending()
+    {
+        var payment = await SaveSortedPaymentAsync();
+
+        await using var dbContext = CreateContext(UserA);
+        (await dbContext.Set<Payment>().SingleAsync(CancellationToken)).CategoryId.ShouldBe(payment.CategoryId);
+    }
+
+    [Theory]
+    [InlineData(PaymentType.MoneyIn)]
+    [InlineData(PaymentType.Moved)]
+    [InlineData(PaymentType.Investment)]
+    [InlineData(PaymentType.Betting)]
+    public async Task Payment_IsRejected_WhenItHasACategoryButIsNotSpending(PaymentType type) =>
+        await ShouldBreakAsync("CK_Payments_OnlySpendingHasCategory", () => SaveSortedPaymentAsync(type));
+
+    [Fact]
+    public async Task CategoryAndGroup_AreNotDeleted_WhenTheyAreUsed()
+    {
+        await SaveSortedPaymentAsync();
+
+        await ShouldNotBeDeletedAsync<Category>("FK_Payments_Categories_CategoryId");
+        await ShouldNotBeDeletedAsync<CategoryGroup>("FK_Categories_CategoryGroups_CategoryGroupId");
+    }
+
+    [Fact]
+    public async Task CategoryOrGroup_IsRejected_WhenTheNameIsInUse()
+    {
+        await SaveAsync(CreateGroup("Food", "Groceries"));
+
+        await ShouldBreakAsync("IX_CategoryGroups_UserId_Name", () => SaveAsync(CreateGroup("food")));
+        await ShouldBreakAsync("IX_Categories_UserId_Name", () => SaveAsync(CreateGroup("Another group", "groceries")));
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotReadOrChangeCategoriesAndGroups()
+    {
+        await SaveAsync(CreateGroup("Food", "Groceries"));
+
+        await database.ShouldBeIsolatedAsync<Category>(UserA, UserB);
+        await database.ShouldBeIsolatedAsync<CategoryGroup>(UserA, UserB);
+    }
+
     private static async Task ShouldBreakAsync(string rule, Func<Task> save)
     {
         var exception = await Should.ThrowAsync<DbUpdateException>(save);
@@ -159,6 +203,21 @@ public sealed class PaymentTablesTests(SqlServerFixture database) : IAsyncLifeti
         await SaveAsync(payment);
         return payment;
     }
+
+    private async Task<Payment> SaveSortedPaymentAsync(PaymentType type = PaymentType.Spending)
+    {
+        var group = CreateGroup("Food", "Groceries");
+        await SaveAsync(group);
+
+        var payment = CreatePayment(await SaveAccountAsync());
+        payment.CategoryId = group.Categories.Single().Id;
+        payment.Type = type;
+        await SaveAsync(payment);
+        return payment;
+    }
+
+    private static CategoryGroup CreateGroup(string name, params string[] categories) =>
+        new() { Name = name, Categories = [.. categories.Select(category => new Category { Name = category })] };
 
     private async Task<Guid> SaveAccountAsync(string name = "Made-up card")
     {
