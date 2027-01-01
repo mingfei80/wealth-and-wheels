@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { getErrorMessage } from '../../../api/getErrorMessage';
 import { ImportRowStatus } from '../../../api/generated/client';
+import { ChooseFilesButton } from '../../../components/ChooseFilesButton';
 import { useCreateImport, usePreviewImport } from '../api/useImport';
 import { AccountSelect } from './AccountSelect';
 import { CompanyChoices, toChoice, toSuggestedAnswer, type CompanyAnswer } from './CompanyChoices';
@@ -41,36 +42,21 @@ export function ImportPage() {
           }}
           sx={{ minWidth: 240 }}
         />
-        <Button
-          component="label"
-          variant="outlined"
-          disabled={!accountId || save.isPending}
-          loading={preview.isPending}
-        >
-          Choose files
-          <input
-            hidden
-            type="file"
-            accept=".csv"
-            multiple
-            onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
-              // Lets the same file be chosen again.
-              event.target.value = '';
-              if (files.length > 0) {
-                startAgain();
-                preview.mutate(
-                  { accountId, files },
-                  {
-                    onSuccess: ({ result }) => {
-                      setCompanies(result.unknownCompanies.map(toSuggestedAnswer));
-                    },
-                  },
-                );
-              }
-            }}
-          />
-        </Button>
+        <ChooseFilesButton
+          isDisabled={!accountId || save.isPending}
+          isLoading={preview.isPending}
+          onChoose={(files) => {
+            startAgain();
+            preview.mutate(
+              { accountId, files },
+              {
+                onSuccess: ({ result }) => {
+                  setCompanies(result.unknownCompanies.map(toSuggestedAnswer));
+                },
+              },
+            );
+          }}
+        />
       </Stack>
       {error && <Alert severity="error">{getErrorMessage(error)}</Alert>}
       {save.data && <Alert severity="success">Transactions saved: {save.data.savedCount}</Alert>}

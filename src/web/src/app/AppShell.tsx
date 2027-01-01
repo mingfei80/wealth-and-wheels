@@ -50,7 +50,10 @@ const NAV_SECTIONS = [
   },
   {
     title: 'Expenses',
-    items: [{ label: 'Accounts', path: '/expenses/accounts', icon: <CreditCardIcon /> }],
+    items: [
+      { label: 'Import', path: '/expenses/import', icon: <UploadFileIcon /> },
+      { label: 'Accounts', path: '/expenses/accounts', icon: <CreditCardIcon /> },
+    ],
   },
 ];
 
