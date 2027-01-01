@@ -6,6 +6,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import HistoryIcon from '@mui/icons-material/History';
+import InboxIcon from '@mui/icons-material/Inbox';
 import MenuIcon from '@mui/icons-material/Menu';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import RuleIcon from '@mui/icons-material/Rule';
@@ -55,6 +56,7 @@ const NAV_SECTIONS = [
     title: 'Expenses',
     items: [
       { label: 'Payments', path: '/expenses/payments', icon: <ReceiptLongIcon /> },
+      { label: 'To sort', path: '/expenses/to-sort', icon: <InboxIcon /> },
       { label: 'Categories', path: '/expenses/categories', icon: <CategoryIcon /> },
       { label: 'Shop rules', path: '/expenses/shop-rules', icon: <RuleIcon /> },
       { label: 'Import', path: '/expenses/import', icon: <UploadFileIcon /> },

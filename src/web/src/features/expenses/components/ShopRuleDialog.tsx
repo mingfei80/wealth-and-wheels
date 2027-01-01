@@ -1,5 +1,6 @@
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { PaymentType, type ShopRuleResponse } from '../../../api/generated/client';
 import { FormDialog } from '../../../components/FormDialog';
@@ -8,18 +9,20 @@ import { PAYMENT_TYPE_LABELS } from '../paymentTypeLabels';
 import { CategorySelect } from './CategorySelect';
 
 interface ShopRuleDialogProps {
-  /** The rule to change. Leave out to add a new one. */
-  rule?: ShopRuleResponse;
+  /** The rule to change. Without an id, it holds the first values of a new one. */
+  rule?: Partial<ShopRuleResponse>;
+  /** Shown above the fields. */
+  info?: string;
   onClose: () => void;
 }
 
-export function ShopRuleDialog({ rule, onClose }: ShopRuleDialogProps) {
+export function ShopRuleDialog({ rule, info, onClose }: ShopRuleDialogProps) {
   const save = useSaveShopRule();
   const [type, setType] = useState(rule?.type ?? PaymentType.Spending);
 
   return (
     <FormDialog
-      title={rule ? 'Edit shop rule' : 'Add shop rule'}
+      title={rule?.id ? 'Edit shop rule' : 'Add shop rule'}
       error={save.error}
       isSaving={save.isPending}
       onClose={onClose}
@@ -35,6 +38,7 @@ export function ShopRuleDialog({ rule, onClose }: ShopRuleDialogProps) {
         save.mutate(request, { onSuccess: onClose });
       }}
     >
+      {info && <Typography color="text.secondary">{info}</Typography>}
       <TextField
         name="matchText"
         label="Text on the statement"
