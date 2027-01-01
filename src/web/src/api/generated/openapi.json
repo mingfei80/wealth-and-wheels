@@ -544,6 +544,29 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PaymentType"
+            }
+          },
+          {
+            "name": "CategoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "IsToSort",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -4916,7 +4939,11 @@
           "paymentDate",
           "description",
           "amountGbp",
-          "sourceCategory"
+          "sourceCategory",
+          "shopName",
+          "type",
+          "categoryId",
+          "categoryName"
         ],
         "type": "object",
         "properties": {
@@ -4943,6 +4970,22 @@
             "format": "double"
           },
           "sourceCategory": {
+            "type": "string",
+            "nullable": true
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentType"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryName": {
             "type": "string",
             "nullable": true
           }

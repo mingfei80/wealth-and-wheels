@@ -648,9 +648,12 @@ export class ExpensesClient {
      * @param search (optional) 
      * @param fromDate (optional) 
      * @param toDate (optional) 
+     * @param type (optional) 
+     * @param categoryId (optional) 
+     * @param isToSort (optional) 
      * @return OK
      */
-    getPayments(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, spendingAccountId?: string | undefined, search?: string | undefined, fromDate?: string | undefined, toDate?: string | undefined, signal?: AbortSignal): Promise<PaymentPageResponse> {
+    getPayments(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, spendingAccountId?: string | undefined, search?: string | undefined, fromDate?: string | undefined, toDate?: string | undefined, type?: PaymentType | undefined, categoryId?: string | undefined, isToSort?: boolean | undefined, signal?: AbortSignal): Promise<PaymentPageResponse> {
         let url_ = this.baseUrl + "/api/expenses/payments?";
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
@@ -684,6 +687,18 @@ export class ExpensesClient {
             throw new globalThis.Error("The parameter 'toDate' cannot be null.");
         else if (toDate !== undefined)
             url_ += "ToDate=" + encodeURIComponent("" + toDate) + "&";
+        if (type === null)
+            throw new globalThis.Error("The parameter 'type' cannot be null.");
+        else if (type !== undefined)
+            url_ += "Type=" + encodeURIComponent("" + type) + "&";
+        if (categoryId === null)
+            throw new globalThis.Error("The parameter 'categoryId' cannot be null.");
+        else if (categoryId !== undefined)
+            url_ += "CategoryId=" + encodeURIComponent("" + categoryId) + "&";
+        if (isToSort === null)
+            throw new globalThis.Error("The parameter 'isToSort' cannot be null.");
+        else if (isToSort !== undefined)
+            url_ += "IsToSort=" + encodeURIComponent("" + isToSort) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -3839,6 +3854,10 @@ export interface PaymentResponse {
     description: string;
     amountGbp: number;
     sourceCategory: string | undefined;
+    shopName: string | undefined;
+    type: PaymentType;
+    categoryId: string | undefined;
+    categoryName: string | undefined;
 }
 
 export enum PaymentRowStatus {

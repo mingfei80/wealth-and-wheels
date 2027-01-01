@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using WealthAndWheels.Api.Features.Expenses.Entities;
 using WealthAndWheels.Api.Features.Expenses.GetPayments;
 using static WealthAndWheels.Api.Features.Expenses.Entities.StatementFormat;
 using static WealthAndWheels.Api.IntegrationTests.Expenses.StatementTestFile;
@@ -29,7 +30,7 @@ public sealed class PaymentEndpointsTests(ExpensesApiFixture api) : IClassFixtur
 
         (list.MoneyOutGbp, list.MoneyInGbp).ShouldBe((75.25m, 2.5m));
         list.Payments.Items[0].ShouldBe(new PaymentResponse(
-            list.Payments.Items[0].Id, accountId, name, new DateOnly(2025, 1, 2), "SHOP A PETROL", 40m, "DEB"));
+            list.Payments.Items[0].Id, accountId, name, new DateOnly(2025, 1, 2), "SHOP A PETROL", 40m, "DEB", null, PaymentType.Spending, null, null));
         list.Payments.Items[2].AmountGbp.ShouldBe(-2.5m);
     }
 
@@ -52,6 +53,43 @@ public sealed class PaymentEndpointsTests(ExpensesApiFixture api) : IClassFixtur
         list.Payments.TotalCount.ShouldBe(amounts.Length);
         list.MoneyOutGbp.ShouldBe((decimal)amounts.Where(amount => amount > 0).Sum());
         list.MoneyInGbp.ShouldBe((decimal)-amounts.Where(amount => amount < 0).Sum());
+    }
+
+    [Fact]
+    public async Task List_ShowsFiltersAndSorts_ByShopTypeAndCategory()
+    {
+        var accountId = await ExpensesApiFixture.AddAccountAsync(api.Alex, $"{Guid.NewGuid()}", null);
+        var category = new Category { Name = "Drinks" };
+        Payment Create(int day, string? shopName, PaymentType type, Category? itsCategory = null) => new()
+        {
+            SpendingAccountId = accountId,
+            PaymentDate = new DateOnly(2025, 1, day),
+            Description = $"TEXT {day}",
+            AmountGbp = day,
+            ShopName = shopName,
+            Type = type,
+            Category = itsCategory,
+        };
+        await using var dbContext = await api.OpenDatabaseAsync();
+        dbContext.Add(new CategoryGroup { Name = "Drinks", Categories = [category] });
+        dbContext.AddRange(
+            Create(1, "Zoo", PaymentType.Spending, category),
+            Create(2, null, PaymentType.Spending),
+            Create(3, "Alpha", PaymentType.Moved),
+            Create(4, null, PaymentType.MoneyIn));
+        await dbContext.SaveChangesAsync(CancellationToken);
+
+        var first = (await ListAsync(accountId)).Payments.Items[0];
+        (first.ShopName, first.Type, first.CategoryId, first.CategoryName).ShouldBe(("Zoo", PaymentType.Spending, category.Id, "Drinks"));
+        foreach (var (query, days) in new (string, int[])[]
+        {
+            ("&type=Spending", [1, 2]), ("&type=Moved", [3]), ($"&categoryId={category.Id}", [1]), ("&isToSort=true", [2]),
+            ("&search=alph", [3]), ("&sortBy=shopName", [3, 2, 4, 1]), ("&sortBy=type", [4, 3, 2, 1]),
+            ("&sortBy=categoryName&sortDirection=Desc", [1, 4, 3, 2]),
+        })
+        {
+            (await ListAsync(accountId, query)).Payments.Items.Select(payment => payment.PaymentDate.Day).ShouldBe(days, query);
+        }
     }
 
     [Fact]

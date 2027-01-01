@@ -26,7 +26,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .HasForeignKey(payment => payment.SpendingAccountId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StatementImport>().WithMany()
             .HasForeignKey(payment => payment.StatementImportId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Category>().WithMany()
+        builder.HasOne(payment => payment.Category).WithMany()
             .HasForeignKey(payment => payment.CategoryId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(payment => new { payment.SpendingAccountId, payment.SourceReference })

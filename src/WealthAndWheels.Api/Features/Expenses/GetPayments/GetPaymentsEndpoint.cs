@@ -11,7 +11,7 @@ namespace WealthAndWheels.Api.Features.Expenses.GetPayments;
 
 /// <summary>
 /// Lists payments, with their totals. Sorts by <c>paymentDate</c> (the default), <c>accountName</c>,
-/// <c>description</c>, <c>sourceCategory</c> or <c>amountGbp</c>.
+/// <c>description</c>, <c>sourceCategory</c>, <c>amountGbp</c>, <c>shopName</c>, <c>type</c> or <c>categoryName</c>.
 /// </summary>
 public sealed class GetPaymentsEndpoint : IEndpoint
 {
@@ -30,9 +30,12 @@ public sealed class GetPaymentsEndpoint : IEndpoint
         var search = filter.Search?.Trim() ?? string.Empty;
         var payments = dbContext.Set<Payment>().AsNoTracking().Where(payment =>
             (filter.SpendingAccountId == null || payment.SpendingAccountId == filter.SpendingAccountId)
-            && (search == string.Empty || payment.Description.Contains(search))
+            && (search == string.Empty || payment.Description.Contains(search) || payment.ShopName!.Contains(search))
             && (filter.FromDate == null || payment.PaymentDate >= filter.FromDate)
-            && (filter.ToDate == null || payment.PaymentDate <= filter.ToDate));
+            && (filter.ToDate == null || payment.PaymentDate <= filter.ToDate)
+            && (filter.Type == null || payment.Type == filter.Type)
+            && (filter.CategoryId == null || payment.CategoryId == filter.CategoryId)
+            && (!filter.IsToSort || (payment.Type == PaymentType.Spending && payment.CategoryId == null)));
 
         // The id comes last, so rows with equal values keep one order across pages.
         var items = await Sort(payments, request)
@@ -47,7 +50,11 @@ public sealed class GetPaymentsEndpoint : IEndpoint
                 payment.PaymentDate,
                 payment.Description,
                 payment.AmountGbp,
-                payment.SourceCategory))
+                payment.SourceCategory,
+                payment.ShopName,
+                payment.Type,
+                payment.CategoryId,
+                payment.Category!.Name))
             .ToListAsync(cancellationToken);
 
         // Null when no payment matches.
@@ -73,6 +80,9 @@ public sealed class GetPaymentsEndpoint : IEndpoint
             "DESCRIPTION" => By(payment => payment.Description),
             "SOURCECATEGORY" => By(payment => payment.SourceCategory),
             "AMOUNTGBP" => By(payment => payment.AmountGbp),
+            "SHOPNAME" => By(payment => payment.ShopName ?? payment.Description),
+            "TYPE" => By(payment => payment.Type),
+            "CATEGORYNAME" => By(payment => payment.Category!.Name),
             _ => By(payment => payment.PaymentDate),
         };
 

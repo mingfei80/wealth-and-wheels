@@ -34,6 +34,8 @@ public sealed class Payment : IUserOwned
     /// <summary>Only for <see cref="PaymentType.Spending"/>. Null there means it still has to be sorted.</summary>
     public Guid? CategoryId { get; set; }
 
+    public Category? Category { get; set; }
+
     /// <summary>True when the user chose the type and category of this payment. Shop rules then leave it alone.</summary>
     public bool IsSetByHand { get; set; }
 

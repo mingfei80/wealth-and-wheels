@@ -1,13 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { expensesClient } from '../../../api/apiClient';
-import type { SortDirection } from '../../../api/generated/client';
+import type { PaymentType, SortDirection } from '../../../api/generated/client';
 
 export interface PaymentFilters {
   spendingAccountId?: string;
-  /** A part of the description. */
+  /** A part of the description or the shop name. */
   search?: string;
   fromDate?: string;
   toDate?: string;
+  type?: PaymentType;
+  categoryId?: string;
+  /** Spending without a category. */
+  isToSort?: boolean;
 }
 
 interface PaymentsQuery extends PaymentFilters {
@@ -32,6 +36,9 @@ export function usePayments(query: PaymentsQuery) {
         query.search,
         query.fromDate,
         query.toDate,
+        query.type,
+        query.categoryId,
+        query.isToSort,
         signal,
       ),
     placeholderData: keepPreviousData,
