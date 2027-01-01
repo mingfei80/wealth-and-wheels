@@ -36,8 +36,7 @@ public sealed class SaveShopRuleEndpoint : IEndpoint
             return ExpensesRules.NameInUse(text, nameof(request.MatchText));
         }
 
-        (rule.MatchText, rule.Type, rule.CategoryId) = (text, request.Type, request.CategoryId);
-        rule.ShopName = string.IsNullOrWhiteSpace(request.ShopName) ? null : request.ShopName.Trim();
+        request.CopyTo(rule);
         await sorter.SaveAndSortAsync(cancellationToken);
         return TypedResults.NoContent();
     }
