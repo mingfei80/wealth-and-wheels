@@ -1,9 +1,12 @@
+import CallMergeIcon from '@mui/icons-material/CallMerge';
+import DeleteIcon from '@mui/icons-material/Delete';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';
 import CardHeader from '@mui/material/CardHeader';
+import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -17,10 +20,12 @@ import { useCategories, useChangeCategories } from '../api/useCategories';
 import { CategoryDialog } from './CategoryDialog';
 import { CategoryGroupDialog } from './CategoryGroupDialog';
 import { EditAndMoveButtons } from './EditAndMoveButtons';
+import { JoinCategoryDialog } from './JoinCategoryDialog';
 
 type OpenDialog =
   | { kind: 'group'; group?: CategoryGroupResponse }
-  | { kind: 'category'; groupId: string; category?: CategoryResponse };
+  | { kind: 'category'; groupId: string; category?: CategoryResponse }
+  | { kind: 'join'; category: CategoryResponse };
 
 /** A copy of the list with one item in another place. */
 function moveItem<T>(items: T[], index: number, toIndex: number): T[] {
@@ -99,24 +104,48 @@ export function CategoriesPage() {
               title={group.name}
               slotProps={{ title: { variant: 'h6', component: 'h2' } }}
               action={
-                <EditAndMoveButtons
-                  name={group.name}
-                  index={groupIndex}
-                  count={groups.length}
-                  isSaving={change.isPending}
-                  onMove={(toIndex) => {
-                    saveOrder(moveItem(groups, groupIndex, toIndex));
-                  }}
-                  onEdit={() => {
-                    setDialog({ kind: 'group', group });
-                  }}
-                />
+                <>
+                  {group.categories.length === 0 && (
+                    <IconButton
+                      size="small"
+                      aria-label={`Delete ${group.name}`}
+                      disabled={change.isPending}
+                      onClick={() => {
+                        change.mutate({ kind: 'deleteGroup', id: group.id });
+                      }}
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                  <EditAndMoveButtons
+                    name={group.name}
+                    index={groupIndex}
+                    count={groups.length}
+                    isSaving={change.isPending}
+                    onMove={(toIndex) => {
+                      saveOrder(moveItem(groups, groupIndex, toIndex));
+                    }}
+                    onEdit={() => {
+                      setDialog({ kind: 'group', group });
+                    }}
+                  />
+                </>
               }
             />
             <List dense disablePadding>
               {group.categories.map((category, index) => (
                 <ListItem key={category.id} divider>
                   <ListItemText primary={category.name} />
+                  <IconButton
+                    size="small"
+                    aria-label={`Join ${category.name}`}
+                    title="Join with another category"
+                    onClick={() => {
+                      setDialog({ kind: 'join', category });
+                    }}
+                  >
+                    <CallMergeIcon fontSize="small" />
+                  </IconButton>
                   <EditAndMoveButtons
                     name={category.name}
                     index={index}
@@ -148,6 +177,13 @@ export function CategoriesPage() {
 
       {dialog?.kind === 'group' && (
         <CategoryGroupDialog group={dialog.group} onClose={closeDialog} />
+      )}
+      {dialog?.kind === 'join' && (
+        <JoinCategoryDialog
+          groups={groups ?? []}
+          category={dialog.category}
+          onClose={closeDialog}
+        />
       )}
       {dialog?.kind === 'category' && (
         <CategoryDialog

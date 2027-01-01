@@ -77,7 +77,8 @@ Categories say what the money was for, not where it was spent. Each belongs to o
 | Other | Cash, Bank fees & interest, Everything else |
 
 - The user starts with this list, added once on request. An app update never changes it.
-- The user can add, rename, move and join categories. Old payments follow. Joining comes in a later part of step 27.
+- The user can add, rename, move and join categories. Old payments follow. Joining moves the payments of one category to the other.
+- Only an empty group can be deleted. A category is never deleted, only joined, so no payment loses its category.
 - "To sort" is a waiting list, not a category. Its total is always shown, so nothing is hidden.
 
 ### Shop rules

@@ -16,7 +16,9 @@ export type CategoryChange =
   | { kind: 'addDefaults' }
   | { kind: 'saveCategory'; id?: string; request: CategoryRequest }
   | { kind: 'saveGroup'; id?: string; request: CategoryGroupRequest }
-  | { kind: 'saveOrder'; groups: CategoryGroupOrder[] };
+  | { kind: 'saveOrder'; groups: CategoryGroupOrder[] }
+  | { kind: 'join'; id: string; intoCategoryId: string }
+  | { kind: 'deleteGroup'; id: string };
 
 /** The groups with their categories, in the user's own order. */
 export function useCategories() {
@@ -46,6 +48,10 @@ export function useChangeCategories() {
             : expensesClient.createCategoryGroup(change.request);
         case 'saveOrder':
           return expensesClient.saveCategoryOrder({ groups: change.groups });
+        case 'join':
+          return expensesClient.joinCategory(change.id, { intoCategoryId: change.intoCategoryId });
+        case 'deleteGroup':
+          return expensesClient.deleteCategoryGroup(change.id);
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),

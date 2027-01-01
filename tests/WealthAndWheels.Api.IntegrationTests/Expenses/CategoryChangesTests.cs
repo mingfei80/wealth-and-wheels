@@ -87,6 +87,51 @@ public sealed class CategoryChangesTests(ExpensesApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Join_MovesThePayments_AndRemovesTheCategory()
+    {
+        var group = await AddAsync("Join", "Removed", "Kept", "Not touched");
+        var (removed, kept, other) = (group.Categories[0].Id, group.Categories[1].Id, group.Categories[2].Id);
+        foreach (var category in new[] { removed, removed, kept, other })
+        {
+            await AddPaymentAsync(category);
+        }
+
+        (await GetCountsAsync()).ShouldBe([("Removed", 2), ("Kept", 1), ("Not touched", 1)]);
+        await ShouldBeAsync(HttpStatusCode.BadRequest, PostAsync($"categories/{removed}/join", new { intoCategoryId = removed }));
+        await ShouldBeAsync(HttpStatusCode.NotFound, PostAsync($"categories/{removed}/join", new { intoCategoryId = Guid.NewGuid() }));
+        await ShouldBeAsync(HttpStatusCode.NoContent, PostAsync($"categories/{removed}/join", new { intoCategoryId = kept }));
+        (await GetCountsAsync()).ShouldBe([("Kept", 3), ("Not touched", 1)]);
+
+        async Task<List<(string, int)>> GetCountsAsync() =>
+            [.. (await ListAsync()).Single(item => item.Id == group.Id).Categories.Select(item => (item.Name, item.PaymentCount))];
+    }
+
+    [Fact]
+    public async Task DeleteGroup_Works_OnlyWhenItIsEmpty()
+    {
+        var full = await AddAsync("Delete full", "Inside");
+        var empty = await AddAsync("Delete empty");
+
+        await ShouldBeAsync(HttpStatusCode.BadRequest, DeleteGroupAsync(full.Id));
+        await ShouldBeAsync(HttpStatusCode.NoContent, DeleteGroupAsync(empty.Id));
+        await ShouldBeAsync(HttpStatusCode.NotFound, DeleteGroupAsync(empty.Id));
+        (await ListAsync()).Select(group => group.Name).ShouldNotContain("Delete empty");
+        (await GetCategoriesAsync("Delete full")).ShouldBe(["Inside"]);
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotJoinOrDelete()
+    {
+        var group = await AddAsync("Safe", "Safe one", "Safe two");
+        var empty = await AddAsync("Safe and empty");
+
+        await ShouldBeAsync(HttpStatusCode.NotFound, PostAsync($"categories/{group.Categories[0].Id}/join", new { intoCategoryId = group.Categories[1].Id }, api.Robin));
+        await ShouldBeAsync(HttpStatusCode.NotFound, DeleteGroupAsync(empty.Id, api.Robin));
+        (await GetCategoriesAsync("Safe")).ShouldBe(["Safe one", "Safe two"]);
+        (await GetCategoriesAsync("Safe and empty")).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task AnotherUser_CannotChangeThem_ButCanUseTheSameNames()
     {
         var group = await AddAsync("Mine", "My category");
@@ -132,6 +177,9 @@ public sealed class CategoryChangesTests(ExpensesApiFixture api) : IClassFixture
 
     private Task<HttpResponseMessage> PutAsync(string path, object body, HttpClient? client = null) =>
         (client ?? api.Alex).PutAsJsonAsync($"/api/expenses/{path}", body, CancellationToken);
+
+    private Task<HttpResponseMessage> DeleteGroupAsync(Guid id, HttpClient? client = null) =>
+        (client ?? api.Alex).DeleteAsync($"/api/expenses/category-groups/{id}", CancellationToken);
 
     private Task<HttpResponseMessage> SaveOrderAsync(IEnumerable<(Guid Id, List<Guid> Categories)> order) =>
         PutAsync("categories/order", new { groups = order.Select(group => new { id = group.Id, categoryIds = group.Categories }) });
