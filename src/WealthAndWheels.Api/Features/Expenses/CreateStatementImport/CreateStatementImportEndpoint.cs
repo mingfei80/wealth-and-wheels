@@ -1,14 +1,16 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using WealthAndWheels.Api.Common.Endpoints;
 using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Expenses.Entities;
 using WealthAndWheels.Api.Features.Expenses.Importing;
+using WealthAndWheels.Api.Features.Expenses.Sorting;
 
 namespace WealthAndWheels.Api.Features.Expenses.CreateStatementImport;
 
-/// <summary>Reads the files again and saves the new payments, all together or not at all.</summary>
+/// <summary>Reads the files again, and sorts and saves the new payments, all together or not at all.</summary>
 public sealed class CreateStatementImportEndpoint : IEndpoint
 {
     // Two imports at the same time would both see a payment as new, and it would count twice.
@@ -31,6 +33,7 @@ public sealed class CreateStatementImportEndpoint : IEndpoint
                 return TypedResults.NotFound();
             }
 
+            var matcher = new ShopRuleMatcher(await dbContext.Set<ShopRule>().AsNoTracking().ToListAsync(cancellationToken));
             foreach (var file in plan.Files)
             {
                 var import = new StatementImport
@@ -42,9 +45,12 @@ public sealed class CreateStatementImportEndpoint : IEndpoint
                     ImportedAt = DateTimeOffset.UtcNow,
                 };
                 dbContext.Add(import);
-                dbContext.AddRange(file.Rows
-                    .Where(row => row.Status == PaymentRowStatus.New)
-                    .Select(row => ToEntity(row.Payment!, import)));
+                foreach (var row in file.Rows.Where(row => row.Status == PaymentRowStatus.New))
+                {
+                    var payment = ToEntity(row.Payment!, import);
+                    matcher.Sort(payment);
+                    dbContext.Add(payment);
+                }
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -68,7 +74,6 @@ public sealed class CreateStatementImportEndpoint : IEndpoint
         PaymentDate = payment.PaymentDate,
         Description = payment.Description,
         AmountGbp = payment.AmountGbp,
-        Type = PaymentType.Spending,
         SourceCategory = payment.SourceCategory,
         SourceReference = payment.SourceReference,
         RowHash = payment.RowHash,

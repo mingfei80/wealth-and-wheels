@@ -22,6 +22,9 @@ public sealed class Payment : IUserOwned
     /// <summary>The text on the statement. For a bank transfer, it can be a person's name.</summary>
     public required string Description { get; set; }
 
+    /// <summary>The name from the shop rule. Null shows the description.</summary>
+    public string? ShopName { get; set; }
+
     /// <summary>Positive when money goes out, negative when it comes in.</summary>
     public decimal AmountGbp { get; set; }
 
@@ -30,6 +33,9 @@ public sealed class Payment : IUserOwned
 
     /// <summary>Only for <see cref="PaymentType.Spending"/>. Null there means it still has to be sorted.</summary>
     public Guid? CategoryId { get; set; }
+
+    /// <summary>True when the user chose the type and category of this payment. Shop rules then leave it alone.</summary>
+    public bool IsSetByHand { get; set; }
 
     /// <summary>The category or kind of payment in the file, if it has one. It only helps with sorting.</summary>
     public string? SourceCategory { get; set; }

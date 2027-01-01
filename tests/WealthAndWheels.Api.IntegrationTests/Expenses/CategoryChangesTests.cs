@@ -87,7 +87,7 @@ public sealed class CategoryChangesTests(ExpensesApiFixture api) : IClassFixture
     }
 
     [Fact]
-    public async Task Join_MovesThePayments_AndRemovesTheCategory()
+    public async Task Join_MovesThePaymentsAndRules_AndRemovesTheCategory()
     {
         var group = await AddAsync("Join", "Removed", "Kept", "Not touched");
         var (removed, kept, other) = (group.Categories[0].Id, group.Categories[1].Id, group.Categories[2].Id);
@@ -96,11 +96,18 @@ public sealed class CategoryChangesTests(ExpensesApiFixture api) : IClassFixture
             await AddPaymentAsync(category);
         }
 
+        await using var dbContext = await api.OpenDatabaseAsync();
+        var rule = new ShopRule { MatchText = "JOINED SHOP", CategoryId = removed };
+        dbContext.Add(rule);
+        await dbContext.SaveChangesAsync(CancellationToken);
+
         (await GetCountsAsync()).ShouldBe([("Removed", 2), ("Kept", 1), ("Not touched", 1)]);
         await ShouldBeAsync(HttpStatusCode.BadRequest, PostAsync($"categories/{removed}/join", new { intoCategoryId = removed }));
         await ShouldBeAsync(HttpStatusCode.NotFound, PostAsync($"categories/{removed}/join", new { intoCategoryId = Guid.NewGuid() }));
         await ShouldBeAsync(HttpStatusCode.NoContent, PostAsync($"categories/{removed}/join", new { intoCategoryId = kept }));
         (await GetCountsAsync()).ShouldBe([("Kept", 3), ("Not touched", 1)]);
+        await dbContext.Entry(rule).ReloadAsync(CancellationToken);
+        rule.CategoryId.ShouldBe(kept);
 
         async Task<List<(string, int)>> GetCountsAsync() =>
             [.. (await ListAsync()).Single(item => item.Id == group.Id).Categories.Select(item => (item.Name, item.PaymentCount))];

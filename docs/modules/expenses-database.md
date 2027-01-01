@@ -66,7 +66,7 @@ erDiagram
     ShopRules {
         guid Id PK
         string MatchText
-        string ShopName
+        string ShopName "optional"
         string Type
         guid CategoryId FK "spending only"
     }
@@ -93,9 +93,9 @@ erDiagram
 |---|---|---|
 | `SpendingAccounts` | A card, bank account or wallet, or cash | 26, built |
 | `StatementImports` | Which file was imported, and the dates for which it has every payment. Used to find gaps. | 26, built. Step 30 adds `FileKind`, and order files, which have no account. |
-| `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 added `CategoryId`, and will add `ShopName`, `IsSetByHand` and `Note`. |
+| `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 added `CategoryId`, `ShopName` and `IsSetByHand`, and will add `Note`. |
 | `CategoryGroups`, `Categories` | What the money was for | 27, built |
-| `ShopRules` | The rules that give a payment its type and category | 27 |
+| `ShopRules` | The rules that give a payment its type and category | 27, built |
 | `Orders`, `OrderPayments` | Gift card and marketplace orders, and the payments for them | 30 |
 
 ## Rules in the database
@@ -109,7 +109,7 @@ erDiagram
 | An imported payment can be recognised again | Check: it has a `SourceReference` or a `RowHash` |
 | An order is saved once | Unique index on `UserId`, `Kind`, `OrderReference` |
 | An order and a payment are linked once | Unique index on `OrderId`, `PaymentId` |
-| One rule per text | Unique index on `UserId`, `MatchText` |
+| One rule per text, and never an empty one | Unique index on `UserId`, `MatchText`, and a check |
 | Group names are unique, and category names too, in all groups | Unique index on `UserId`, `Name` in both tables |
 | An account or import with payments can't be deleted | Foreign keys restrict, with no cascade deletes |
 | A category in use can't be deleted | Foreign keys restrict; join it with another category instead |

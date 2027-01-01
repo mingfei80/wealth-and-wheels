@@ -46,6 +46,28 @@ public sealed class CreateStatementImportTests(ExpensesApiFixture api) : IClassF
     }
 
     [Fact]
+    public async Task Import_SortsTheNewPayments_WithTheShopRules()
+    {
+        var group = new CategoryGroup { Name = "Travel", Categories = [new Category { Name = "Fuel" }] };
+        await using var dbContext = await api.OpenDatabaseAsync();
+        dbContext.Add(group);
+        dbContext.Add(new ShopRule { MatchText = "GARAGE", ShopName = "The garage", CategoryId = group.Categories[0].Id });
+        dbContext.Add(new ShopRule { MatchText = "CARD BILL", Type = PaymentType.Moved });
+        await dbContext.SaveChangesAsync(CancellationToken);
+        var accountId = await AddAccountAsync("E3");
+
+        await ImportAsync(accountId, CreateFile(
+            E3, "made-up.csv", ["02/01/2025,Garage 12,DEB,,5.00", "03/01/2025,CARD BILL,DD,,6.00", "04/01/2025,UNKNOWN,DEB,,7.00"]));
+
+        (await GetPaymentsAsync(accountId)).Select(payment => (payment.ShopName, payment.Type, payment.CategoryId, payment.IsSetByHand)).ShouldBe(
+        [
+            ("The garage", PaymentType.Spending, group.Categories[0].Id, false),
+            (null, PaymentType.Moved, null, false),
+            (null, PaymentType.Spending, null, false),
+        ]);
+    }
+
+    [Fact]
     public async Task Import_SavesOnlyWhatIsNew_WhenFilesOverlap()
     {
         var accountId = await AddAccountAsync("E3");
