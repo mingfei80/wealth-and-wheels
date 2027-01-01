@@ -1,6 +1,6 @@
 # Expenses: database design
 
-> **Planned, not built yet.** Once built, the EF Core configurations and migrations are the source of truth; update this page in the same PR as a change to them.
+> **Built so far: `SpendingAccounts`.** The other tables are planned. Once a table is built, its EF Core configuration and migrations are the source of truth; update this page in the same PR as a change to them.
 
 This page describes structure only. Never add real names, shops or amounts to it.
 
@@ -91,6 +91,7 @@ erDiagram
 
 | Rule | How |
 |---|---|
+| Account names are unique | Unique index on `UserId`, `Name` |
 | Only spending has a category | Check: `CategoryId` is null unless `Type` is `Spending`, on `Payments` and `ShopRules` |
 | A reference is saved once per account | Unique index on `SpendingAccountId`, `SourceReference`, when it is not null |
 | An imported payment can be recognised again | Check: it has a `SourceReference` or a `RowHash` |
