@@ -85,7 +85,7 @@ Design: [modules/expenses.md](modules/expenses.md) and [modules/expenses-databas
 | # | Branch | Scope |
 |---|---|---|
 | 25 | `expenses-plan` | This plan, the table design, and `.ods` and `.pdf` files blocked from Git. **No code.** |
-| 26 | `expenses-import` | Accounts, payments, the E1, E2 and E3 readers, preview, save and the Import screen. In parts: `expenses-import-a` (move the import code that both modules need to `Common/`), `expenses-import-b` (the accounts), `expenses-import-c` (the tables for payments), `expenses-import-d` (the readers), `expenses-import-e` (the preview), `expenses-import-f` (the save, and the warning about gaps), `expenses-import-g` (the Accounts screen, and a menu with a part for each module), then the Import screen. |
+| 26 | `expenses-import` | Accounts, payments, the E1, E2 and E3 readers, preview, save and the Import screen. In parts: `expenses-import-a` (move the import code that both modules need to `Common/`), `expenses-import-b` (the accounts), `expenses-import-c` (the tables for payments), `expenses-import-d` (the readers), `expenses-import-e` (the preview), `expenses-import-f` (the save, and the warning about gaps), `expenses-import-g` (the Accounts screen, and a menu with a part for each module), `expenses-import-h` (the Import screen). |
 | 27 | `expenses-categories` | Groups, categories, payment types, shop rules, and the To sort screen. |
 | 28 | `expenses-months` | The Month and Year screens. |
 | 29 | `expenses-more-accounts` | The E4 and E5 readers, and cash typed by hand. |

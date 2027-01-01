@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, and the API for importing E1, E2 and E3 files. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, and the Import screen for E1, E2 and E3 files. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
