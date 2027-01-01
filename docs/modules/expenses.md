@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, and the Payments screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Payments screen and the Categories screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -77,7 +77,7 @@ Categories say what the money was for, not where it was spent. Each belongs to o
 | Other | Cash, Bank fees & interest, Everything else |
 
 - The user starts with this list, added once on request. An app update never changes it.
-- The user can add, rename, move and join categories. Old payments follow.
+- The user can add, rename, move and join categories. Old payments follow. Joining comes in a later part of step 27.
 - "To sort" is a waiting list, not a category. Its total is always shown, so nothing is hidden.
 
 ### Shop rules

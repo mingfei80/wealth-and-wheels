@@ -2,6 +2,7 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import BusinessIcon from '@mui/icons-material/Business';
 import CallSplitIcon from '@mui/icons-material/CallSplit';
+import CategoryIcon from '@mui/icons-material/Category';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import HistoryIcon from '@mui/icons-material/History';
@@ -53,6 +54,7 @@ const NAV_SECTIONS = [
     title: 'Expenses',
     items: [
       { label: 'Payments', path: '/expenses/payments', icon: <ReceiptLongIcon /> },
+      { label: 'Categories', path: '/expenses/categories', icon: <CategoryIcon /> },
       { label: 'Import', path: '/expenses/import', icon: <UploadFileIcon /> },
       { label: 'Accounts', path: '/expenses/accounts', icon: <CreditCardIcon /> },
     ],
