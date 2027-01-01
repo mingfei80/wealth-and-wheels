@@ -4,6 +4,7 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZo
 const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'UTC' });
 const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 10 });
 const partFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
+const poundsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const percentFormat = new Intl.NumberFormat(LOCALE, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -45,6 +46,11 @@ export function formatMoney(amount: number | null | undefined, currency = 'GBP')
   return amount == null
     ? ''
     : new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
+}
+
+/** Whole pounds without the sign, for a wide table. Empty for zero. */
+export function formatPounds(amount: number | undefined): string {
+  return amount ? poundsFormat.format(amount) : '';
 }
 
 /** With a plus or minus sign: "+£12.50". */

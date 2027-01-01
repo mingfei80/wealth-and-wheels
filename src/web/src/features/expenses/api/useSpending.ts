@@ -9,3 +9,12 @@ export function useMonth(month?: string) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** The spending of a year. Without one, it is the last year with payments. */
+export function useYear(year?: number) {
+  return useQuery({
+    queryKey: ['expenses', 'year', year],
+    queryFn: ({ signal }) => expensesClient.getYear(year, signal),
+    placeholderData: keepPreviousData,
+  });
+}

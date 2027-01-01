@@ -959,6 +959,48 @@ export class ExpensesClient {
     }
 
     /**
+     * @param year (optional) 
+     * @return OK
+     */
+    getYear(year?: number | undefined, signal?: AbortSignal): Promise<YearResponse> {
+        let url_ = this.baseUrl + "/api/expenses/year?";
+        if (year === null)
+            throw new globalThis.Error("The parameter 'year' cannot be null.");
+        else if (year !== undefined)
+            url_ += "year=" + encodeURIComponent("" + year) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetYear(_response);
+        });
+    }
+
+    protected processGetYear(response: Response): Promise<YearResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as YearResponse;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<YearResponse>(null as any);
+    }
+
+    /**
      * @return No Content
      */
     joinCategory(id: string, body: JoinCategoryRequest, signal?: AbortSignal): Promise<void> {
@@ -4383,6 +4425,13 @@ export enum SpendingAccountType {
     Cash = "Cash",
 }
 
+/** Always 12 amounts, January first. The average is for the months from the first payment to the last one, so the months still to come don't lower it. */
+export interface SpendingFigures {
+    monthsGbp: number[];
+    totalGbp: number;
+    averageGbp: number;
+}
+
 export enum StatementFormat {
     E0 = "E0",
     E1 = "E1",
@@ -4519,6 +4568,11 @@ export interface UpdatePaymentRequest {
     note?: string | undefined;
 }
 
+export interface YearCategoryResponse {
+    name: string;
+    figures: SpendingFigures;
+}
+
 /** Money that left the account is negative. The total is the sale profit, dividends, bonuses, interest and account fees (with taxes). The charges are those of the trades, for information: the sale profit and the unrealised profit include them. */
 export interface YearFigures {
     paidInGbp: number;
@@ -4532,6 +4586,23 @@ export interface YearFigures {
     chargesGbp: number;
     /** An estimate of the currency charges inside exchange rates. Not in the charges, but the profits include it. */
     hiddenChargesGbp?: number;
+}
+
+export interface YearGroupResponse {
+    name: string;
+    figures: SpendingFigures;
+    categories: YearCategoryResponse[];
+}
+
+/** The spending of one year by month. The categories add up to their group, and the groups and `ToSort` to the spending. */
+export interface YearResponse {
+    year: number;
+    firstYear: number;
+    lastYear: number;
+    spending: SpendingFigures;
+    moneyInGbp: number;
+    groups: YearGroupResponse[];
+    toSort: SpendingFigures | undefined;
 }
 
 export interface YearSummaryResponse {
