@@ -95,10 +95,13 @@ A rule says: if the description contains this text, show this shop name, type an
 - A rule can have no shop name, for a general word such as `PARKING`. The payment then shows its description.
 - A rule for spending needs a category; the other types have none. Its text needs at least 2 letters or digits, so that one rule can't take every payment.
 - An import sorts its new payments with the rules. **Adding, changing or deleting a rule sorts all saved payments again**, old and new. Without a rule that fits, a payment goes back to To sort.
-- Choosing a category in To sort can save a rule, so each shop is asked once.
 - **A choice made by hand on one payment is never overwritten.**
-- If no rule matches, the category from the file is offered as a suggestion.
 - Rules are the user's own data. They stay in the database and are never committed.
+
+**To sort shows each shop once**, not each payment. Choosing a category there saves a rule, which sorts all its payments.
+
+- The suggested text for the rule is the start of the description, up to the first word with a number: `SHOP A` for `SHOP A 123 TOWN`. All payments that this rule would sort are in one row.
+- The category in the file can give a suggestion, but only if at least 3 of 4 shops with that category in the file have the same category in the app, and at least 2 shops. Otherwise there is none: no suggestion is better than a wrong one.
 
 **Many rules can be loaded from a CSV file**, with a preview first. Its columns are `Contains`, `Shop`, `Type` and `Category`; other columns, such as notes, are ignored.
 
