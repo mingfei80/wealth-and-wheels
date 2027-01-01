@@ -18,7 +18,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.SourceReference).HasMaxLength(100);
         builder.Property(payment => payment.RowHash).HasMaxLength(64);
 
-        builder.HasOne<SpendingAccount>().WithMany()
+        builder.HasOne(payment => payment.SpendingAccount).WithMany()
             .HasForeignKey(payment => payment.SpendingAccountId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StatementImport>().WithMany()
             .HasForeignKey(payment => payment.StatementImportId).OnDelete(DeleteBehavior.Restrict);

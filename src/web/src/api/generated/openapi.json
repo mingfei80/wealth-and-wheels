@@ -222,6 +222,101 @@
         }
       }
     },
+    "/api/expenses/payments": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "GetPayments",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "SpendingAccountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/imports/preview": {
       "post": {
         "tags": [
@@ -3806,6 +3901,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfPaymentResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfReminderResponse": {
         "required": [
           "items",
@@ -3985,6 +4110,71 @@
           }
         },
         "additionalProperties": false
+      },
+      "PaymentPageResponse": {
+        "required": [
+          "payments",
+          "moneyOutGbp",
+          "moneyInGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "payments": {
+            "$ref": "#/components/schemas/PagedListOfPaymentResponse"
+          },
+          "moneyOutGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "moneyInGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One page of payments. The two totals are of every payment that matches the filter, not only of this page,\nand neither has a minus sign."
+      },
+      "PaymentResponse": {
+        "required": [
+          "id",
+          "spendingAccountId",
+          "accountName",
+          "paymentDate",
+          "description",
+          "amountGbp",
+          "sourceCategory"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spendingAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "sourceCategory": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The amount is positive when money goes out, negative when it comes in."
       },
       "PaymentRowStatus": {
         "enum": [

@@ -312,6 +312,89 @@ export class ExpensesClient {
     }
 
     /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @param spendingAccountId (optional) 
+     * @param search (optional) 
+     * @param fromDate (optional) 
+     * @param toDate (optional) 
+     * @return OK
+     */
+    getPayments(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, spendingAccountId?: string | undefined, search?: string | undefined, fromDate?: string | undefined, toDate?: string | undefined, signal?: AbortSignal): Promise<PaymentPageResponse> {
+        let url_ = this.baseUrl + "/api/expenses/payments?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (spendingAccountId === null)
+            throw new globalThis.Error("The parameter 'spendingAccountId' cannot be null.");
+        else if (spendingAccountId !== undefined)
+            url_ += "SpendingAccountId=" + encodeURIComponent("" + spendingAccountId) + "&";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "Search=" + encodeURIComponent("" + search) + "&";
+        if (fromDate === null)
+            throw new globalThis.Error("The parameter 'fromDate' cannot be null.");
+        else if (fromDate !== undefined)
+            url_ += "FromDate=" + encodeURIComponent("" + fromDate) + "&";
+        if (toDate === null)
+            throw new globalThis.Error("The parameter 'toDate' cannot be null.");
+        else if (toDate !== undefined)
+            url_ += "ToDate=" + encodeURIComponent("" + toDate) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPayments(_response);
+        });
+    }
+
+    protected processGetPayments(response: Response): Promise<PaymentPageResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PaymentPageResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PaymentPageResponse>(null as any);
+    }
+
+    /**
      * @return OK
      */
     previewStatementImport(body: StatementImportRequest, signal?: AbortSignal): Promise<StatementPreviewResponse> {
@@ -2950,6 +3033,13 @@ export interface PagedListOfHoldingResponse {
     totalCount: number;
 }
 
+export interface PagedListOfPaymentResponse {
+    items: PaymentResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfReminderResponse {
     items: ReminderResponse[];
     page: number;
@@ -2990,6 +3080,24 @@ export interface PagedListOfTransactionResponse {
     page: number;
     pageSize: number;
     totalCount: number;
+}
+
+/** One page of payments. The two totals are of every payment that matches the filter, not only of this page, and neither has a minus sign. */
+export interface PaymentPageResponse {
+    payments: PagedListOfPaymentResponse;
+    moneyOutGbp: number;
+    moneyInGbp: number;
+}
+
+/** The amount is positive when money goes out, negative when it comes in. */
+export interface PaymentResponse {
+    id: string;
+    spendingAccountId: string;
+    accountName: string;
+    paymentDate: string;
+    description: string;
+    amountGbp: number;
+    sourceCategory: string | undefined;
 }
 
 export enum PaymentRowStatus {
