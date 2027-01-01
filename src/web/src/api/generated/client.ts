@@ -1210,6 +1210,57 @@ export class ExpensesClient {
     /**
      * @return No Content
      */
+    updatePayment(id: string, body: UpdatePaymentRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/expenses/payments/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdatePayment(_response);
+        });
+    }
+
+    protected processUpdatePayment(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     updateSpendingAccount(id: string, body: SpendingAccountRequest, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/expenses/accounts/{id}";
         if (id === undefined || id === null)
@@ -3928,6 +3979,8 @@ export interface PaymentResponse {
     type: PaymentType;
     categoryId: string | undefined;
     categoryName: string | undefined;
+    isSetByHand: boolean;
+    note: string | undefined;
 }
 
 export enum PaymentRowStatus {
@@ -4371,6 +4424,15 @@ export interface UpdateAccountRequest {
 export interface UpdateBrokerRequest {
     code: string;
     name: string;
+}
+
+/** If the payment isn't set by hand, the shop rules choose its shop, type and category. The note is always saved. */
+export interface UpdatePaymentRequest {
+    isSetByHand: boolean;
+    type?: PaymentType;
+    shopName?: string | undefined;
+    categoryId?: string | undefined;
+    note?: string | undefined;
 }
 
 /** Money that left the account is negative. The total is the sale profit, dividends, bonuses, interest and account fees (with taxes). The charges are those of the trades, for information: the sale profit and the unrealised profit include them. */

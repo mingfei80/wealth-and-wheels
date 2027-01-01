@@ -18,6 +18,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.Description).HasMaxLength(500);
         builder.Property(payment => payment.ShopName).HasMaxLength(100);
         builder.Property(payment => payment.Type).HasConversion<string>().HasMaxLength(20);
+        builder.Property(payment => payment.Note).HasMaxLength(500);
         builder.Property(payment => payment.SourceCategory).HasMaxLength(100);
         builder.Property(payment => payment.SourceReference).HasMaxLength(100);
         builder.Property(payment => payment.RowHash).HasMaxLength(64);

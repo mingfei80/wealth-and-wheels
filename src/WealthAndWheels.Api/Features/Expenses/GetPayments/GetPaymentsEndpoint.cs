@@ -30,7 +30,8 @@ public sealed class GetPaymentsEndpoint : IEndpoint
         var search = filter.Search?.Trim() ?? string.Empty;
         var payments = dbContext.Set<Payment>().AsNoTracking().Where(payment =>
             (filter.SpendingAccountId == null || payment.SpendingAccountId == filter.SpendingAccountId)
-            && (search == string.Empty || payment.Description.Contains(search) || payment.ShopName!.Contains(search))
+            && (search == string.Empty || payment.Description.Contains(search) || payment.ShopName!.Contains(search)
+                || payment.Note!.Contains(search))
             && (filter.FromDate == null || payment.PaymentDate >= filter.FromDate)
             && (filter.ToDate == null || payment.PaymentDate <= filter.ToDate)
             && (filter.Type == null || payment.Type == filter.Type)
@@ -54,7 +55,9 @@ public sealed class GetPaymentsEndpoint : IEndpoint
                 payment.ShopName,
                 payment.Type,
                 payment.CategoryId,
-                payment.Category!.Name))
+                payment.Category!.Name,
+                payment.IsSetByHand,
+                payment.Note))
             .ToListAsync(cancellationToken);
 
         // Null when no payment matches.

@@ -30,7 +30,7 @@ public sealed class PaymentEndpointsTests(ExpensesApiFixture api) : IClassFixtur
 
         (list.MoneyOutGbp, list.MoneyInGbp).ShouldBe((75.25m, 2.5m));
         list.Payments.Items[0].ShouldBe(new PaymentResponse(
-            list.Payments.Items[0].Id, accountId, name, new DateOnly(2025, 1, 2), "SHOP A PETROL", 40m, "DEB", null, PaymentType.Spending, null, null));
+            list.Payments.Items[0].Id, accountId, name, new DateOnly(2025, 1, 2), "SHOP A PETROL", 40m, "DEB", null, PaymentType.Spending, null, null, false, null));
         list.Payments.Items[2].AmountGbp.ShouldBe(-2.5m);
     }
 

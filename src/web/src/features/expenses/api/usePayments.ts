@@ -1,10 +1,14 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { expensesClient } from '../../../api/apiClient';
-import type { PaymentType, SortDirection } from '../../../api/generated/client';
+import type {
+  PaymentType,
+  SortDirection,
+  UpdatePaymentRequest,
+} from '../../../api/generated/client';
 
 export interface PaymentFilters {
   spendingAccountId?: string;
-  /** A part of the description or the shop name. */
+  /** A part of the description, the shop name or the note. */
   search?: string;
   fromDate?: string;
   toDate?: string;
@@ -57,5 +61,16 @@ export function usePaymentsToSort(
     queryFn: ({ signal }) =>
       expensesClient.getPaymentsToSort(page, pageSize, sortBy, sortDirection, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Sets one payment by hand, or gives it back to the shop rules. */
+export function useUpdatePayment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, request }: { id: string; request: UpdatePaymentRequest }) =>
+      expensesClient.updatePayment(id, request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
   });
 }
