@@ -2,10 +2,10 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import BusinessIcon from '@mui/icons-material/Business';
 import CallSplitIcon from '@mui/icons-material/CallSplit';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import HistoryIcon from '@mui/icons-material/History';
 import MenuIcon from '@mui/icons-material/Menu';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import SellIcon from '@mui/icons-material/Sell';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -19,6 +19,7 @@ import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import ListSubheader from '@mui/material/ListSubheader';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
@@ -31,18 +32,26 @@ const DRAWER_WIDTH = 220;
 
 const REMINDERS_PATH = '/trades/reminders';
 
-const NAV_ITEMS = [
-  { label: 'Summary', path: '/trades', icon: <ShowChartIcon /> },
-  { label: 'Current', path: '/trades/current', icon: <AccountBalanceWalletIcon /> },
-  { label: 'Reminders', path: REMINDERS_PATH, icon: <EventNoteIcon /> },
-  { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
-  { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },
-  { label: 'History', path: '/trades/history', icon: <HistoryIcon /> },
-  { label: 'Import', path: '/trades/import', icon: <UploadFileIcon /> },
-  { label: 'Companies', path: '/trades/companies', icon: <BusinessIcon /> },
-  { label: 'Company events', path: '/trades/company-events', icon: <CallSplitIcon /> },
-  { label: 'Accounts', path: '/trades/accounts', icon: <AccountBalanceIcon /> },
-  { label: 'Expenses', path: '/expenses', icon: <ReceiptLongIcon /> },
+const NAV_SECTIONS = [
+  {
+    title: 'Trades',
+    items: [
+      { label: 'Summary', path: '/trades', icon: <ShowChartIcon /> },
+      { label: 'Current', path: '/trades/current', icon: <AccountBalanceWalletIcon /> },
+      { label: 'Reminders', path: REMINDERS_PATH, icon: <EventNoteIcon /> },
+      { label: 'Transactions', path: '/trades/transactions', icon: <SwapHorizIcon /> },
+      { label: 'Sales', path: '/trades/sales', icon: <SellIcon /> },
+      { label: 'History', path: '/trades/history', icon: <HistoryIcon /> },
+      { label: 'Import', path: '/trades/import', icon: <UploadFileIcon /> },
+      { label: 'Companies', path: '/trades/companies', icon: <BusinessIcon /> },
+      { label: 'Company events', path: '/trades/company-events', icon: <CallSplitIcon /> },
+      { label: 'Accounts', path: '/trades/accounts', icon: <AccountBalanceIcon /> },
+    ],
+  },
+  {
+    title: 'Expenses',
+    items: [{ label: 'Accounts', path: '/expenses/accounts', icon: <CreditCardIcon /> }],
+  },
 ];
 
 /** Layout for every signed-in page: top bar, side navigation and the page content. */
@@ -53,27 +62,33 @@ export function AppShell() {
   const navigation = (
     <>
       <Toolbar />
-      <List>
-        {NAV_ITEMS.map((item) => (
-          <ListItemButton
-            key={item.path}
-            component={NavLink}
-            to={item.path}
-            end
-            onClick={() => {
-              setIsMenuOpen(false);
-            }}
-            sx={{ '&.active': { bgcolor: 'action.selected' } }}
-          >
-            <ListItemIcon>
-              <Badge color="error" badgeContent={item.path === REMINDERS_PATH ? dueCount : 0}>
-                {item.icon}
-              </Badge>
-            </ListItemIcon>
-            <ListItemText primary={item.label} />
-          </ListItemButton>
-        ))}
-      </List>
+      {NAV_SECTIONS.map((section) => (
+        <List
+          key={section.title}
+          dense
+          subheader={<ListSubheader disableSticky>{section.title}</ListSubheader>}
+        >
+          {section.items.map((item) => (
+            <ListItemButton
+              key={item.path}
+              component={NavLink}
+              to={item.path}
+              end
+              onClick={() => {
+                setIsMenuOpen(false);
+              }}
+              sx={{ '&.active': { bgcolor: 'action.selected' } }}
+            >
+              <ListItemIcon>
+                <Badge color="error" badgeContent={item.path === REMINDERS_PATH ? dueCount : 0}>
+                  {item.icon}
+                </Badge>
+              </ListItemIcon>
+              <ListItemText primary={item.label} />
+            </ListItemButton>
+          ))}
+        </List>
+      ))}
     </>
   );
 
