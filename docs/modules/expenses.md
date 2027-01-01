@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Planned, not built yet.** Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the API for the accounts. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -95,7 +95,7 @@ A rule says: if the description contains this text, show this shop name, type an
 
 ### Accounts and privacy
 
-- Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app.
+- Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app. Cash has no file format.
 - **Never name a bank, card or wallet provider in this repo.** Use the codes, as Trades does for brokers.
 - Never commit real shop rules, statements or amounts. Test files are made-up text inside the test code.
 - Readers drop names, addresses, emails, phone numbers and card numbers. File names are not stored.
