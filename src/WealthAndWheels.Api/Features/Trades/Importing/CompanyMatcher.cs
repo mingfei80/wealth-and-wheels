@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
 
@@ -42,7 +43,7 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
     }
 
     /// <summary>The company of each new row, by <see cref="GetKey"/>. Adds new companies and names, without saving.</summary>
-    /// <exception cref="BrokerFileException">A new name isn't confirmed, or the company chosen for it isn't found.</exception>
+    /// <exception cref="ImportFileException">A new name isn't confirmed, or the company chosen for it isn't found.</exception>
     public async Task<Dictionary<string, Guid>> GetOrAddAsync(ImportRequest request, ImportPlan plan, CancellationToken cancellationToken)
     {
         var brokerId = await GetBrokerIdAsync(request.AccountId, cancellationToken);
@@ -85,7 +86,7 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
         if (item.Isin is null || FindSameName(item, securities) is not null)
         {
             var choice = choices?.FirstOrDefault(choice => string.Equals(choice.Name, item.Name, StringComparison.OrdinalIgnoreCase))
-                ?? throw new BrokerFileException($"Confirm which company \"{item.Name}\" is.");
+                ?? throw new ImportFileException($"Confirm which company \"{item.Name}\" is.");
             added.Name = choice.NewName?.Trim() ?? "";
             added.QuoteCurrency = choice.QuoteCurrency ?? "";
             var chosen = securities.Find(security => choice.SecurityId is { } id
@@ -93,7 +94,7 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
                 : string.Equals(security.Name, added.Name, StringComparison.OrdinalIgnoreCase));
             if (chosen is null && choice.SecurityId is not null)
             {
-                throw new BrokerFileException($"The company chosen for \"{item.Name}\" isn't found.");
+                throw new ImportFileException($"The company chosen for \"{item.Name}\" isn't found.");
             }
 
             if (chosen is not null)
@@ -112,7 +113,7 @@ public sealed class CompanyMatcher(AppDbContext dbContext)
     {
         if (item.Isin is not null && security.Isin is not null)
         {
-            throw new BrokerFileException($"\"{security.Name}\" has another ISIN than \"{item.Name}\", so they are different companies.");
+            throw new ImportFileException($"\"{security.Name}\" has another ISIN than \"{item.Name}\", so they are different companies.");
         }
 
         security.Isin ??= item.Isin;

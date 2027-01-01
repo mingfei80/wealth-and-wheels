@@ -1,3 +1,4 @@
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 
 namespace WealthAndWheels.Api.Features.Trades.Importing;
@@ -10,7 +11,7 @@ public interface IBrokerFileReader
     /// <summary>True when the exchange rate of a foreign trade has a currency charge inside it that the file doesn't list.</summary>
     bool HidesCurrencyCharge => false;
 
-    /// <exception cref="BrokerFileException">The file isn't one of this broker's exports.</exception>
+    /// <exception cref="ImportFileException">The file isn't one of this broker's exports.</exception>
     BrokerFile Read(string fileName, byte[] content);
 }
 
@@ -61,6 +62,3 @@ public sealed record FileProblem(int LineNumber, string Message)
     /// <summary>The row is understood, but it is a company event and not a transaction.</summary>
     public bool IsCompanyEvent { get; init; }
 }
-
-/// <summary>The whole file can't be read. The message is shown to the user.</summary>
-public sealed class BrokerFileException(string message) : Exception(message);

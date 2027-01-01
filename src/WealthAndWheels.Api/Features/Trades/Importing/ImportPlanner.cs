@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
 
@@ -9,7 +10,7 @@ namespace WealthAndWheels.Api.Features.Trades.Importing;
 public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFileReader> readers)
 {
     /// <returns>The plan, or null when the account isn't found.</returns>
-    /// <exception cref="BrokerFileException">A file can't be read.</exception>
+    /// <exception cref="ImportFileException">A file can't be read.</exception>
     public async Task<ImportPlan?> PlanAsync(ImportRequest request, CancellationToken cancellationToken)
     {
         var account = await dbContext.Set<Account>()
@@ -22,37 +23,31 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
         }
 
         var reader = readers.SingleOrDefault(item => item.BrokerCode == account.Code)
-            ?? throw new BrokerFileException($"Files from {account.Code} can't be imported yet.");
+            ?? throw new ImportFileException($"Files from {account.Code} can't be imported yet.");
         var files = request.Files
             .Select(file => (file.Name, Hash: Convert.ToHexString(SHA256.HashData(file.Content)), Content: Read(reader, file)))
             .OrderBy(file => file.Content.PeriodStartDate)
             .ToList();
         if (files.Find(file => file.Content.AccountType is { } type && type != account.AccountType) is { Content: not null } wrong)
         {
-            throw new BrokerFileException(
+            throw new ImportFileException(
                 $"{wrong.Name}: This file is from another type of account. Check that you picked the right one.");
         }
 
         var rows = files.SelectMany(file => file.Content.Transactions).ToList();
         var savedByReference = await GetSavedByReferenceAsync(rows, cancellationToken);
-        var savedHashes = await GetSavedHashesAsync(request.AccountId, rows, cancellationToken);
+        var repeats = new RepeatCounter(await GetSavedHashesAsync(request.AccountId, rows, cancellationToken));
 
         var planned = new List<PlannedFile>();
         foreach (var (name, hash, content) in files)
         {
-            var hashesInFile = new Dictionary<string, int>();
             var plannedRows = content.Transactions
                 .Select(row => row.SourceReference is null
-                    ? PlanByHash(row, hashesInFile, savedHashes)
+                    ? new PlannedRow(row, repeats.IsAlreadySaved(row.RowHash!) ? ImportRowStatus.AlreadySaved : ImportRowStatus.New)
                     : PlanByReference(row, request.AccountId, savedByReference))
                 .ToList();
             planned.Add(new PlannedFile(name, hash, content, plannedRows));
-
-            // The next file sees this file's rows as saved, so an overlap between two files isn't imported twice.
-            foreach (var (rowHash, count) in hashesInFile)
-            {
-                savedHashes[rowHash] = Math.Max(savedHashes.GetValueOrDefault(rowHash), count);
-            }
+            repeats.EndFile();
         }
 
         var contents = files.ConvertAll(file => file.Content);
@@ -62,7 +57,10 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
             .ToListAsync(cancellationToken))
             .Concat(contents.Select(file => new Period(file.Kind, file.PeriodStartDate, file.PeriodEndDate)))
             .ToList();
-        return new ImportPlan(planned, FindGaps(periods), FindMissingFiles(contents, periods));
+        var gaps = periods.GroupBy(period => period.Kind)
+            .SelectMany(kind => ImportGap.Find(kind.Select(period => (period.StartDate, period.EndDate))))
+            .ToList();
+        return new ImportPlan(planned, gaps, FindMissingFiles(contents, periods));
     }
 
     private static BrokerFile Read(IBrokerFileReader reader, ImportFile file)
@@ -71,9 +69,9 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
         {
             return reader.Read(file.Name, file.Content);
         }
-        catch (BrokerFileException exception)
+        catch (ImportFileException exception)
         {
-            throw new BrokerFileException($"{file.Name}: {exception.Message}");
+            throw new ImportFileException($"{file.Name}: {exception.Message}");
         }
     }
 
@@ -94,14 +92,6 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
         return new PlannedRow(row, ImportRowStatus.Problem, existing.AccountId == accountId
             ? "Already saved with different values. The saved one is kept."
             : "Already saved in another account. Check that you picked the right one.");
-    }
-
-    /// <summary>Two genuine rows can be identical, so they are counted: if one of two is saved, one is new.</summary>
-    private static PlannedRow PlanByHash(FileTransaction row, Dictionary<string, int> inFile, Dictionary<string, int> saved)
-    {
-        var count = inFile[row.RowHash!] = inFile.GetValueOrDefault(row.RowHash!) + 1;
-        return new PlannedRow(
-            row, count <= saved.GetValueOrDefault(row.RowHash!) ? ImportRowStatus.AlreadySaved : ImportRowStatus.New);
     }
 
     private async Task<Dictionary<string, SavedRow>> GetSavedByReferenceAsync(List<FileTransaction> rows, CancellationToken cancellationToken)
@@ -127,29 +117,6 @@ public sealed class ImportPlanner(AppDbContext dbContext, IEnumerable<IBrokerFil
             .Where(transaction => transaction.AccountId == accountId && hashes.Contains(transaction.RowHash!))
             .GroupBy(transaction => transaction.RowHash!)
             .ToDictionaryAsync(group => group.Key, group => group.Count(), cancellationToken);
-    }
-
-    /// <summary>
-    /// A file must start on or before the last day already covered: that day may have been exported before it ended.
-    /// </summary>
-    private static List<ImportGap> FindGaps(List<Period> periods)
-    {
-        var gaps = new List<ImportGap>();
-        foreach (var kind in periods.GroupBy(period => period.Kind))
-        {
-            var coveredTo = DateOnly.MaxValue;
-            foreach (var period in kind.OrderBy(period => period.StartDate))
-            {
-                if (period.StartDate > coveredTo)
-                {
-                    gaps.Add(new ImportGap(coveredTo, period.StartDate));
-                }
-
-                coveredTo = coveredTo == DateOnly.MaxValue || period.EndDate > coveredTo ? period.EndDate : coveredTo;
-            }
-        }
-
-        return gaps;
     }
 
     /// <summary>These payments are in both kinds of file, so their dates must be covered by both.</summary>

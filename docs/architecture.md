@@ -43,6 +43,7 @@ src/
     Program.cs
     Common/
       Interfaces/                # IHandler, IEndpoint, ICurrentUser, IUserOwned
+      Importing/                 # file rules, CSV parsing, repeats and gaps, shared by the modules
       Persistence/               # AppDbContext, entity configurations, Migrations/
       Pagination/                # PagedRequest, PagedList
     Features/

@@ -1,3 +1,4 @@
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Importing;
 using static WealthAndWheels.Api.IntegrationTests.Trades.T3TestFile;
@@ -79,10 +80,10 @@ public sealed class T3FileReaderTests
     [Fact]
     public void Read_Throws_WhenTheKindIsUnclear_OrItIsAnotherFile()
     {
-        Should.Throw<BrokerFileException>(() => Read(IsaFee));
-        Should.Throw<BrokerFileException>(() => Read(TransferIn, TransferOut));
-        Should.Throw<BrokerFileException>(() => new T3FileReader().Read(Name, "Date,Amount\n1,2\n"u8.ToArray()));
-        Should.Throw<BrokerFileException>(() => Read("03/01/2025,INTEREST"));
+        Should.Throw<ImportFileException>(() => Read(IsaFee));
+        Should.Throw<ImportFileException>(() => Read(TransferIn, TransferOut));
+        Should.Throw<ImportFileException>(() => new T3FileReader().Read(Name, "Date,Amount\n1,2\n"u8.ToArray()));
+        Should.Throw<ImportFileException>(() => Read("03/01/2025,INTEREST"));
     }
 
     [Theory]

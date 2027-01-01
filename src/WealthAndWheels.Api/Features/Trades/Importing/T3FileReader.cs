@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using CsvHelper;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Prices;
 
@@ -23,7 +24,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
         }
         catch (CsvFormatException)
         {
-            throw new BrokerFileException("The file is damaged: a row has a missing quote or the wrong number of columns.");
+            throw new ImportFileException("The file is damaged: a row has a missing quote or the wrong number of columns.");
         }
     }
 
@@ -101,7 +102,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
         }).Distinct().ToList();
         return kinds.Count == 1
             ? kinds[0]
-            : throw new BrokerFileException(
+            : throw new ImportFileException(
                 "Can't tell if this is a capital or an income file. Export one of them at a time, for a longer period.");
     }
 
@@ -209,7 +210,7 @@ public sealed partial class T3FileReader : IBrokerFileReader
     private static decimal? Number(string? text, string column, int precision, int scale) =>
         FileParsing.ParseNumber(FileParsing.RemoveThousands(text), column, precision, scale);
 
-    private static BrokerFileException NotThisBroker() => new("This isn't a T3 file: the expected columns are missing.");
+    private static ImportFileException NotThisBroker() => new("This isn't a T3 file: the expected columns are missing.");
 
     [GeneratedRegex(@"(\d{4}-\d{2}-\d{2})\s+till\s+(\d{4}-\d{2}-\d{2})")]
     private static partial Regex PeriodPattern();
