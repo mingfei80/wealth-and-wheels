@@ -640,6 +640,48 @@ export class ExpensesClient {
     }
 
     /**
+     * @param month (optional) 
+     * @return OK
+     */
+    getMonth(month?: string | undefined, signal?: AbortSignal): Promise<MonthResponse> {
+        let url_ = this.baseUrl + "/api/expenses/month?";
+        if (month === null)
+            throw new globalThis.Error("The parameter 'month' cannot be null.");
+        else if (month !== undefined)
+            url_ += "month=" + encodeURIComponent("" + month) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetMonth(_response);
+        });
+    }
+
+    protected processGetMonth(response: Response): Promise<MonthResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as MonthResponse;
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<MonthResponse>(null as any);
+    }
+
+    /**
      * @param page (optional) 
      * @param pageSize (optional) 
      * @param sortBy (optional) 
@@ -3842,6 +3884,48 @@ export interface MissingFile {
     kind: FileKind;
     fromDate: string;
     toDate: string;
+}
+
+export interface MonthCategoryResponse {
+    name: string;
+    amountGbp: number;
+    usualGbp: number | undefined;
+    shops: MonthShopResponse[];
+}
+
+export interface MonthGroupResponse {
+    name: string;
+    amountGbp: number;
+    usualGbp: number | undefined;
+    categories: MonthCategoryResponse[];
+}
+
+export interface MonthPaymentResponse {
+    id: string;
+    paymentDate: string;
+    description: string;
+    amountGbp: number;
+    accountName: string;
+    note: string | undefined;
+}
+
+/** The spending of one month. Every level adds up to the level above, and the groups and `ToSort` to the total. The usual amount is the average of up to 12 months before, and null if there are none. */
+export interface MonthResponse {
+    month: string;
+    firstMonth: string;
+    lastMonth: string;
+    spendingGbp: number;
+    usualGbp: number | undefined;
+    usualMonthCount: number;
+    moneyInGbp: number;
+    groups: MonthGroupResponse[];
+    toSort: MonthCategoryResponse | undefined;
+}
+
+export interface MonthShopResponse {
+    name: string;
+    amountGbp: number;
+    payments: MonthPaymentResponse[];
 }
 
 export interface MoveSecurityNameRequest {
