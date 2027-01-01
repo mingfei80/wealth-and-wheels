@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CsvHelper;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Prices;
 
@@ -36,7 +37,7 @@ public sealed partial class T1FileReader : IBrokerFileReader
         }
         catch (CsvFormatException)
         {
-            throw new BrokerFileException("The file is damaged: a row has a missing quote or the wrong number of columns.");
+            throw new ImportFileException("The file is damaged: a row has a missing quote or the wrong number of columns.");
         }
     }
 
@@ -45,7 +46,7 @@ public sealed partial class T1FileReader : IBrokerFileReader
         using var csv = CsvReader.Create(content, FileParsing.CsvOptions);
         if (_requiredColumns.Except(csv.Headers).Any())
         {
-            throw new BrokerFileException("This isn't a T1 file: the expected columns are missing.");
+            throw new ImportFileException("This isn't a T1 file: the expected columns are missing.");
         }
 
         var transactions = new List<FileTransaction>();

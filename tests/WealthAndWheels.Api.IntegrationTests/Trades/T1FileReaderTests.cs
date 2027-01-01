@@ -1,4 +1,5 @@
 using System.Text;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Importing;
 
@@ -98,12 +99,12 @@ public sealed class T1FileReaderTests
 
     [Fact]
     public void Read_Throws_WhenItIsAnotherKindOfFile() =>
-        Should.Throw<BrokerFileException>(() => new T1FileReader().Read(FileName, "Date,Amount\n2025-01-01,5\n"u8.ToArray()));
+        Should.Throw<ImportFileException>(() => new T1FileReader().Read(FileName, "Date,Amount\n2025-01-01,5\n"u8.ToArray()));
 
     [Theory]
     [InlineData("Deposit,2025-01-02 10:00:00,,,,,R1,,,,,5,GBP")]
     [InlineData("Deposit,2025-01-02 10:00:00,,,,\"Unclosed,R1,,,,,5,GBP,,,,")]
-    public void Read_Throws_WhenTheFileIsDamaged(string line) => Should.Throw<BrokerFileException>(() => Read(line, UsdBuy));
+    public void Read_Throws_WhenTheFileIsDamaged(string line) => Should.Throw<ImportFileException>(() => Read(line, UsdBuy));
 
     private static BrokerFile Read(params string[] lines) =>
         new T1FileReader().Read(FileName, Encoding.UTF8.GetBytes($"{Header}\n{string.Join('\n', lines)}\n"));

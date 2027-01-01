@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using CsvHelper;
 
-namespace WealthAndWheels.Api.Features.Trades.Importing;
+namespace WealthAndWheels.Api.Common.Importing;
 
 /// <summary>Shared by the file readers. A <see cref="FormatException"/> becomes a problem on that row.</summary>
 public static partial class FileParsing
@@ -59,7 +59,7 @@ public static partial class FileParsing
         var dates = tradeDates.ToList();
         return dates.Count > 0
             ? (dates.Min(), dates.Max())
-            : throw new BrokerFileException("The file has no rows that can be read, and its name doesn't state the dates.");
+            : throw new ImportFileException("The file has no rows that can be read, and its name doesn't state the dates.");
     }
 
     [GeneratedRegex(@",(?=\d{3}(\D|$))")]

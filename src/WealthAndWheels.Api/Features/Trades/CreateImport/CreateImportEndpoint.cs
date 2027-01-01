@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using WealthAndWheels.Api.Common.Endpoints;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Common.Persistence;
 using WealthAndWheels.Api.Features.Trades.Entities;
@@ -31,7 +32,7 @@ public sealed class CreateImportEndpoint : IEndpoint
 
             securityIds = await companies.GetOrAddAsync(request, plan, cancellationToken);
         }
-        catch (BrokerFileException exception)
+        catch (ImportFileException exception)
         {
             return TradesRules.FileProblem(exception);
         }

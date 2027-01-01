@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using WealthAndWheels.Api.Common.Endpoints;
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Common.Interfaces;
 using WealthAndWheels.Api.Features.Trades.Importing;
 
@@ -23,7 +24,7 @@ public sealed class PreviewImportEndpoint : IEndpoint
                 ? TypedResults.Ok(ToResponse(plan, await companies.FindUnknownAsync(request.AccountId, plan, cancellationToken)))
                 : TypedResults.NotFound();
         }
-        catch (BrokerFileException exception)
+        catch (ImportFileException exception)
         {
             return TradesRules.FileProblem(exception);
         }

@@ -1,3 +1,4 @@
+using WealthAndWheels.Api.Common.Importing;
 using WealthAndWheels.Api.Features.Trades.Entities;
 using WealthAndWheels.Api.Features.Trades.Importing;
 using static WealthAndWheels.Api.IntegrationTests.Trades.T2TestFile;
@@ -106,7 +107,7 @@ public sealed class T2FileReaderTests
 
     [Fact]
     public void Read_Throws_WhenItIsAnotherFile() =>
-        Should.Throw<BrokerFileException>(() => new T2FileReader().Read(TradesName, "A,B\n1,2\n"u8.ToArray()));
+        Should.Throw<ImportFileException>(() => new T2FileReader().Read(TradesName, "A,B\n1,2\n"u8.ToArray()));
 
     private static BrokerFile ReadTrades(params string[] lines) => new T2FileReader().Read(TradesName, TradesContent(lines));
 
