@@ -34,7 +34,10 @@ public sealed class GetCategoriesEndpoint : IEndpoint
                 group.Name,
                 group.Categories
                     .OrderBy(category => category.SortOrder).ThenBy(category => category.Name)
-                    .Select(category => new CategoryResponse(category.Id, category.Name))
+                    .Select(category => new CategoryResponse(
+                        category.Id,
+                        category.Name,
+                        dbContext.Set<Payment>().Count(payment => payment.CategoryId == category.Id)))
                     .ToList()))
             .ToListAsync(cancellationToken);
 
