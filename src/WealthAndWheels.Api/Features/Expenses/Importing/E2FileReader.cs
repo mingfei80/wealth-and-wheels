@@ -17,6 +17,8 @@ public sealed partial class E2FileReader : IStatementFileReader
 
     public StatementFormat Format => StatementFormat.E2;
 
+    public int QuietDays => 7;
+
     public StatementFile Read(string fileName, byte[] content)
     {
         // A statement lists what cleared in its month, so its dates are those. A payment can clear weeks after it was made.

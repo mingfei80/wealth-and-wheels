@@ -92,7 +92,7 @@ erDiagram
 | Table | Purpose | Step |
 |---|---|---|
 | `SpendingAccounts` | A card, bank account or wallet, or cash | 26, built |
-| `StatementImports` | Which file was imported and the dates it covers. Used to find gaps. | 26, built. Step 30 adds `FileKind`, and order files, which have no account. |
+| `StatementImports` | Which file was imported, and the dates for which it has every payment. Used to find gaps. | 26, built. Step 30 adds `FileKind`, and order files, which have no account. |
 | `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 adds `ShopName`, `CategoryId`, `IsSetByHand` and `Note`. |
 | `CategoryGroups`, `Categories`, `ShopRules` | What the money was for, and the rules that decide it | 27 |
 | `Orders`, `OrderPayments` | Gift card and marketplace orders, and the payments for them | 30 |
@@ -115,7 +115,7 @@ erDiagram
 
 ## Notes
 
-- **`RowHash` is not unique.** Equal rows on one day can both be real, so the import counts them.
+- **`RowHash` is not unique.** Equal rows on one day can both be real, so the import counts them. Imports run one at a time: two at once would both see a row as new.
 - **`SourceReference` is saved only if the format gives every payment its own.** E2 reuses references for different payments, so its rows use `RowHash`.
 - **Totals read `Payments` only.** `Orders.TotalGbp` is for display.
 - **Unsorted payments** are those with type `Spending` and no `CategoryId`. Every imported payment starts that way.

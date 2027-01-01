@@ -36,6 +36,7 @@ public sealed class ImportingTests
         var gaps = ImportGap.Find([(Day(1), Day(10)), (Day(2), Day(5)), (Day(10), Day(15)), (Day(17), Day(20))]);
 
         gaps.ShouldBe([new ImportGap(Day(15), Day(17))]);
+        ImportGap.Find([(Day(1), Day(15)), (Day(17), Day(20))], allowedDays: 2).ShouldBeEmpty();
     }
 
     [Fact]

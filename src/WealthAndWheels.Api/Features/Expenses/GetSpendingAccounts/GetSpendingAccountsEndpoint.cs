@@ -36,7 +36,9 @@ public sealed class GetSpendingAccountsEndpoint : IEndpoint
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(account => new SpendingAccountResponse(
-                account.Id, account.Name, account.AccountType, account.FileFormat, account.Note))
+                account.Id, account.Name, account.AccountType, account.FileFormat, account.Note,
+                dbContext.Set<StatementImport>().Where(import => import.SpendingAccountId == account.Id)
+                    .Max(import => (DateOnly?)import.PeriodEndDate)))
             .ToListAsync(cancellationToken);
 
         var totalCount = await accounts.CountAsync(cancellationToken);

@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the API for the accounts, the tables for payments, the E1, E2 and E3 readers, and the preview of an import. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the API for the accounts, and for importing E1, E2 and E3 files. There are no screens yet. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -108,9 +108,10 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 - **The preview shows every row of a file** as new, already saved, too early (see [Older years](#older-years)) or a problem. Only new rows are saved.
 - **An import never changes a saved payment.** If a file has another date or amount for the same reference, the row is shown as a problem.
 - **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
-- **Overlap is safe; gaps are not.** The screen shows the last date saved for each account.
-- **The import warns about missing files:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up.
-- Files are sent as JSON, as in Trades.
+- **Overlap is safe; gaps are not.** The import warns when no file covers some days. Name E1 and E3 files by the dates that were asked for, such as `2025-01-01 till 2025-12-31.csv`, so gaps can be found.
+- **A file is complete only up to 7 days before it was downloaded,** because a card payment can reach the list up to a week after it was made. The next file must start by the day after that date, which the screen shows for each account. An E2 file doesn't state its first day, so it can start up to a week later.
+- **More checks come later:** the payment of a card bill should equal the closed statement, less any refund made in between (with the payment types), and a running balance should add up (with E4 and E5).
+- Files are sent as JSON, as in Trades, with the day each file was last changed. For a download, that is the day it was made.
 
 | Format | Kind | Watch out for |
 |---|---|---|

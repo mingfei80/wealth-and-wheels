@@ -8,6 +8,9 @@ public interface IStatementFileReader
 {
     StatementFormat Format { get; }
 
+    /// <summary>How many days without payments are normal before a file, if the format doesn't state its first day.</summary>
+    int QuietDays => 0;
+
     /// <exception cref="ImportFileException">The file doesn't have this format.</exception>
     StatementFile Read(string fileName, byte[] content);
 }

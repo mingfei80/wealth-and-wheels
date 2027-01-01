@@ -2,8 +2,11 @@ using FluentValidation;
 
 namespace WealthAndWheels.Api.Common.Importing;
 
-/// <summary>The content is base64 in JSON, not a form upload (docs/architecture.md#authentication).</summary>
-public sealed record ImportFile(string Name, byte[] Content)
+/// <summary>
+/// The content is base64 in JSON, not a form upload (docs/architecture.md#authentication). A downloaded file was last
+/// modified on the day of the download.
+/// </summary>
+public sealed record ImportFile(string Name, byte[] Content, DateOnly? ModifiedDate = null)
 {
     /// <summary>Reads the file. An error says which file it is about.</summary>
     public T Read<T>(Func<string, byte[], T> read)

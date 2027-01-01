@@ -6,9 +6,9 @@ namespace WealthAndWheels.Api.IntegrationTests.Expenses;
 /// <summary>Builds made-up statement files with the columns of a real one.</summary>
 public static class StatementTestFile
 {
-    /// <summary>A file as the web app sends it.</summary>
-    public static object CreateFile(StatementFormat format, string name, string[] lines) =>
-        new { name, content = GetContent(format, lines) };
+    /// <summary>A file as the web app sends it. It was downloaded long after its last day, unless the test says otherwise.</summary>
+    public static object CreateFile(StatementFormat format, string name, string[] lines, string modifiedDate = "2026-01-01") =>
+        new { name, content = GetContent(format, lines), modifiedDate };
 
     public static byte[] GetContent(StatementFormat format, params string[] lines)
     {
