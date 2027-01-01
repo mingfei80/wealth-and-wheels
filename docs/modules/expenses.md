@@ -77,7 +77,7 @@ Categories say what the money was for, not where it was spent. Each belongs to o
 | Other | Cash, Bank fees & interest, Everything else |
 
 - The user starts with this list, added once on request. An app update never changes it.
-- The user can add, rename, move and join categories. Old payments follow. Joining moves the payments of one category to the other.
+- The user can add, rename, move and join categories. Old payments follow. Joining moves the payments and shop rules of one category to the other.
 - Only an empty group can be deleted. A category is never deleted, only joined, so no payment loses its category.
 - "To sort" is a waiting list, not a category. Its total is always shown, so nothing is hidden.
 
@@ -90,7 +90,10 @@ A rule says: if the description contains this text, show this shop name, type an
 | `SHOP A PETROL` | Shop A fuel | Fuel |
 | `SHOP A` | Shop A | Groceries |
 
-- **The longest matching text wins**, so `SHOP A PETROL` beats `SHOP A`.
+- **The text that comes first in the description wins**, because statements print the shop before the place. So `ATM SHOP A` is a cash machine if there is a rule for `ATM`. If two texts start at the same place, the longer one wins: `SHOP A PETROL` beats `SHOP A`.
+- Capitals don't matter. A text must be at the start of a word, and a text of up to 3 letters must be a whole word. Otherwise `INN` would also find `DINNER` and `INNER`.
+- A rule can have no shop name, for a general word such as `PARKING`. The payment then shows its description.
+- An import sorts its new payments with the rules.
 - Choosing a category in To sort can save a rule, so each shop is asked once.
 - **A choice made by hand on one payment is never overwritten.** Changing a rule updates the other payments of that shop.
 - If no rule matches, the category from the file is offered as a suggestion.

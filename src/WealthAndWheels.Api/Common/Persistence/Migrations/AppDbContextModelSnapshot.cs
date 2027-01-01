@@ -306,12 +306,19 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("IsSetByHand")
+                        .HasColumnType("bit");
+
                     b.Property<DateOnly>("PaymentDate")
                         .HasColumnType("date");
 
                     b.Property<string>("RowHash")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ShopName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("SourceCategory")
                         .HasMaxLength(100)
@@ -356,6 +363,51 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                             t.HasCheckConstraint("CK_Payments_ImportedHasReferenceOrHash", "[StatementImportId] IS NULL OR [SourceReference] IS NOT NULL OR [RowHash] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_Payments_OnlySpendingHasCategory", "[CategoryId] IS NULL OR [Type] = 'Spending'");
+                        });
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.ShopRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MatchText")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ShopName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "MatchText")
+                        .IsUnique();
+
+                    b.ToTable("ShopRules", "expenses", t =>
+                        {
+                            t.HasCheckConstraint("CK_ShopRules_HasMatchText", "[MatchText] <> ''");
+
+                            t.HasCheckConstraint("CK_ShopRules_OnlySpendingHasCategory", "[CategoryId] IS NULL OR [Type] = 'Spending'");
                         });
                 });
 
@@ -1132,6 +1184,14 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("SpendingAccount");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.ShopRule", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.StatementImport", b =>

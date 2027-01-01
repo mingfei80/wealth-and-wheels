@@ -178,6 +178,37 @@ public sealed class PaymentTablesTests(SqlServerFixture database) : IAsyncLifeti
         await database.ShouldBeIsolatedAsync<CategoryGroup>(UserA, UserB);
     }
 
+    [Fact]
+    public async Task ShopRule_IsRejected_WhenItsTextIsEmptyOrInUse()
+    {
+        await SaveAsync(new ShopRule { MatchText = "SHOP A" });
+
+        await ShouldBreakAsync("IX_ShopRules_UserId_MatchText", () => SaveAsync(new ShopRule { MatchText = "Shop a" }));
+        await ShouldBreakAsync("CK_ShopRules_HasMatchText", () => SaveAsync(new ShopRule { MatchText = " " }));
+    }
+
+    [Fact]
+    public async Task ShopRule_KeepsItsCategory_AndOnlySpendingHasOne()
+    {
+        var group = CreateGroup("Food", "Groceries");
+        await SaveAsync(group);
+        var categoryId = group.Categories.Single().Id;
+        await SaveAsync(new ShopRule { MatchText = "SHOP A", CategoryId = categoryId });
+
+        await ShouldNotBeDeletedAsync<Category>("FK_ShopRules_Categories_CategoryId");
+        await ShouldBreakAsync(
+            "CK_ShopRules_OnlySpendingHasCategory",
+            () => SaveAsync(new ShopRule { MatchText = "SHOP B", Type = PaymentType.Moved, CategoryId = categoryId }));
+    }
+
+    [Fact]
+    public async Task AnotherUser_CannotReadOrChangeShopRules()
+    {
+        await SaveAsync(new ShopRule { MatchText = "SHOP A" });
+
+        await database.ShouldBeIsolatedAsync<ShopRule>(UserA, UserB);
+    }
+
     private static async Task ShouldBreakAsync(string rule, Func<Task> save)
     {
         var exception = await Should.ThrowAsync<DbUpdateException>(save);

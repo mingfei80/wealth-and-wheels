@@ -6,7 +6,7 @@ using WealthAndWheels.Api.Features.Expenses.Entities;
 
 namespace WealthAndWheels.Api.Features.Expenses.JoinCategory;
 
-/// <summary>Moves the payments of a category to the one that is kept, and removes it. Everything is saved together, or nothing is.</summary>
+/// <summary>Moves the payments and shop rules of a category to the one that is kept, and removes it. Everything is saved together, or nothing is.</summary>
 public sealed class JoinCategoryEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
@@ -32,6 +32,9 @@ public sealed class JoinCategoryEndpoint : IEndpoint
 
         var payments = await dbContext.Set<Payment>().Where(payment => payment.CategoryId == id).ToListAsync(cancellationToken);
         payments.ForEach(payment => payment.CategoryId = kept.Id);
+
+        var rules = await dbContext.Set<ShopRule>().Where(rule => rule.CategoryId == id).ToListAsync(cancellationToken);
+        rules.ForEach(rule => rule.CategoryId = kept.Id);
 
         dbContext.Remove(removed);
         await dbContext.SaveChangesAsync(cancellationToken);
