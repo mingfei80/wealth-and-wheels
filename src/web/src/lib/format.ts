@@ -1,6 +1,7 @@
 const LOCALE = 'en-GB';
 
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone: 'UTC' });
+const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'UTC' });
 const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 10 });
 const partFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
 const percentFormat = new Intl.NumberFormat(LOCALE, {
@@ -8,6 +9,11 @@ const percentFormat = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 1,
   signDisplay: 'exceptZero',
 });
+
+/** "January" to "December". */
+export const MONTH_NAMES = Array.from({ length: 12 }, (_, index) =>
+  monthFormat.format(Date.UTC(2000, index)),
+);
 
 /** "2025-01-02" becomes "2 Jan 2025". */
 export function formatDate(date: string): string {

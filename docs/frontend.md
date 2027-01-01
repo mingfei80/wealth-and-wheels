@@ -42,7 +42,7 @@ Some features are paid-only in MUI X. Here's what we do instead:
 | Paid feature | What we do instead |
 |---|---|
 | Aggregation / summary rows | The API returns totals. Show them in summary cards or a custom grid footer (`slots.footer`). |
-| Row grouping | The API returns pre-grouped data, or use a grid per group or an accordion. Summary, History and Current use the `GroupedTable` component, a free `Table` with rows that open to show more rows. |
+| Row grouping | The API returns pre-grouped data, or use a grid per group or an accordion. Summary, History, Current and Month use the `GroupedTable` component, a free `Table` with rows that open to show more rows. |
 | Excel export | Use the free built-in CSV export. |
 | Column pinning, tree data | Not needed. Redesign the view if you're tempted. |
 

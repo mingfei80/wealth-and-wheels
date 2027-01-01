@@ -28,6 +28,7 @@ export type GroupedRow<T> = T & {
   info?: ReactNode;
   /** The lines below this one. Only called when the user opens it. */
   getRows?: () => GroupedRow<T>[];
+  isOpenAtFirst?: boolean;
 };
 
 interface GroupedTableProps<T> {
@@ -97,7 +98,7 @@ interface LineProps<T> {
 }
 
 function Line<T>({ row, columns, level }: LineProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(row.isOpenAtFirst ?? false);
   const { name, info, getRows } = row;
 
   return (
