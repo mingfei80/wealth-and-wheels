@@ -8,16 +8,19 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DataGrid, type GridColDef, type GridSortModel } from '@mui/x-data-grid';
 import { useMemo, useState } from 'react';
+import { getErrorMessage } from '../../../api/getErrorMessage';
 import {
   SortDirection,
   type PaymentType,
   type ShopRuleResponse,
 } from '../../../api/generated/client';
+import { ChooseFilesButton } from '../../../components/ChooseFilesButton';
 import { FormDialog } from '../../../components/FormDialog';
 import { formatCount } from '../../../lib/format';
-import { useDeleteShopRule, useShopRules } from '../api/useShopRules';
+import { useDeleteShopRule, usePreviewShopRules, useShopRules } from '../api/useShopRules';
 import { PAYMENT_TYPE_LABELS } from '../paymentTypeLabels';
 import { ShopRuleDialog } from './ShopRuleDialog';
+import { ShopRuleFileDialog } from './ShopRuleFileDialog';
 
 /** The fields are the names the API sorts by. */
 const COLUMNS: GridColDef<ShopRuleResponse>[] = [
@@ -48,7 +51,9 @@ export function ShopRulesPage() {
   const [paging, setPaging] = useState({ page: 0, pageSize: 25 });
   const [sorting, setSorting] = useState<GridSortModel>([{ field: 'matchText', sort: 'asc' }]);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [message, setMessage] = useState('');
   const remove = useDeleteShopRule();
+  const preview = usePreviewShopRules();
 
   const sort = sorting.at(0);
   const { data, isFetching, isError } = useShopRules({
@@ -110,14 +115,28 @@ export function ShopRulesPage() {
         <Typography variant="h4" component="h1">
           Shop rules
         </Typography>
-        <Button
-          variant="contained"
-          onClick={() => {
-            setDialog({ kind: 'save' });
-          }}
-        >
-          Add rule
-        </Button>
+        <Stack direction="row" spacing={2}>
+          <ChooseFilesButton
+            label="Load a file"
+            isMultiple={false}
+            isDisabled={false}
+            isLoading={preview.isPending}
+            onChoose={([file]) => {
+              setMessage('');
+              if (file) {
+                preview.mutate(file);
+              }
+            }}
+          />
+          <Button
+            variant="contained"
+            onClick={() => {
+              setDialog({ kind: 'save' });
+            }}
+          >
+            Add rule
+          </Button>
+        </Stack>
       </Stack>
       <Typography color="text.secondary">
         A rule gives every payment with its text a shop, a type and a category. If two rules fit,
@@ -134,6 +153,8 @@ export function ShopRulesPage() {
         }}
         sx={{ maxWidth: 320 }}
       />
+      {preview.error && <Alert severity="error">{getErrorMessage(preview.error)}</Alert>}
+      {message && <Alert severity="success">{message}</Alert>}
       {isError && <Alert severity="error">The rules can’t be loaded. Please try again.</Alert>}
       <DataGrid
         rows={data?.items ?? []}
@@ -170,6 +191,16 @@ export function ShopRulesPage() {
             back to “to sort”.
           </Typography>
         </FormDialog>
+      )}
+      {preview.data && (
+        <ShopRuleFileDialog
+          {...preview.data}
+          onClose={preview.reset}
+          onLoaded={(result) => {
+            setMessage(result);
+            preview.reset();
+          }}
+        />
       )}
     </Stack>
   );
