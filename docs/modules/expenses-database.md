@@ -117,7 +117,8 @@ erDiagram
 
 ## Notes
 
-- **`RowHash` is not unique.** Equal rows on one day can both be real, so the import counts them. Imports run one at a time: two at once would both see a row as new.
+- **`RowHash` is not unique.** Equal rows on one day can both be real, so the import counts them.
+- **Imports, rule changes and joins of categories run one at a time** (`PaymentLock`). Two imports at once would both see a row as new, and an import would miss a rule that is saved at the same moment.
 - **`SourceReference` is saved only if the format gives every payment its own.** E2 reuses references for different payments, so its rows use `RowHash`.
 - **Totals read `Payments` only.** `Orders.TotalGbp` is for display.
 - **Unsorted payments** are those with type `Spending` and no `CategoryId`. Every imported payment starts that way.

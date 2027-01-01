@@ -599,6 +599,47 @@ export class ExpensesClient {
     }
 
     /**
+     * @return No Content
+     */
+    deleteShopRule(id: string, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/expenses/shop-rules/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteShopRule(_response);
+        });
+    }
+
+    protected processDeleteShopRule(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
      * @param page (optional) 
      * @param pageSize (optional) 
      * @param sortBy (optional) 
@@ -679,6 +720,122 @@ export class ExpensesClient {
             });
         }
         return Promise.resolve<PaymentPageResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @param search (optional) 
+     * @return OK
+     */
+    getShopRules(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, search?: string | undefined, signal?: AbortSignal): Promise<PagedListOfShopRuleResponse> {
+        let url_ = this.baseUrl + "/api/expenses/shop-rules?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetShopRules(_response);
+        });
+    }
+
+    protected processGetShopRules(response: Response): Promise<PagedListOfShopRuleResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfShopRuleResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfShopRuleResponse>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
+    saveShopRule(body: SaveShopRuleRequest, signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/expenses/shop-rules";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSaveShopRule(_response);
+        });
+    }
+
+    protected processSaveShopRule(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            return throwException("Not Found", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
     }
 
     /**
@@ -3546,6 +3703,13 @@ export interface PagedListOfSecurityResponse {
     totalCount: number;
 }
 
+export interface PagedListOfShopRuleResponse {
+    items: ShopRuleResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfSpendingAccountResponse {
     items: SpendingAccountResponse[];
     page: number;
@@ -3583,6 +3747,15 @@ export enum PaymentRowStatus {
     AlreadySaved = "AlreadySaved",
     TooEarly = "TooEarly",
     Problem = "Problem",
+}
+
+/** Only PaymentType.Spending counts as spending. The rules are in docs/modules/expenses.md#count-each-pound-once. */
+export enum PaymentType {
+    Spending = "Spending",
+    MoneyIn = "MoneyIn",
+    Moved = "Moved",
+    Investment = "Investment",
+    Betting = "Betting",
 }
 
 export interface PreviewFileResponse {
@@ -3740,6 +3913,15 @@ export interface SaveSellPlanRequest {
     targetPrice?: number | undefined;
 }
 
+/** Without an ID, a rule is added. With one, all its values are replaced. */
+export interface SaveShopRuleRequest {
+    matchText: string;
+    type: PaymentType;
+    id?: string | undefined;
+    shopName?: string | undefined;
+    categoryId?: string | undefined;
+}
+
 /** The broker that uses the name, or null when the user added it. */
 export interface SecurityNameResponse {
     id: string;
@@ -3791,6 +3973,17 @@ export interface SharePricesResponse {
     isAverageEstimated: boolean;
     /** The unrealised profit ÷ the cost, without dividends. Null when one of the prices isn't known. */
     profitPercent: number | undefined;
+}
+
+/** A shop rule, with the number of payments it sorts now. */
+export interface ShopRuleResponse {
+    id: string;
+    matchText: string;
+    shopName: string | undefined;
+    type: PaymentType;
+    categoryId: string | undefined;
+    categoryName: string | undefined;
+    paymentCount: number;
 }
 
 export enum SortDirection {

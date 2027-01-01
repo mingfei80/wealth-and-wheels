@@ -93,9 +93,10 @@ A rule says: if the description contains this text, show this shop name, type an
 - **The text that comes first in the description wins**, because statements print the shop before the place. So `ATM SHOP A` is a cash machine if there is a rule for `ATM`. If two texts start at the same place, the longer one wins: `SHOP A PETROL` beats `SHOP A`.
 - Capitals don't matter. A text must be at the start of a word, and a text of up to 3 letters must be a whole word. Otherwise `INN` would also find `DINNER` and `INNER`.
 - A rule can have no shop name, for a general word such as `PARKING`. The payment then shows its description.
-- An import sorts its new payments with the rules.
+- A rule for spending needs a category; the other types have none. Its text needs at least 2 letters or digits, so that one rule can't take every payment.
+- An import sorts its new payments with the rules. **Adding, changing or deleting a rule sorts all saved payments again**, old and new. Without a rule that fits, a payment goes back to To sort.
 - Choosing a category in To sort can save a rule, so each shop is asked once.
-- **A choice made by hand on one payment is never overwritten.** Changing a rule updates the other payments of that shop.
+- **A choice made by hand on one payment is never overwritten.**
 - If no rule matches, the category from the file is offered as a suggestion.
 - Rules are the user's own data. They stay in the database and are never committed.
 

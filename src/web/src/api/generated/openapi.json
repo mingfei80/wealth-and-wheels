@@ -448,6 +448,33 @@
         }
       }
     },
+    "/api/expenses/shop-rules/{id}": {
+      "delete": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "DeleteShopRule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/expenses/payments": {
       "get": {
         "tags": [
@@ -529,6 +556,111 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expenses/shop-rules": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "GetShopRules",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedListOfShopRuleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "SaveShopRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShopRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
           },
           "400": {
             "description": "Bad Request",
@@ -4562,6 +4694,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfShopRuleResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopRuleResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfSpendingAccountResponse": {
         "required": [
           "items",
@@ -4694,6 +4856,16 @@
           "TooEarly",
           "Problem"
         ]
+      },
+      "PaymentType": {
+        "enum": [
+          "Spending",
+          "MoneyIn",
+          "Moved",
+          "Investment",
+          "Betting"
+        ],
+        "description": "Only PaymentType.Spending counts as spending. The rules are in docs/modules/expenses.md#count-each-pound-once."
       },
       "PreviewFileResponse": {
         "required": [
@@ -5220,6 +5392,37 @@
         "additionalProperties": false,
         "description": "Without a target price, the plan is removed."
       },
+      "SaveShopRuleRequest": {
+        "required": [
+          "matchText",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "matchText": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentType"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Without an ID, a rule is added. With one, all its values are replaced."
+      },
       "SecurityNameResponse": {
         "required": [
           "id",
@@ -5410,6 +5613,49 @@
         },
         "additionalProperties": false,
         "description": "For one share, in the currency of the shares. The average is what the shares that are still held cost, in all accounts together."
+      },
+      "ShopRuleResponse": {
+        "required": [
+          "id",
+          "matchText",
+          "shopName",
+          "type",
+          "categoryId",
+          "categoryName",
+          "paymentCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchText": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentType"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A shop rule, with the number of payments it sorts now."
       },
       "SortDirection": {
         "enum": [

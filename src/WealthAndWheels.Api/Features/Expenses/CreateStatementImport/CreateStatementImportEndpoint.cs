@@ -13,9 +13,6 @@ namespace WealthAndWheels.Api.Features.Expenses.CreateStatementImport;
 /// <summary>Reads the files again, and sorts and saves the new payments, all together or not at all.</summary>
 public sealed class CreateStatementImportEndpoint : IEndpoint
 {
-    // Two imports at the same time would both see a payment as new, and it would count twice.
-    private static readonly SemaphoreSlim _oneAtATime = new(1, 1);
-
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapExpensesGroup()
             .MapPost("/imports", HandleAsync)
@@ -25,7 +22,7 @@ public sealed class CreateStatementImportEndpoint : IEndpoint
     private static async Task<Results<Ok<CreateStatementImportResponse>, NotFound, ValidationProblem>> HandleAsync(
         StatementImportRequest request, StatementPlanner planner, AppDbContext dbContext, CancellationToken cancellationToken)
     {
-        await _oneAtATime.WaitAsync(cancellationToken);
+        using var turn = await PaymentLock.EnterAsync(cancellationToken);
         try
         {
             if (await planner.PlanAsync(request, cancellationToken) is not { } plan)
@@ -60,10 +57,6 @@ public sealed class CreateStatementImportEndpoint : IEndpoint
         catch (ImportFileException exception)
         {
             return ExpensesRules.FileProblem(exception);
-        }
-        finally
-        {
-            _oneAtATime.Release();
         }
     }
 
