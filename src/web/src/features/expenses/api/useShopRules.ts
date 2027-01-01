@@ -1,6 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { expensesClient } from '../../../api/apiClient';
-import type { SaveShopRuleRequest, SortDirection } from '../../../api/generated/client';
+import type {
+  SaveShopRuleRequest,
+  ShopRuleFileRequest,
+  SortDirection,
+} from '../../../api/generated/client';
+import { readFileAsBase64 } from '../../../lib/readFileAsBase64';
 
 interface ShopRulesQuery {
   /** Starts at 1. */
@@ -39,4 +44,18 @@ export function useSaveShopRule() {
 
 export function useDeleteShopRule() {
   return useShopRuleChange((id: string) => expensesClient.deleteShopRule(id));
+}
+
+/** Shows what loading the file would do. Saves nothing. Also returns the request, to load it. */
+export function usePreviewShopRules() {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const request = { file: { name: file.name, content: await readFileAsBase64(file) } };
+      return { request, rows: await expensesClient.previewShopRules(request) };
+    },
+  });
+}
+
+export function useLoadShopRules() {
+  return useShopRuleChange((request: ShopRuleFileRequest) => expensesClient.loadShopRules(request));
 }

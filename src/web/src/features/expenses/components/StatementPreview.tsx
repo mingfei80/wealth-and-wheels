@@ -10,6 +10,7 @@ import {
   type StatementPreviewRow,
 } from '../../../api/generated/client';
 import { formatCount, formatDate, formatMoney } from '../../../lib/format';
+import { StatusChips } from './StatusChips';
 
 const STATUSES = {
   [PaymentRowStatus.New]: { label: 'New', color: 'success' },
@@ -81,20 +82,12 @@ export function StatementPreview({ preview }: { preview: StatementPreviewRespons
           {formatCount(problemCount, 'row')} can’t be saved. Press Problem to see why.
         </Alert>
       )}
-      <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
-        {Object.values(PaymentRowStatus).map((status) => (
-          <Chip
-            key={status}
-            color={STATUSES[status].color}
-            variant={status === shownStatus ? 'filled' : 'outlined'}
-            label={`${STATUSES[status].label}: ${String(getRows(status).length)}`}
-            aria-pressed={status === shownStatus}
-            onClick={() => {
-              setShownStatus(status === shownStatus ? null : status);
-            }}
-          />
-        ))}
-      </Stack>
+      <StatusChips
+        statuses={STATUSES}
+        rows={preview.rows}
+        shownStatus={shownStatus}
+        onChange={setShownStatus}
+      />
       <DataGrid
         rows={shownStatus ? getRows(shownStatus) : preview.rows}
         columns={COLUMNS}
