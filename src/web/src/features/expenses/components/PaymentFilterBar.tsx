@@ -77,7 +77,7 @@ export function PaymentFilterBar({ filters, onChange }: PaymentFilterBarProps) {
       </TextField>
       <TextField
         type="search"
-        label="Search shop or description"
+        label="Search shop, text or note"
         value={filters.search ?? ''}
         onChange={(event) => {
           onChange({ ...filters, search: event.target.value || undefined });

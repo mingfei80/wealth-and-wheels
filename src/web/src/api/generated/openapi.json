@@ -1015,6 +1015,53 @@
         }
       }
     },
+    "/api/expenses/payments/{id}": {
+      "put": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "UpdatePayment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/accounts/{id}": {
       "put": {
         "tags": [
@@ -5037,7 +5084,9 @@
           "shopName",
           "type",
           "categoryId",
-          "categoryName"
+          "categoryName",
+          "isSetByHand",
+          "note"
         ],
         "type": "object",
         "properties": {
@@ -5080,6 +5129,13 @@
             "nullable": true
           },
           "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSetByHand": {
+            "type": "boolean"
+          },
+          "note": {
             "type": "string",
             "nullable": true
           }
@@ -6533,6 +6589,35 @@
           }
         },
         "additionalProperties": false
+      },
+      "UpdatePaymentRequest": {
+        "required": [
+          "isSetByHand"
+        ],
+        "type": "object",
+        "properties": {
+          "isSetByHand": {
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentType"
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "If the payment isn't set by hand, the shop rules choose its shop, type and category. The note is always saved."
       },
       "YearFigures": {
         "required": [

@@ -99,7 +99,7 @@ export function ToSortPage() {
       </Typography>
       <Typography color="text.secondary">
         Shops without a category yet. Sorting a shop saves a shop rule, which also sorts its future
-        payments. So leave a one-off payment here if the next one could be for something else.
+        payments. For a one-off payment, change only that one on the Payments screen.
       </Typography>
       {isError && <Alert severity="error">The payments can’t be loaded. Please try again.</Alert>}
       {data && (

@@ -309,6 +309,10 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.Property<bool>("IsSetByHand")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateOnly>("PaymentDate")
                         .HasColumnType("date");
 
@@ -1167,7 +1171,7 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Payment", b =>
                 {
-                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.Category", null)
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -1182,6 +1186,8 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("StatementImportId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
 
                     b.Navigation("SpendingAccount");
                 });

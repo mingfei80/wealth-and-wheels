@@ -21,4 +21,6 @@ public sealed record PaymentResponse(
     string? ShopName,
     PaymentType Type,
     Guid? CategoryId,
-    string? CategoryName);
+    string? CategoryName,
+    bool IsSetByHand,
+    string? Note);

@@ -95,7 +95,7 @@ A rule says: if the description contains this text, show this shop name, type an
 - A rule can have no shop name, for a general word such as `PARKING`. The payment then shows its description.
 - A rule for spending needs a category; the other types have none. Its text needs at least 2 letters or digits, so that one rule can't take every payment.
 - An import sorts its new payments with the rules. **Adding, changing or deleting a rule sorts all saved payments again**, old and new. Without a rule that fits, a payment goes back to To sort.
-- **A choice made by hand on one payment is never overwritten.**
+- **A choice made by hand on one payment is never overwritten.** It is for a one-off payment, such as something bought for a friend who pays it back: the type is then `Moved`. The user can add a note, and can give the payment back to the rules.
 - Rules are the user's own data. They stay in the database and are never committed.
 
 **To sort shows each shop once**, not each payment. Choosing a category there saves a rule, which sorts all its payments.

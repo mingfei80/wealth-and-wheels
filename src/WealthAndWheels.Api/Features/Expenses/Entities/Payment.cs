@@ -39,6 +39,9 @@ public sealed class Payment : IUserOwned
     /// <summary>True when the user chose the type and category of this payment. Shop rules then leave it alone.</summary>
     public bool IsSetByHand { get; set; }
 
+    /// <summary>The user's own note, such as why this payment isn't spending.</summary>
+    public string? Note { get; set; }
+
     /// <summary>The category or kind of payment in the file, if it has one. It only helps with sorting.</summary>
     public string? SourceCategory { get; set; }
 
