@@ -12,6 +12,8 @@ public sealed class Payment : IUserOwned
 
     public Guid SpendingAccountId { get; set; }
 
+    public SpendingAccount SpendingAccount { get; set; } = null!;
+
     /// <summary>The imported file this came from. Null when typed in by hand.</summary>
     public Guid? StatementImportId { get; set; }
 

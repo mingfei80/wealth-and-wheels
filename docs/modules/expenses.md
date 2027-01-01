@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, and the Import screen for E1, E2 and E3 files. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, and the Payments screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -9,6 +9,7 @@ Replace a hand-kept spreadsheet and show where the money goes, month by month. I
 - **Month:** each category with its total, then the shops in it, then the payments.
 - **Year:** categories by month.
 - **To sort:** payments without a category yet.
+- **Payments:** every payment, to search and to check against the statements. Its totals are of the payments shown, of any type.
 
 GBP is the reporting currency. All examples here are made up.
 

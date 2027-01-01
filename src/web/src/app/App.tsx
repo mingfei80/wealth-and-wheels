@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '../features/auth/components/LoginPage';
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute';
+import { PaymentsPage } from '../features/expenses/components/PaymentsPage';
 import { SpendingAccountsPage } from '../features/expenses/components/SpendingAccountsPage';
 import { StatementImportPage } from '../features/expenses/components/StatementImportPage';
 import { AccountsPage } from '../features/trades/components/AccountsPage';
@@ -40,6 +41,7 @@ export function App() {
                 <Route path="trades/companies" element={<CompaniesPage />} />
                 <Route path="trades/company-events" element={<CompanyEventsPage />} />
                 <Route path="trades/accounts" element={<AccountsPage />} />
+                <Route path="expenses/payments" element={<PaymentsPage />} />
                 <Route path="expenses/import" element={<StatementImportPage />} />
                 <Route path="expenses/accounts" element={<SpendingAccountsPage />} />
                 <Route path="*" element={<Navigate to="/trades" replace />} />
