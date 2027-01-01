@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the API for the accounts. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the API for the accounts, and the tables for payments. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -104,7 +104,7 @@ A rule says: if the description contains this text, show this shop name, type an
 
 It works like [Trades](trades.md#importing): choose files, see a preview, then save.
 
-- **Repeats** are found by the reference. Rows without one are compared by content and counted, because two equal payments on one day can both be real.
+- **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by content and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The screen shows the last date saved for each account.
 - **The import warns about missing files:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up.
 - Files are sent as JSON, as in Trades.
@@ -112,8 +112,8 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 | Format | Kind | Watch out for |
 |---|---|---|
 | E1 | Credit card | Use the detailed CSV export: it has a unique reference, a town and a category. |
-| E2 | Credit card | No reference. The newer layout has a type column that can be empty, so repeats ignore it. A file for an open statement overlaps the next one. |
-| E3 | Bank account | No reference and no balance. A description can hold a comma without quotes. |
+| E2 | Credit card | The newer layout has no reference, and its type column can be empty. In the older layout, different payments can share a reference. So repeats ignore both. A file for an open statement overlaps the next one. |
+| E3 | Bank account | No reference and no balance. Keep the transaction type: the text doesn't always show that a row is a cash withdrawal. A description can hold a comma without quotes. |
 | E4 | Wallet | Has a reference and a balance. Rows that don't change the balance are skipped. A foreign payment uses its GBP conversion row. |
 | E5 | Bank account | Has a running balance. |
 | E0 | Our own simple CSV | Date, description, amount and an optional category. For the older years. |

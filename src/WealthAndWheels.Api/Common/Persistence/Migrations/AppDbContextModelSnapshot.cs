@@ -225,6 +225,70 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AmountGbp")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RowHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SourceCategory")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("SpendingAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("StatementImportId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StatementImportId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SpendingAccountId", "RowHash");
+
+                    b.HasIndex("SpendingAccountId", "SourceReference")
+                        .IsUnique()
+                        .HasFilter("[SourceReference] IS NOT NULL");
+
+                    b.ToTable("Payments", "expenses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_ImportedHasReferenceOrHash", "[StatementImportId] IS NULL OR [SourceReference] IS NOT NULL OR [RowHash] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.SpendingAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -262,6 +326,46 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("SpendingAccounts", "expenses");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.StatementImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("PeriodEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("SpendingAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpendingAccountId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("StatementImports", "expenses", t =>
+                        {
+                            t.HasCheckConstraint("CK_StatementImports_PeriodIsInOrder", "[PeriodStartDate] <= [PeriodEndDate]");
+                        });
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Account", b =>
@@ -927,6 +1031,29 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Payment", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.SpendingAccount", null)
+                        .WithMany()
+                        .HasForeignKey("SpendingAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.StatementImport", null)
+                        .WithMany()
+                        .HasForeignKey("StatementImportId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.StatementImport", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.SpendingAccount", null)
+                        .WithMany()
+                        .HasForeignKey("SpendingAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

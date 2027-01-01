@@ -1,6 +1,6 @@
 # Expenses: database design
 
-> **Built so far: `SpendingAccounts`.** The other tables are planned. Once a table is built, its EF Core configuration and migrations are the source of truth; update this page in the same PR as a change to them.
+> **Built so far: `SpendingAccounts`, `StatementImports` and `Payments`.** The rest is planned: see [the steps](#what-each-table-is-for). Once a table is built, its EF Core configuration and migrations are the source of truth; update this page in the same PR as a change to them.
 
 This page describes structure only. Never add real names, shops or amounts to it.
 
@@ -47,7 +47,7 @@ erDiagram
         string Type "Spending, MoneyIn, Moved, Investment, Betting"
         guid CategoryId FK "null means to sort, or not spending"
         bool IsSetByHand
-        string SourceCategory "optional, from the file"
+        string SourceCategory "optional, the category or kind of payment in the file"
         string SourceReference "optional"
         string RowHash "optional"
         string Note "optional"
@@ -87,6 +87,16 @@ erDiagram
     }
 ```
 
+## What each table is for
+
+| Table | Purpose | Step |
+|---|---|---|
+| `SpendingAccounts` | A card, bank account or wallet, or cash | 26, built |
+| `StatementImports` | Which file was imported and the dates it covers. Used to find gaps. | 26, built. Step 30 adds `FileKind`, and order files, which have no account. |
+| `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 adds `ShopName`, `CategoryId`, `IsSetByHand` and `Note`. |
+| `CategoryGroups`, `Categories`, `ShopRules` | What the money was for, and the rules that decide it | 27 |
+| `Orders`, `OrderPayments` | Gift card and marketplace orders, and the payments for them | 30 |
+
 ## Rules in the database
 
 | Rule | How |
@@ -94,17 +104,21 @@ erDiagram
 | Account names are unique | Unique index on `UserId`, `Name` |
 | Only spending has a category | Check: `CategoryId` is null unless `Type` is `Spending`, on `Payments` and `ShopRules` |
 | A reference is saved once per account | Unique index on `SpendingAccountId`, `SourceReference`, when it is not null |
+| A file ends on or after the day it starts | Check on `PeriodStartDate` and `PeriodEndDate` |
 | An imported payment can be recognised again | Check: it has a `SourceReference` or a `RowHash` |
 | An order is saved once | Unique index on `UserId`, `Kind`, `OrderReference` |
 | An order and a payment are linked once | Unique index on `OrderId`, `PaymentId` |
 | One rule per text | Unique index on `UserId`, `MatchText` |
 | Category names are unique | Unique index on `UserId`, `Name` |
+| An account or import with payments can't be deleted | Foreign keys restrict, with no cascade deletes |
 | A category in use can't be deleted | Foreign keys restrict; join it with another category instead |
 
 ## Notes
 
 - **`RowHash` is not unique.** Equal rows on one day can both be real, so the import counts them.
+- **`SourceReference` is saved only if the format gives every payment its own.** E2 reuses references for different payments, so its rows use `RowHash`.
 - **Totals read `Payments` only.** `Orders.TotalGbp` is for display.
-- **Unsorted payments** are those with type `Spending` and no `CategoryId`.
+- **Unsorted payments** are those with type `Spending` and no `CategoryId`. Every imported payment starts that way.
+- **Links stay inside one user's data.** A foreign key doesn't check the owner, so a handler loads the account through the user filter first, as in Trades.
 - The names `SpendingAccounts` and `StatementImports` differ from `Accounts` and `ImportBatches` in Trades, so the generated API client has no clashes.
 - Money uses the default `decimal(18,6)`.

@@ -127,17 +127,7 @@ public sealed class TransactionTablesTests(SqlServerFixture database) : IAsyncLi
     private async Task ShouldBeIsolatedAsync<TEntity>() where TEntity : class, IUserOwned
     {
         await SeedAsync();
-        await using var owner = CreateContext(UserA);
-        var row = await owner.Set<TEntity>().AsNoTracking().SingleAsync(CancellationToken);
-
-        await using var other = CreateContext(UserB);
-        (await other.Set<TEntity>().AnyAsync(CancellationToken)).ShouldBeFalse();
-
-        // Simulates user B changing or deleting a row by its id, without reading it first.
-        other.Update(row);
-        await Should.ThrowAsync<InvalidOperationException>(() => other.SaveChangesAsync(CancellationToken));
-        other.Entry(row).State = EntityState.Deleted;
-        await Should.ThrowAsync<InvalidOperationException>(() => other.SaveChangesAsync(CancellationToken));
+        await database.ShouldBeIsolatedAsync<TEntity>(UserA, UserB);
     }
 
     private async Task ShouldBreakAsync(string rule, Action<AccountTransaction> change)
