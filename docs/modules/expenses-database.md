@@ -1,6 +1,6 @@
 # Expenses: database design
 
-> **Built so far: `SpendingAccounts`, `StatementImports` and `Payments`.** The rest is planned: see [the steps](#what-each-table-is-for). Once a table is built, its EF Core configuration and migrations are the source of truth; update this page in the same PR as a change to them.
+> **Built so far: `SpendingAccounts`, `StatementImports`, `Payments`, `CategoryGroups` and `Categories`.** The rest is planned: see [the steps](#what-each-table-is-for). Once a table is built, its EF Core configuration and migrations are the source of truth; update this page in the same PR as a change to them.
 
 This page describes structure only. Never add real names, shops or amounts to it.
 
@@ -93,8 +93,9 @@ erDiagram
 |---|---|---|
 | `SpendingAccounts` | A card, bank account or wallet, or cash | 26, built |
 | `StatementImports` | Which file was imported, and the dates for which it has every payment. Used to find gaps. | 26, built. Step 30 adds `FileKind`, and order files, which have no account. |
-| `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 adds `ShopName`, `CategoryId`, `IsSetByHand` and `Note`. |
-| `CategoryGroups`, `Categories`, `ShopRules` | What the money was for, and the rules that decide it | 27 |
+| `Payments` | Every payment. Totals read this table only. | 26, built. Step 27 added `CategoryId`, and will add `ShopName`, `IsSetByHand` and `Note`. |
+| `CategoryGroups`, `Categories` | What the money was for | 27, built |
+| `ShopRules` | The rules that give a payment its type and category | 27 |
 | `Orders`, `OrderPayments` | Gift card and marketplace orders, and the payments for them | 30 |
 
 ## Rules in the database
@@ -109,9 +110,10 @@ erDiagram
 | An order is saved once | Unique index on `UserId`, `Kind`, `OrderReference` |
 | An order and a payment are linked once | Unique index on `OrderId`, `PaymentId` |
 | One rule per text | Unique index on `UserId`, `MatchText` |
-| Category names are unique | Unique index on `UserId`, `Name` |
+| Group names are unique, and category names too, in all groups | Unique index on `UserId`, `Name` in both tables |
 | An account or import with payments can't be deleted | Foreign keys restrict, with no cascade deletes |
 | A category in use can't be deleted | Foreign keys restrict; join it with another category instead |
+| A group with categories can't be deleted | Foreign key restricts; move its categories first |
 
 ## Notes
 

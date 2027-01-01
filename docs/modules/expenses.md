@@ -69,13 +69,14 @@ Categories say what the money was for, not where it was spent. Each belongs to o
 
 | Group | Categories |
 |---|---|
-| Home | Mortgage, Council tax, Energy & water, Property charges, Phone, broadband & subscriptions, Home & DIY |
+| Home | Mortgage, Council tax, Energy & water, Property charges, Insurance, Phone, broadband & subscriptions, Home & DIY |
 | Food | Groceries, Eating out |
 | Getting around | Fuel, Car costs, Train, bus & parking |
 | Personal | Clothes & shoes, Health, Beauty & hair, Online shopping |
 | Family & fun | Kids & school, Money to family, Days out, Holidays |
 | Other | Cash, Bank fees & interest, Everything else |
 
+- The user starts with this list, added once on request. An app update never changes it.
 - The user can add, rename, move and join categories. Old payments follow.
 - "To sort" is a waiting list, not a category. Its total is always shown, so nothing is hidden.
 

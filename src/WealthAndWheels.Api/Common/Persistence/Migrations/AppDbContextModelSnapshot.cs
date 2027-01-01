@@ -225,6 +225,69 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CategoryGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryGroupId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Categories", "expenses");
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.CategoryGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("CategoryGroups", "expenses");
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -234,6 +297,9 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.Property<decimal>("AmountGbp")
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -273,6 +339,8 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("StatementImportId");
 
                     b.HasIndex("UserId");
@@ -286,6 +354,8 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                     b.ToTable("Payments", "expenses", t =>
                         {
                             t.HasCheckConstraint("CK_Payments_ImportedHasReferenceOrHash", "[StatementImportId] IS NULL OR [SourceReference] IS NOT NULL OR [RowHash] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Payments_OnlySpendingHasCategory", "[CategoryId] IS NULL OR [Type] = 'Spending'");
                         });
                 });
 
@@ -1034,9 +1104,23 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Category", b =>
+                {
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.CategoryGroup", null)
+                        .WithMany("Categories")
+                        .HasForeignKey("CategoryGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.Payment", b =>
                 {
-                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.SpendingAccount", null)
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WealthAndWheels.Api.Features.Expenses.Entities.SpendingAccount", "SpendingAccount")
                         .WithMany()
                         .HasForeignKey("SpendingAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1046,6 +1130,8 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("StatementImportId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("SpendingAccount");
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.StatementImport", b =>
@@ -1192,6 +1278,11 @@ namespace WealthAndWheels.Api.Common.Persistence.Migrations
                         .HasForeignKey("SecurityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WealthAndWheels.Api.Features.Expenses.Entities.CategoryGroup", b =>
+                {
+                    b.Navigation("Categories");
                 });
 
             modelBuilder.Entity("WealthAndWheels.Api.Features.Trades.Entities.Broker", b =>

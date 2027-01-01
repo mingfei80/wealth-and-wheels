@@ -156,6 +156,40 @@ export class ExpensesClient {
     /**
      * @return No Content
      */
+    createDefaultCategories(signal?: AbortSignal): Promise<void> {
+        let url_ = this.baseUrl + "/api/expenses/categories/defaults";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            signal,
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateDefaultCategories(_response);
+        });
+    }
+
+    protected processCreateDefaultCategories(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return No Content
+     */
     createSpendingAccount(body: SpendingAccountRequest, signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/api/expenses/accounts";
         url_ = url_.replace(/[?&]$/, "");
@@ -309,6 +343,69 @@ export class ExpensesClient {
             });
         }
         return Promise.resolve<CreateStatementImportResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
+     * @return OK
+     */
+    getCategories(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PagedListOfCategoryGroupResponse> {
+        let url_ = this.baseUrl + "/api/expenses/categories?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetCategories(_response);
+        });
+    }
+
+    protected processGetCategories(response: Response): Promise<PagedListOfCategoryGroupResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PagedListOfCategoryGroupResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PagedListOfCategoryGroupResponse>(null as any);
     }
 
     /**
@@ -2631,6 +2728,17 @@ export interface BrokerResponse {
     accounts: AccountResponse[];
 }
 
+export interface CategoryGroupResponse {
+    id: string;
+    name: string;
+    categories: CategoryResponse[];
+}
+
+export interface CategoryResponse {
+    id: string;
+    name: string;
+}
+
 /** The user's answer for a name in the file: a saved company, or a new one. */
 export interface CompanyChoice {
     name: string;
@@ -3000,6 +3108,13 @@ export interface OpenPayment {
 
 export interface PagedListOfBrokerResponse {
     items: BrokerResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
+export interface PagedListOfCategoryGroupResponse {
+    items: CategoryGroupResponse[];
     page: number;
     pageSize: number;
     totalCount: number;

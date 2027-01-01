@@ -8,9 +8,12 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
         builder.ToTable("Payments", ExpensesGroup.Schema, table =>
+        {
             table.HasCheckConstraint(
                 "CK_Payments_ImportedHasReferenceOrHash",
-                "[StatementImportId] IS NULL OR [SourceReference] IS NOT NULL OR [RowHash] IS NOT NULL"));
+                "[StatementImportId] IS NULL OR [SourceReference] IS NOT NULL OR [RowHash] IS NOT NULL");
+            table.HasCheckConstraint("CK_Payments_OnlySpendingHasCategory", "[CategoryId] IS NULL OR [Type] = 'Spending'");
+        });
 
         builder.Property(payment => payment.Description).HasMaxLength(500);
         builder.Property(payment => payment.Type).HasConversion<string>().HasMaxLength(20);
@@ -22,6 +25,8 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .HasForeignKey(payment => payment.SpendingAccountId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StatementImport>().WithMany()
             .HasForeignKey(payment => payment.StatementImportId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Category>().WithMany()
+            .HasForeignKey(payment => payment.CategoryId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(payment => new { payment.SpendingAccountId, payment.SourceReference })
             .IsUnique().HasFilter("[SourceReference] IS NOT NULL");
