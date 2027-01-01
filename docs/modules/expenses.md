@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the API for the accounts, the tables for payments, and the E1, E2 and E3 readers. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the API for the accounts, the tables for payments, the E1, E2 and E3 readers, and the preview of an import. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -105,6 +105,8 @@ A rule says: if the description contains this text, show this shop name, type an
 
 It works like [Trades](trades.md#importing): choose files, see a preview, then save.
 
+- **The preview shows every row of a file** as new, already saved, too early (see [Older years](#older-years)) or a problem. Only new rows are saved.
+- **An import never changes a saved payment.** If a file has another date or amount for the same reference, the row is shown as a problem.
 - **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The screen shows the last date saved for each account.
 - **The import warns about missing files:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up.
@@ -124,7 +126,7 @@ PDF statements and old workbooks are converted once, by a script outside the app
 ### Older years
 
 - Detailed statements start on **1 January 2025**.
-- Earlier years come **only from the old workbooks**, never also from bank files, or payments would count twice.
+- Earlier years come **only from the old workbooks**, never also from bank files, or payments would count twice. So an import skips older rows, also when a statement crosses the year.
 - Old categories move to the new ones by a fixed list. Mixed ones are decided by the shop rules.
 
 ## Not in this module

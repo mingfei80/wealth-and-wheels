@@ -41,7 +41,7 @@ erDiagram
         guid SpendingAccountId FK
         guid StatementImportId FK "null if typed by hand"
         date PaymentDate
-        string Description "as on the statement, personal details removed"
+        string Description "as on the statement"
         string ShopName "optional, from the rule"
         decimal AmountGbp "positive is money out, negative is money in"
         string Type "Spending, MoneyIn, Moved, Investment, Betting"

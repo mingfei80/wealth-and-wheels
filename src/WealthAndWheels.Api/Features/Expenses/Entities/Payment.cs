@@ -17,7 +17,7 @@ public sealed class Payment : IUserOwned
 
     public DateOnly PaymentDate { get; set; }
 
-    /// <summary>The text on the statement, without personal details.</summary>
+    /// <summary>The text on the statement. For a bank transfer, it can be a person's name.</summary>
     public required string Description { get; set; }
 
     /// <summary>Positive when money goes out, negative when it comes in.</summary>
