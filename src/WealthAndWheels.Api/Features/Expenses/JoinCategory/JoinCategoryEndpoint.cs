@@ -22,6 +22,7 @@ public sealed class JoinCategoryEndpoint : IEndpoint
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["IntoCategoryId"] = ["Choose another category."] });
         }
 
+        using var turn = await PaymentLock.EnterAsync(cancellationToken);
         var categories = await dbContext.Set<Category>()
             .Where(category => category.Id == id || category.Id == request.IntoCategoryId)
             .ToDictionaryAsync(category => category.Id, cancellationToken);

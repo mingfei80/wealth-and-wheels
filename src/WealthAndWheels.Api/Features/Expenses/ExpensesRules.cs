@@ -12,6 +12,10 @@ public static class ExpensesRules
     public static ValidationProblem FileProblem(ImportFileException exception) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Files"] = [exception.Message] });
 
-    public static ValidationProblem NameInUse(string name) =>
-        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["Name"] = [$"{name} is already in use."] });
+    public static ValidationProblem NameInUse(string name, string field = "Name") =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [$"{name} is already in use."] });
+
+    /// <summary>For a description and for the text of a shop rule, so that they can match.</summary>
+    public static string UseSingleSpaces(string? text) =>
+        string.Join(' ', (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

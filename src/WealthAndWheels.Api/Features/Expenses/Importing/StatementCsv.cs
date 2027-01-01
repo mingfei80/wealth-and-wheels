@@ -60,7 +60,7 @@ public static partial class StatementCsv
 
     /// <summary>The text as printed, with single spaces. It must fit the database column.</summary>
     public static string ParseDescription(string? text) =>
-        string.Join(' ', (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 and <= 500 } description
+        ExpensesRules.UseSingleSpaces(text) is { Length: > 0 and <= 500 } description
             ? description
             : throw new FormatException("The description is missing or too long.");
 
