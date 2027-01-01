@@ -593,6 +593,70 @@
         }
       }
     },
+    "/api/expenses/payments/to-sort": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "GetPaymentsToSort",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "SortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentsToSortResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/shop-rules": {
       "get": {
         "tags": [
@@ -4848,6 +4912,36 @@
         },
         "additionalProperties": false
       },
+      "PagedListOfShopToSortResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopToSortResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PagedListOfSpendingAccountResponse": {
         "required": [
           "items",
@@ -5000,6 +5094,29 @@
           "TooEarly",
           "Problem"
         ]
+      },
+      "PaymentsToSortResponse": {
+        "required": [
+          "shops",
+          "paymentCount",
+          "amountGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "shops": {
+            "$ref": "#/components/schemas/PagedListOfShopToSortResponse"
+          },
+          "paymentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One page of shops. The count and the amount are of every payment to sort, not only of this page."
       },
       "PaymentType": {
         "enum": [
@@ -5864,6 +5981,49 @@
           "Skipped",
           "Problem"
         ]
+      },
+      "ShopToSortResponse": {
+        "required": [
+          "matchText",
+          "latestDescription",
+          "latestDate",
+          "paymentCount",
+          "amountGbp",
+          "suggestedCategoryId",
+          "suggestedCategoryName"
+        ],
+        "type": "object",
+        "properties": {
+          "matchText": {
+            "type": "string"
+          },
+          "latestDescription": {
+            "type": "string"
+          },
+          "latestDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amountGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "suggestedCategoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "suggestedCategoryName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Payments that one new shop rule with this text would sort. The amount is negative if more money came in than went out."
       },
       "SortDirection": {
         "enum": [

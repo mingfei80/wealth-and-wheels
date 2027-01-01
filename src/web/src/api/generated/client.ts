@@ -742,6 +742,69 @@ export class ExpensesClient {
      * @param pageSize (optional) 
      * @param sortBy (optional) 
      * @param sortDirection (optional) 
+     * @return OK
+     */
+    getPaymentsToSort(page?: number | undefined, pageSize?: number | undefined, sortBy?: string | undefined, sortDirection?: SortDirection | undefined, signal?: AbortSignal): Promise<PaymentsToSortResponse> {
+        let url_ = this.baseUrl + "/api/expenses/payments/to-sort?";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "Page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "PageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (sortBy === null)
+            throw new globalThis.Error("The parameter 'sortBy' cannot be null.");
+        else if (sortBy !== undefined)
+            url_ += "SortBy=" + encodeURIComponent("" + sortBy) + "&";
+        if (sortDirection === null)
+            throw new globalThis.Error("The parameter 'sortDirection' cannot be null.");
+        else if (sortDirection !== undefined)
+            url_ += "SortDirection=" + encodeURIComponent("" + sortDirection) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPaymentsToSort(_response);
+        });
+    }
+
+    protected processGetPaymentsToSort(response: Response): Promise<PaymentsToSortResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PaymentsToSortResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PaymentsToSortResponse>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @param sortBy (optional) 
+     * @param sortDirection (optional) 
      * @param search (optional) 
      * @return OK
      */
@@ -3824,6 +3887,13 @@ export interface PagedListOfShopRuleResponse {
     totalCount: number;
 }
 
+export interface PagedListOfShopToSortResponse {
+    items: ShopToSortResponse[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+}
+
 export interface PagedListOfSpendingAccountResponse {
     items: SpendingAccountResponse[];
     page: number;
@@ -3865,6 +3935,13 @@ export enum PaymentRowStatus {
     AlreadySaved = "AlreadySaved",
     TooEarly = "TooEarly",
     Problem = "Problem",
+}
+
+/** One page of shops. The count and the amount are of every payment to sort, not only of this page. */
+export interface PaymentsToSortResponse {
+    shops: PagedListOfShopToSortResponse;
+    paymentCount: number;
+    amountGbp: number;
 }
 
 /** Only PaymentType.Spending counts as spending. The rules are in docs/modules/expenses.md#count-each-pound-once. */
@@ -4126,6 +4203,17 @@ export enum ShopRuleRowStatus {
     Unchanged = "Unchanged",
     Skipped = "Skipped",
     Problem = "Problem",
+}
+
+/** Payments that one new shop rule with this text would sort. The amount is negative if more money came in than went out. */
+export interface ShopToSortResponse {
+    matchText: string;
+    latestDescription: string;
+    latestDate: string;
+    paymentCount: number;
+    amountGbp: number;
+    suggestedCategoryId: string | undefined;
+    suggestedCategoryName: string | undefined;
 }
 
 export enum SortDirection {
