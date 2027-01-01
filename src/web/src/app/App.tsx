@@ -11,6 +11,7 @@ import { ShopRulesPage } from '../features/expenses/components/ShopRulesPage';
 import { SpendingAccountsPage } from '../features/expenses/components/SpendingAccountsPage';
 import { StatementImportPage } from '../features/expenses/components/StatementImportPage';
 import { ToSortPage } from '../features/expenses/components/ToSortPage';
+import { YearPage } from '../features/expenses/components/YearPage';
 import { AccountsPage } from '../features/trades/components/AccountsPage';
 import { CompaniesPage } from '../features/trades/components/CompaniesPage';
 import { CompanyEventsPage } from '../features/trades/components/CompanyEventsPage';
@@ -46,6 +47,7 @@ export function App() {
                 <Route path="trades/company-events" element={<CompanyEventsPage />} />
                 <Route path="trades/accounts" element={<AccountsPage />} />
                 <Route path="expenses/month" element={<MonthPage />} />
+                <Route path="expenses/year" element={<YearPage />} />
                 <Route path="expenses/payments" element={<PaymentsPage />} />
                 <Route path="expenses/to-sort" element={<ToSortPage />} />
                 <Route path="expenses/categories" element={<CategoriesPage />} />

@@ -792,6 +792,36 @@
         }
       }
     },
+    "/api/expenses/year": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "GetYear",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YearResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/categories/{id}/join": {
       "post": {
         "tags": [
@@ -6392,6 +6422,33 @@
           "Cash"
         ]
       },
+      "SpendingFigures": {
+        "required": [
+          "monthsGbp",
+          "totalGbp",
+          "averageGbp"
+        ],
+        "type": "object",
+        "properties": {
+          "monthsGbp": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "totalGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "averageGbp": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Always 12 amounts, January first. The average is for the months from the first payment to the last one,\nso the months still to come don't lower it."
+      },
       "StatementFormat": {
         "enum": [
           "E0",
@@ -6835,6 +6892,22 @@
         "additionalProperties": false,
         "description": "If the payment isn't set by hand, the shop rules choose its shop, type and category. The note is always saved."
       },
+      "YearCategoryResponse": {
+        "required": [
+          "name",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/SpendingFigures"
+          }
+        },
+        "additionalProperties": false
+      },
       "YearFigures": {
         "required": [
           "paidInGbp",
@@ -6893,6 +6966,83 @@
         },
         "additionalProperties": false,
         "description": "Money that left the account is negative. The total is the sale profit, dividends, bonuses, interest and account fees (with\ntaxes). The charges are those of the trades, for information: the sale profit and the unrealised profit include them."
+      },
+      "YearGroupResponse": {
+        "required": [
+          "name",
+          "figures",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/SpendingFigures"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearCategoryResponse"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "YearResponse": {
+        "required": [
+          "year",
+          "firstYear",
+          "lastYear",
+          "spending",
+          "moneyInGbp",
+          "groups",
+          "toSort"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstYear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastYear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "spending": {
+            "$ref": "#/components/schemas/SpendingFigures"
+          },
+          "moneyInGbp": {
+            "type": "number",
+            "format": "double"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearGroupResponse"
+            }
+          },
+          "toSort": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SpendingFigures"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "The spending of one year by month. The categories add up to their group, and the groups and `ToSort` to the spending."
       },
       "YearSummaryResponse": {
         "required": [

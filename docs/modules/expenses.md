@@ -1,13 +1,13 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Month screen, the Payments screen, the To sort screen, the Categories screen and the Shop rules screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Month and Year screens, the Payments screen, the To sort screen, the Categories screen and the Shop rules screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
 Replace a hand-kept spreadsheet and show where the money goes, month by month. Import statements, give each payment a category, and show:
 
 - **Month:** each group and category with its total, then the shops in it, then the payments. Next to it, [a usual month](#a-usual-month).
-- **Year:** categories by month.
+- **Year:** categories by month, with the total and the average of a month. A month opens the Month screen.
 - **To sort:** payments without a category yet.
 - **Payments:** every payment with its shop, type and category, to search and to check against the statements. Its totals are of the payments shown, of any type.
 

@@ -15,6 +15,8 @@ import { useState, type ReactNode } from 'react';
 
 export interface TableColumn<T> {
   label: string;
+  /** Shown instead of the label. */
+  header?: ReactNode;
   isNumber?: boolean;
   /** Grey, for figures that are only there for information. */
   isQuiet?: boolean;
@@ -60,7 +62,7 @@ export function GroupedTable<T>({
             <TableCell>{nameLabel}</TableCell>
             {columns.map((column) => (
               <TableCell key={column.label} {...getCellProps(column)}>
-                {column.label}
+                {column.header ?? column.label}
               </TableCell>
             ))}
           </TableRow>
