@@ -9,7 +9,7 @@ Replace a hand-kept spreadsheet and show where the money goes, month by month. I
 - **Month:** each category with its total, then the shops in it, then the payments.
 - **Year:** categories by month.
 - **To sort:** payments without a category yet.
-- **Payments:** every payment, to search and to check against the statements. Its totals are of the payments shown, of any type.
+- **Payments:** every payment with its shop, type and category, to search and to check against the statements. Its totals are of the payments shown, of any type.
 
 GBP is the reporting currency. All examples here are made up.
 

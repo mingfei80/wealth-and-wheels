@@ -1,4 +1,5 @@
 using WealthAndWheels.Api.Common.Pagination;
+using WealthAndWheels.Api.Features.Expenses.Entities;
 
 namespace WealthAndWheels.Api.Features.Expenses.GetPayments;
 
@@ -16,4 +17,8 @@ public sealed record PaymentResponse(
     DateOnly PaymentDate,
     string Description,
     decimal AmountGbp,
-    string? SourceCategory);
+    string? SourceCategory,
+    string? ShopName,
+    PaymentType Type,
+    Guid? CategoryId,
+    string? CategoryName);

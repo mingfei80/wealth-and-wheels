@@ -3,9 +3,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { DataGrid, type GridColDef, type GridSortModel } from '@mui/x-data-grid';
 import { useState } from 'react';
-import { SortDirection, type PaymentResponse } from '../../../api/generated/client';
+import { PaymentType, SortDirection, type PaymentResponse } from '../../../api/generated/client';
 import { formatCount, formatDate, formatMoney, joinTexts } from '../../../lib/format';
 import { usePayments, type PaymentFilters } from '../api/usePayments';
+import { PAYMENT_TYPE_LABELS } from '../paymentTypeLabels';
 import { PaymentFilterBar } from './PaymentFilterBar';
 
 /** The fields are the names the API sorts by. */
@@ -16,13 +17,27 @@ const COLUMNS: GridColDef<PaymentResponse>[] = [
     width: 120,
     valueFormatter: (value: string) => formatDate(value),
   },
-  { field: 'accountName', headerName: 'Account', width: 220 },
-  { field: 'description', headerName: 'Description', minWidth: 240, flex: 1 },
   {
-    field: 'sourceCategory',
-    headerName: 'Category in the file',
-    description: 'What the card or bank calls it. Your own categories come later.',
-    width: 260,
+    field: 'shopName',
+    headerName: 'Shop',
+    description: 'Without a shop name, it is the text on the statement.',
+    minWidth: 180,
+    flex: 1,
+    valueGetter: (value: string | undefined, row) => value ?? row.description,
+  },
+  {
+    field: 'type',
+    headerName: 'Type',
+    width: 110,
+    valueFormatter: (value: PaymentType) => PAYMENT_TYPE_LABELS[value],
+  },
+  {
+    field: 'categoryName',
+    headerName: 'Category',
+    description: 'Only spending has a category.',
+    width: 200,
+    valueGetter: (value: string | undefined, row) =>
+      value ?? (row.type === PaymentType.Spending ? 'To sort' : ''),
   },
   {
     field: 'amountGbp',
@@ -31,6 +46,14 @@ const COLUMNS: GridColDef<PaymentResponse>[] = [
     type: 'number',
     width: 130,
     valueFormatter: (value: number) => formatMoney(value),
+  },
+  { field: 'description', headerName: 'Description', minWidth: 200, flex: 1 },
+  { field: 'accountName', headerName: 'Account', width: 180 },
+  {
+    field: 'sourceCategory',
+    headerName: 'Category in the file',
+    description: 'What the card or bank calls it.',
+    width: 260,
   },
 ];
 
@@ -75,6 +98,8 @@ export function PaymentsPage() {
       <DataGrid
         rows={data?.payments.items ?? []}
         columns={COLUMNS}
+        // The column menu can show it again.
+        initialState={{ columns: { columnVisibilityModel: { sourceCategory: false } } }}
         rowCount={data?.payments.totalCount ?? 0}
         loading={isFetching}
         paginationMode="server"

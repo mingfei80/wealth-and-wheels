@@ -5,6 +5,7 @@ import type {
   CategoryGroupRequest,
   CategoryRequest,
 } from '../../../api/generated/client';
+import { joinTexts } from '../../../lib/format';
 
 const CATEGORIES_KEY = ['expenses', 'categories'];
 
@@ -27,6 +28,14 @@ export function useCategories() {
     queryFn: async ({ signal }) =>
       (await expensesClient.getCategories(1, PAGE_SIZE, undefined, undefined, signal)).items,
   });
+}
+
+/** Every category to choose from, as "Food · Groceries". Undefined while they load. */
+export function useCategoryOptions() {
+  const { data: groups } = useCategories();
+  return groups?.flatMap((group) =>
+    group.categories.map(({ id, name }) => ({ id, label: joinTexts(group.name, name) })),
+  );
 }
 
 /** Every change to the groups and categories. It is done when the list is loaded again. */
