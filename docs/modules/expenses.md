@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the API for the accounts, and the tables for payments. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the API for the accounts, the tables for payments, and the E1, E2 and E3 readers. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 
@@ -98,13 +98,14 @@ A rule says: if the description contains this text, show this shop name, type an
 - Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app. Cash has no file format.
 - **Never name a bank, card or wallet provider in this repo.** Use the codes, as Trades does for brokers.
 - Never commit real shop rules, statements or amounts. Test files are made-up text inside the test code.
-- Readers drop names, addresses, emails, phone numbers and card numbers. File names are not stored.
+- Readers take only the columns they need, so the addresses and other details in a file are never stored. The description stays as printed, because the shop rules need it. For a bank transfer, it can be a person's name.
+- File names are not stored.
 
 ### Importing
 
 It works like [Trades](trades.md#importing): choose files, see a preview, then save.
 
-- **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by content and counted, because two equal payments on one day can both be real.
+- **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The screen shows the last date saved for each account.
 - **The import warns about missing files:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up.
 - Files are sent as JSON, as in Trades.
@@ -112,13 +113,13 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 | Format | Kind | Watch out for |
 |---|---|---|
 | E1 | Credit card | Use the detailed CSV export: it has a unique reference, a town and a category. |
-| E2 | Credit card | The newer layout has no reference, and its type column can be empty. In the older layout, different payments can share a reference. So repeats ignore both. A file for an open statement overlaps the next one. |
+| E2 | Credit card | Only the newer layout is read. It has no reference, and the bank empties its type column after some months, so the type isn't read. A file covers the days on which payments cleared, up to the date in its name. A file for an open statement overlaps the next one. |
 | E3 | Bank account | No reference and no balance. Keep the transaction type: the text doesn't always show that a row is a cash withdrawal. A description can hold a comma without quotes. |
 | E4 | Wallet | Has a reference and a balance. Rows that don't change the balance are skipped. A foreign payment uses its GBP conversion row. |
 | E5 | Bank account | Has a running balance. |
 | E0 | Our own simple CSV | Date, description, amount and an optional category. For the older years. |
 
-PDF statements and old workbooks are converted once, by a script outside the app, and checked against their printed totals. The app reads CSV and Excel files only.
+PDF statements and old workbooks are converted once, by a script outside the app, and checked against their printed totals. The app reads CSV and Excel files only. An E2 PDF prints longer descriptions than the CSV file, so the same payment looks new: convert only statements that have no CSV file.
 
 ### Older years
 
