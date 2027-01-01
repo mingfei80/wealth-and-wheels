@@ -1,6 +1,6 @@
 # Module 2: Expenses
 
-> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Payments screen and the Categories screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
+> **Being built.** So far: the Accounts screen, the Import screen for E1, E2 and E3 files, the Payments screen, the Categories screen and the Shop rules screen. Steps: [../roadmap.md](../roadmap.md#module-2-expenses). Tables: [expenses-database.md](expenses-database.md).
 
 ## Goal
 

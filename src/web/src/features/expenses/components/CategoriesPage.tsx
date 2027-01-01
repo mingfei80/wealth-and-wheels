@@ -179,11 +179,7 @@ export function CategoriesPage() {
         <CategoryGroupDialog group={dialog.group} onClose={closeDialog} />
       )}
       {dialog?.kind === 'join' && (
-        <JoinCategoryDialog
-          groups={groups ?? []}
-          category={dialog.category}
-          onClose={closeDialog}
-        />
+        <JoinCategoryDialog category={dialog.category} onClose={closeDialog} />
       )}
       {dialog?.kind === 'category' && (
         <CategoryDialog
