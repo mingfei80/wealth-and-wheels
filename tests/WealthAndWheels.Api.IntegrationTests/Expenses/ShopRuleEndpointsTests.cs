@@ -116,6 +116,7 @@ public sealed class ShopRuleEndpointsTests(ExpensesApiFixture api) : IClassFixtu
                 api.Alex.PostAsJsonAsync("/api/expenses/imports", new { spendingAccountId, files }, CancellationToken),
                 SaveAsync(new { matchText = "ECHO", type = "Moved" }),
                 DeleteAsync(Guid.NewGuid()),
+                api.Alex.PostAsJsonAsync("/api/expenses/shop-rules/file", new { file = new { name = "a.csv", content = "not rules"u8.ToArray() } }, CancellationToken),
                 api.Alex.PostAsJsonAsync($"/api/expenses/categories/{Guid.NewGuid()}/join", new { intoCategoryId = Guid.NewGuid() }, CancellationToken),
             ];
             await Should.ThrowAsync<TimeoutException>(Task.WhenAny(calls).WaitAsync(TimeSpan.FromSeconds(1), CancellationToken));

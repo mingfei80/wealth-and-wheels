@@ -892,6 +892,100 @@ export class ExpensesClient {
     /**
      * @return OK
      */
+    loadShopRules(body: ShopRuleFileRequest, signal?: AbortSignal): Promise<LoadShopRulesResponse> {
+        let url_ = this.baseUrl + "/api/expenses/shop-rules/file";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processLoadShopRules(_response);
+        });
+    }
+
+    protected processLoadShopRules(response: Response): Promise<LoadShopRulesResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as LoadShopRulesResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<LoadShopRulesResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    previewShopRules(body: ShopRuleFileRequest, signal?: AbortSignal): Promise<ShopRulePreviewRow[]> {
+        let url_ = this.baseUrl + "/api/expenses/shop-rules/file/preview";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreviewShopRules(_response);
+        });
+    }
+
+    protected processPreviewShopRules(response: Response): Promise<ShopRulePreviewRow[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ShopRulePreviewRow[];
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as HttpValidationProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ShopRulePreviewRow[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     previewStatementImport(body: StatementImportRequest, signal?: AbortSignal): Promise<StatementPreviewResponse> {
         let url_ = this.baseUrl + "/api/expenses/imports/preview";
         url_ = url_.replace(/[?&]$/, "");
@@ -3603,6 +3697,11 @@ export interface JoinSecurityRequest {
     intoSecurityId: string;
 }
 
+export interface LoadShopRulesResponse {
+    addedCount: number;
+    changedCount: number;
+}
+
 export interface LoginRequest {
     email: string;
     password: string;
@@ -3975,6 +4074,22 @@ export interface SharePricesResponse {
     profitPercent: number | undefined;
 }
 
+/** The user's own list of rules. It is sent again to save it, so the server never trusts a preview. */
+export interface ShopRuleFileRequest {
+    file: ImportFile;
+}
+
+/** One line of the file, and what loading it would do. */
+export interface ShopRulePreviewRow {
+    lineNumber: number;
+    status: ShopRuleRowStatus;
+    message: string | undefined;
+    matchText: string;
+    shopName: string | undefined;
+    type: string | undefined;
+    categoryName: string | undefined;
+}
+
 /** A shop rule, with the number of payments it sorts now. */
 export interface ShopRuleResponse {
     id: string;
@@ -3984,6 +4099,14 @@ export interface ShopRuleResponse {
     categoryId: string | undefined;
     categoryName: string | undefined;
     paymentCount: number;
+}
+
+export enum ShopRuleRowStatus {
+    New = "New",
+    Changed = "Changed",
+    Unchanged = "Unchanged",
+    Skipped = "Skipped",
+    Problem = "Problem",
 }
 
 export enum SortDirection {

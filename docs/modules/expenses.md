@@ -100,6 +100,12 @@ A rule says: if the description contains this text, show this shop name, type an
 - If no rule matches, the category from the file is offered as a suggestion.
 - Rules are the user's own data. They stay in the database and are never committed.
 
+**Many rules can be loaded from a CSV file**, with a preview first. Its columns are `Contains`, `Shop`, `Type` and `Category`; other columns, such as notes, are ignored.
+
+- The type is `Spending`, `Money in`, `Moved`, `Investment` or `Betting`. The category is the name of one the user has.
+- A row with a new text adds a rule. If the text already has a rule, the file wins. Rules that aren't in the file stay as they are, so the same file can be loaded again.
+- A row without a type is skipped. A row with a mistake, such as an unknown category, is shown with the reason and isn't saved; the other rows are.
+
 ### Accounts and privacy
 
 - Each account has a file format with a code (`E1`, `E2`, ...), and a private name typed in the app. Cash has no file format.

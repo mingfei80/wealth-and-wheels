@@ -1,11 +1,19 @@
 using FluentValidation;
 using WealthAndWheels.Api.Features.Expenses.Entities;
 
-namespace WealthAndWheels.Api.Features.Expenses.SaveShopRule;
+namespace WealthAndWheels.Api.Features.Expenses;
 
 /// <summary>Without an ID, a rule is added. With one, all its values are replaced.</summary>
 public sealed record SaveShopRuleRequest(
-    string MatchText, PaymentType Type, Guid? Id = null, string? ShopName = null, Guid? CategoryId = null);
+    string MatchText, PaymentType Type, Guid? Id = null, string? ShopName = null, Guid? CategoryId = null)
+{
+    public void CopyTo(ShopRule rule)
+    {
+        rule.MatchText = ExpensesRules.UseSingleSpaces(MatchText);
+        rule.ShopName = string.IsNullOrWhiteSpace(ShopName) ? null : ShopName.Trim();
+        (rule.Type, rule.CategoryId) = (Type, CategoryId);
+    }
+}
 
 public sealed class SaveShopRuleRequestValidator : AbstractValidator<SaveShopRuleRequest>
 {

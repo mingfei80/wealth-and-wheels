@@ -15,8 +15,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
         // Not pooled: AppDbContext depends on the scoped ICurrentUser.
+        // The default of 42 is slow when thousands of rows are saved, such as all payments after a change of the shop rules.
         builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionName)));
+            options.UseSqlServer(builder.Configuration.GetConnectionString(ConnectionName), sqlServer => sqlServer.MaxBatchSize(500)));
 
         // Aspire adds health checks, retries, logging and tracing.
         builder.EnrichSqlServerDbContext<AppDbContext>();

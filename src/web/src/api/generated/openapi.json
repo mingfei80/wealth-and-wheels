@@ -722,6 +722,89 @@
         }
       }
     },
+    "/api/expenses/shop-rules/file": {
+      "post": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "LoadShopRules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopRuleFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadShopRulesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expenses/shop-rules/file/preview": {
+      "post": {
+        "tags": [
+          "Expenses"
+        ],
+        "operationId": "PreviewShopRules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopRuleFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShopRulePreviewRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/expenses/imports/preview": {
       "post": {
         "tags": [
@@ -4285,6 +4368,24 @@
         "additionalProperties": false,
         "description": "The company to keep."
       },
+      "LoadShopRulesResponse": {
+        "required": [
+          "addedCount",
+          "changedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "addedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "changedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "LoginRequest": {
         "required": [
           "email",
@@ -5614,6 +5715,61 @@
         "additionalProperties": false,
         "description": "For one share, in the currency of the shares. The average is what the shares that are still held cost, in all accounts together."
       },
+      "ShopRuleFileRequest": {
+        "required": [
+          "file"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/ImportFile"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user's own list of rules. It is sent again to save it, so the server never trusts a preview."
+      },
+      "ShopRulePreviewRow": {
+        "required": [
+          "lineNumber",
+          "status",
+          "message",
+          "matchText",
+          "shopName",
+          "type",
+          "categoryName"
+        ],
+        "type": "object",
+        "properties": {
+          "lineNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ShopRuleRowStatus"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "matchText": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One line of the file, and what loading it would do."
+      },
       "ShopRuleResponse": {
         "required": [
           "id",
@@ -5656,6 +5812,15 @@
         },
         "additionalProperties": false,
         "description": "A shop rule, with the number of payments it sorts now."
+      },
+      "ShopRuleRowStatus": {
+        "enum": [
+          "New",
+          "Changed",
+          "Unchanged",
+          "Skipped",
+          "Problem"
+        ]
       },
       "SortDirection": {
         "enum": [
