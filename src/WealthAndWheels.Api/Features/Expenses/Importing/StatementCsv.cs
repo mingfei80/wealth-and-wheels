@@ -9,8 +9,9 @@ namespace WealthAndWheels.Api.Features.Expenses.Importing;
 /// <summary>Shared by the statement readers. A <see cref="FormatException"/> becomes a problem on that row.</summary>
 public static partial class StatementCsv
 {
+    /// <summary><paramref name="readPayment"/> gives null for a row that isn't a payment.</summary>
     public static (List<FilePayment> Payments, List<StatementProblem> Problems) Read(
-        StatementFormat format, byte[] content, CsvReaderOptions options, string[] columns, Func<CsvReader, FilePayment> readPayment)
+        StatementFormat format, byte[] content, CsvReaderOptions options, string[] columns, Func<CsvReader, FilePayment?> readPayment)
     {
         try
         {
@@ -26,8 +27,10 @@ public static partial class StatementCsv
             {
                 try
                 {
-                    var payment = readPayment(csv);
-                    payments.Add(payment.SourceReference is null ? payment with { RowHash = Hash(payment) } : payment);
+                    if (readPayment(csv) is { } payment)
+                    {
+                        payments.Add(payment.SourceReference is null ? payment with { RowHash = Hash(payment) } : payment);
+                    }
                 }
                 catch (FormatException exception)
                 {
