@@ -134,7 +134,7 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 - **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The import warns when no file covers some days. Name E1 and E3 files by the dates that were asked for, such as `2025-01-01 till 2025-12-31.csv`, so gaps can be found.
 - **A file is complete only up to 7 days before it was downloaded,** because a card payment can reach the list up to a week after it was made. The next file must start by the day after that date, which the screen shows for each account. An E2 file doesn't state its first day, so it can start up to a week later. After more weeks without payments, put its dates in the name too, as for E1 and E3.
-- **A balance must add up.** E4 files print the balance after each row. If one doesn't follow from the row before, a row is missing or was changed, and the whole file is refused.
+- **A balance must add up.** E4 and E5 files print the balance after each row. If one doesn't follow from the row before, a row is missing or was changed, and the whole file is refused.
 - The app doesn't compare a card bill with its statement. Both are `Moved`, so a difference never changes the spending.
 - Files are sent as JSON, as in Trades, with the day each file was last changed. For a download, that is the day it was made.
 
@@ -144,7 +144,7 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 | E2 | Credit card | Only the newer layout is read. It has no reference, and the bank empties its type column after some months, so the type isn't read. A file covers the days on which payments cleared, up to the date in its name. A file for an open statement overlaps the next one. |
 | E3 | Bank account | No reference and no balance. Keep the transaction type: the text doesn't always show that a row is a cash withdrawal. A description can hold a comma without quotes. |
 | E4 | Wallet | Use the export of all activity. It has a reference and a balance. Rows that don't change the balance are skipped, and so is money on hold, which always comes back. A foreign payment uses its GBP conversion row, with the name from the payment it belongs to. A move from or to the bank has no name, so its type is the description. |
-| E5 | Bank account | Has a running balance. |
+| E5 | Bank account | Has a balance after each row, no reference, and some lines above the columns with the account number. Those are never read. Name these files by their dates, like E1 and E3. |
 | E0 | Our own simple CSV | Date, description, amount and an optional category. For the older years. |
 
 PDF statements and old workbooks are converted once, by a script outside the app, and checked against their printed totals. The app reads CSV and Excel files only. An E2 PDF also prints the town after the shop name. Keep only the name, cut at 22 characters as in the CSV file, or the same payment looks new.

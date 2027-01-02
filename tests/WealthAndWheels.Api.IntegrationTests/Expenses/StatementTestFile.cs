@@ -17,6 +17,7 @@ public static class StatementTestFile
             StatementFormat.E1 => "Date,Description,Amount,Address,Reference,Category",
             StatementFormat.E2 => "Transaction Date,Transaction Cleared Date,Transaction Type,Transaction Description,Transaction Amount",
             StatementFormat.E4 => "Date,Name,Type,Currency,Net,Transaction ID,Reference Txn ID,Address Line 1,Balance,Balance Impact",
+            StatementFormat.E5 => "Account Name:,Made-up account\nAccount Balance:,£1.00\n\nDate,Transaction type,Description,Paid out,Paid in,Balance",
             _ => "Transaction Date,Transaction Description,Transaction Type,Credit Amount,Debit Amount",
         };
         return Encoding.UTF8.GetBytes($"{header}\n{string.Join('\n', lines)}\n");
