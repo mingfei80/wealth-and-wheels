@@ -50,8 +50,10 @@ public static partial class StatementCsv
     public static (DateOnly Start, DateOnly End) ReadPeriod(string fileName, IEnumerable<DateOnly> rowDates) =>
         FileParsing.ReadPeriod(PeriodPattern().Match(fileName), rowDates);
 
-    public static DateOnly ReadDate(this CsvReader csv, string column) =>
-        DateOnly.TryParseExact(csv.GetText(column), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+    public static DateOnly ReadDate(this CsvReader csv, string column) => csv.ReadDate(column, "dd/MM/yyyy");
+
+    public static DateOnly ReadDate(this CsvReader csv, string column, params string[] formats) =>
+        DateOnly.TryParseExact(csv.GetText(column), formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? date
             : throw new FormatException("The date can't be read.");
 
@@ -60,6 +62,14 @@ public static partial class StatementCsv
 
     /// <summary>Pounds and pence. More decimals mean that the number is something else.</summary>
     public static decimal? ParseAmount(string? text, string column) => FileParsing.ParseNumber(text, column, 14, 2);
+
+    /// <summary>For a bank with one column for money in and one for money out.</summary>
+    public static decimal GetAmountOut(decimal? credit, decimal? debit) => (credit, debit) switch
+    {
+        (null, { } amount) => amount,
+        ({ } amount, null) => -amount,
+        _ => throw new FormatException("The row needs either a credit amount or a debit amount."),
+    };
 
     /// <summary>The text as printed, with single spaces. It must fit the database column.</summary>
     public static string ParseDescription(string? text) =>

@@ -102,11 +102,36 @@ public sealed class StatementFileReaderTests
     }
 
     [Fact]
-    public void E4_IsRefused_WhenARowIsMissing() =>
+    public void Read_IsRefused_WhenARowIsMissing()
+    {
         Should.Throw<ImportFileException>(() => Read(
             E4,
             "02/01/2025,SHOP,Express Checkout Payment,GBP,-1.00,A,,,9.00,Debit",
             "04/01/2025,SHOP,Express Checkout Payment,GBP,-1.00,C,,,7.00,Debit")).Message.ShouldStartWith("The balance on line 3 ");
+        Should.Throw<ImportFileException>(() => Read(
+            E5,
+            "02 Jan 2025,Payment,SHOP,£1.00,,£9.00",
+            "04 Jan 2025,Payment,SHOP,£1.00,,£7.00")).Message.ShouldStartWith("The balance on line 6 ");
+    }
+
+    [Fact]
+    public void E5_ReadsBothAmounts_AndTheLinesAboveTheColumns()
+    {
+        var file = Read(
+            E5,
+            "31 Aug 2025,Direct debit,EXAMPLE  BILL,£4.50,,\"£1,000.00\"",
+            "01 Sep 2025,Interest added,,,\"£1,000.00\",\"£2,000.00\"",
+            "02 Sept 2025,Contactless Payment,EXAMPLE SHOP,£1.00,,\"£1,999.00\"");
+
+        file.Problems.ShouldBeEmpty();
+        file.Payments.Select(payment => (payment.LineNumber, payment.PaymentDate, payment.Description, payment.SourceCategory, payment.AmountGbp)).ShouldBe(
+        [
+            (5, Date("2025-08-31"), "EXAMPLE BILL", "Direct debit", 4.50m),
+            (6, Date("2025-09-01"), "Interest added", "Interest added", -1000m),
+            (7, Date("2025-09-02"), "EXAMPLE SHOP", "Contactless Payment", 1m),
+        ]);
+        file.Payments.ShouldAllBe(payment => payment.RowHash != null && payment.SourceReference == null);
+    }
 
     [Theory]
     [InlineData(E1, "2025-01-02,SHOP,1.00,,'REF',", "The date can't be read.")]
@@ -123,6 +148,9 @@ public sealed class StatementFileReaderTests
     [InlineData(E4, "02/01/2025,SHOP,Payment,GBP,,A,,,1.00,Debit", "The amount or the balance is missing.")]
     [InlineData(E4, "02/01/2025,SHOP,Payment,GBP,1.00,,,,1.00,Debit", "The reference is missing or too long.")]
     [InlineData(E4, "02/01/2025,SHOP,Payment,,1.00,A,,,1.00,Debit", "The currency is missing.")]
+    [InlineData(E5, "02/01/2025,Payment,SHOP,£1.00,,£2.00", "The date can't be read.")]
+    [InlineData(E5, "02 Jan 2025,Payment,SHOP,£1.00,,", "The balance is missing.")]
+    [InlineData(E5, "02 Jan 2025,Payment,SHOP,,,£2.00", "The row needs either a credit amount or a debit amount.")]
     public void Read_ReportsAProblem_AndKeepsTheOtherRows(StatementFormat format, string line, string message)
     {
         var good = format switch
@@ -130,13 +158,15 @@ public sealed class StatementFileReaderTests
             E1 => "02/01/2025,SHOP,1.00,,'GOOD',",
             E2 => E2Row,
             E4 => "02/01/2025,SHOP,Payment,GBP,1.00,GOOD,,,2.00,Credit",
+            E5 => "02 Jan 2025,Payment,SHOP,£1.00,,£1.00",
             _ => "02/01/2025,SHOP,DEB,,1.00",
         };
 
         var file = Read(format, line, good);
 
-        file.Problems.ShouldBe([new StatementProblem(2, message)]);
-        file.Payments.ShouldHaveSingleItem().LineNumber.ShouldBe(3);
+        var firstLine = format == E5 ? 5 : 2;
+        file.Problems.ShouldBe([new StatementProblem(firstLine, message)]);
+        file.Payments.ShouldHaveSingleItem().LineNumber.ShouldBe(firstLine + 1);
     }
 
     [Theory]
@@ -185,6 +215,7 @@ public sealed class StatementFileReaderTests
             E1 => new E1FileReader(),
             E2 => new E2FileReader(),
             E4 => new E4FileReader(),
+            E5 => new E5FileReader(),
             _ => new E3FileReader(),
         };
         reader.Format.ShouldBe(format);

@@ -37,13 +37,9 @@ public sealed class E3FileReader : IStatementFileReader
         var description = Enumerable.Range(csv.GetFieldIndex("Transaction Description"), 1 + extraFields).Select(csv.GetString);
         var credit = StatementCsv.ParseAmount(GetField("Credit Amount"), "Credit Amount");
         var debit = StatementCsv.ParseAmount(GetField("Debit Amount"), "Debit Amount");
-        if ((credit is null) == (debit is null))
-        {
-            throw new FormatException("The row needs either a credit amount or a debit amount.");
-        }
 
         return new FilePayment(
-            (int)csv.LineNumber, csv.ReadDate("Transaction Date"), StatementCsv.ParseDescription(string.Join(',', description)), debit ?? -credit!.Value)
+            (int)csv.LineNumber, csv.ReadDate("Transaction Date"), StatementCsv.ParseDescription(string.Join(',', description)), StatementCsv.GetAmountOut(credit, debit))
         {
             SourceCategory = type,
         };

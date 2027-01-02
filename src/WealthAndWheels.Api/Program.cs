@@ -41,6 +41,7 @@ builder.Services.AddSingleton<IStatementFileReader, E1FileReader>();
 builder.Services.AddSingleton<IStatementFileReader, E2FileReader>();
 builder.Services.AddSingleton<IStatementFileReader, E3FileReader>();
 builder.Services.AddSingleton<IStatementFileReader, E4FileReader>();
+builder.Services.AddSingleton<IStatementFileReader, E5FileReader>();
 builder.Services.AddScoped<StatementPlanner>();
 builder.Services.AddScoped<PaymentSorter>();
 builder.Services.AddScoped<ShopRuleFilePlanner>();
