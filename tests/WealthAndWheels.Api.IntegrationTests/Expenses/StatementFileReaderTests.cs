@@ -56,6 +56,58 @@ public sealed class StatementFileReaderTests
         payment.RowHash.ShouldNotBeNull();
     }
 
+    [Fact]
+    public void E4_ReadsWhatChangesTheBalanceInPounds()
+    {
+        var file = Read(
+            E4,
+            "02/01/2025,Example Shop,General Authorisation,GBP,-4.50,MEMO,,,0.00,Memo",
+            "02/01/2025,Example Shop,Express Checkout Payment,GBP,-4.50,PAID,MEMO,1 Made-up Road,-4.50,Debit",
+            "02/01/2025,,Bank deposit to made-up wallet,GBP,4.50,BANK,PAID,,0.00,Credit",
+            "03/01/2025,,Account Hold for Open Authorisation,GBP,-9.00,HOLD,,,-9.00,Debit",
+            "03/01/2025,,Reversal of General Account Hold,GBP,9.00,HOLD-BACK,HOLD,,0.00,Credit",
+            "04/01/2025,Example Refund,Payment Refund,GBP,\"1,000.00\",REFUND,,,\"1,000.00\",Credit");
+
+        file.Problems.ShouldBeEmpty();
+        file.Payments.ShouldBe(
+        [
+            new FilePayment(3, Date("2025-01-02"), "Example Shop", 4.50m)
+            {
+                SourceCategory = "Express Checkout Payment",
+                SourceReference = "PAID",
+            },
+            new FilePayment(4, Date("2025-01-02"), "Bank deposit to made-up wallet", -4.50m)
+            {
+                SourceCategory = "Bank deposit to made-up wallet",
+                SourceReference = "BANK",
+            },
+            new FilePayment(7, Date("2025-01-04"), "Example Refund", -1000m)
+            {
+                SourceCategory = "Payment Refund",
+                SourceReference = "REFUND",
+            },
+        ]);
+    }
+
+    [Fact]
+    public void E4_ShowsAForeignPaymentInPounds_WithItsName()
+    {
+        var payment = Read(
+            E4,
+            "02/01/2025,Foreign Shop,Express Checkout Payment,USD,-5.00,ABROAD,,,-5.00,Debit",
+            "02/01/2025,,General Currency Conversion,GBP,-4.10,POUNDS,ABROAD,,20.00,Debit",
+            "02/01/2025,,General Currency Conversion,USD,5.00,DOLLARS,ABROAD,,0.00,Credit").Payments.ShouldHaveSingleItem();
+
+        (payment.Description, payment.AmountGbp, payment.SourceReference).ShouldBe(("Foreign Shop", 4.10m, "POUNDS"));
+    }
+
+    [Fact]
+    public void E4_IsRefused_WhenARowIsMissing() =>
+        Should.Throw<ImportFileException>(() => Read(
+            E4,
+            "02/01/2025,SHOP,Express Checkout Payment,GBP,-1.00,A,,,9.00,Debit",
+            "04/01/2025,SHOP,Express Checkout Payment,GBP,-1.00,C,,,7.00,Debit")).Message.ShouldStartWith("The balance on line 3 ");
+
     [Theory]
     [InlineData(E1, "2025-01-02,SHOP,1.00,,'REF',", "The date can't be read.")]
     [InlineData(E1, "02/01/2025, ,1.00,,'REF',", "The description is missing or too long.")]
@@ -68,9 +120,18 @@ public sealed class StatementFileReaderTests
     [InlineData(E3, "02/01/2025,SHOP,DEB,1.00,1.00", "The row needs either a credit amount or a debit amount.")]
     [InlineData(E3, "02/01/2025,SHOP,DEB,,1.00,", "The row has the wrong number of columns.")]
     [InlineData(E3, "02/01/2025,SHOP", "The row has the wrong number of columns.")]
+    [InlineData(E4, "02/01/2025,SHOP,Payment,GBP,,A,,,1.00,Debit", "The amount or the balance is missing.")]
+    [InlineData(E4, "02/01/2025,SHOP,Payment,GBP,1.00,,,,1.00,Debit", "The reference is missing or too long.")]
+    [InlineData(E4, "02/01/2025,SHOP,Payment,,1.00,A,,,1.00,Debit", "The currency is missing.")]
     public void Read_ReportsAProblem_AndKeepsTheOtherRows(StatementFormat format, string line, string message)
     {
-        var good = format switch { E1 => "02/01/2025,SHOP,1.00,,'GOOD',", E2 => E2Row, _ => "02/01/2025,SHOP,DEB,,1.00" };
+        var good = format switch
+        {
+            E1 => "02/01/2025,SHOP,1.00,,'GOOD',",
+            E2 => E2Row,
+            E4 => "02/01/2025,SHOP,Payment,GBP,1.00,GOOD,,,2.00,Credit",
+            _ => "02/01/2025,SHOP,DEB,,1.00",
+        };
 
         var file = Read(format, line, good);
 
@@ -119,7 +180,13 @@ public sealed class StatementFileReaderTests
 
     private static StatementFile ReadFile(StatementFormat format, string fileName, string[] lines)
     {
-        IStatementFileReader reader = format switch { E1 => new E1FileReader(), E2 => new E2FileReader(), _ => new E3FileReader() };
+        IStatementFileReader reader = format switch
+        {
+            E1 => new E1FileReader(),
+            E2 => new E2FileReader(),
+            E4 => new E4FileReader(),
+            _ => new E3FileReader(),
+        };
         reader.Format.ShouldBe(format);
         return reader.Read(fileName, StatementTestFile.GetContent(format, lines));
     }

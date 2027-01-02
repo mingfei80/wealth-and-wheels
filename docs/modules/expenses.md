@@ -18,7 +18,7 @@ GBP is the reporting currency. All examples here are made up.
 ```mermaid
 flowchart LR
     F[Statement file] --> P[Preview]
-    M[Cash typed by hand] --> T[(Payments)]
+    M[Simple file: older years, cash] --> T[(Payments)]
     P -->|new rows| T
     P -->|already saved| X[Skipped]
     T --> R[Shop rules give a type and category]
@@ -34,7 +34,7 @@ flowchart LR
 
 This is the most important rule. A wrong category is easy to fix, but a payment counted twice makes every total wrong.
 
-- **Payments are the only rows that are added up.** They come from bank, card and wallet files, and from cash typed by hand.
+- **Payments are the only rows that are added up.** They come from bank, card and wallet files, and later from our own simple file (E0).
 - **Orders are details.** Gift card and marketplace orders are linked to a payment and add a shop or product name. Their amounts are never added to a total, even when no payment is found for them.
 - **Every payment has a type**, and only `Spending` counts and has a category:
 
@@ -47,7 +47,7 @@ This is the most important rule. A wrong category is easy to fix, but a payment 
 | `Betting` | Stays in the list, outside every total. |
 
 - **Wallets:** the wallet's own file shows what was bought, so a bank payment to the wallet is `Moved`. If the wallet charged a card and its file doesn't list the payment, the card row counts instead.
-- **Cash:** a withdrawal is `Spending` in the category Cash. Cash payments typed by hand get their own category and are taken off that amount, so only the unexplained rest stays in Cash.
+- **Cash:** a withdrawal is `Spending` in the category Cash. There is no screen to type cash payments. Later, they can come from our own simple file (E0). They then get their own category and are taken off that amount, so only the unexplained rest stays in Cash.
 
 ### Gift cards and marketplace orders
 
@@ -134,7 +134,8 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 - **Repeats** are found by the reference, if every payment in the format has its own. Other rows are compared by date, description and amount, and counted, because two equal payments on one day can both be real.
 - **Overlap is safe; gaps are not.** The import warns when no file covers some days. Name E1 and E3 files by the dates that were asked for, such as `2025-01-01 till 2025-12-31.csv`, so gaps can be found.
 - **A file is complete only up to 7 days before it was downloaded,** because a card payment can reach the list up to a week after it was made. The next file must start by the day after that date, which the screen shows for each account. An E2 file doesn't state its first day, so it can start up to a week later. After more weeks without payments, put its dates in the name too, as for E1 and E3.
-- **More checks come later:** the payment of a card bill should equal the closed statement, less any refund made in between, and a running balance should add up (both with E4 and E5).
+- **A balance must add up.** E4 files print the balance after each row. If one doesn't follow from the row before, a row is missing or was changed, and the whole file is refused.
+- The app doesn't compare a card bill with its statement. Both are `Moved`, so a difference never changes the spending.
 - Files are sent as JSON, as in Trades, with the day each file was last changed. For a download, that is the day it was made.
 
 | Format | Kind | Watch out for |
@@ -142,7 +143,7 @@ It works like [Trades](trades.md#importing): choose files, see a preview, then s
 | E1 | Credit card | Use the detailed CSV export: it has a unique reference, a town and a category. |
 | E2 | Credit card | Only the newer layout is read. It has no reference, and the bank empties its type column after some months, so the type isn't read. A file covers the days on which payments cleared, up to the date in its name. A file for an open statement overlaps the next one. |
 | E3 | Bank account | No reference and no balance. Keep the transaction type: the text doesn't always show that a row is a cash withdrawal. A description can hold a comma without quotes. |
-| E4 | Wallet | Has a reference and a balance. Rows that don't change the balance are skipped. A foreign payment uses its GBP conversion row. |
+| E4 | Wallet | Use the export of all activity. It has a reference and a balance. Rows that don't change the balance are skipped, and so is money on hold, which always comes back. A foreign payment uses its GBP conversion row, with the name from the payment it belongs to. A move from or to the bank has no name, so its type is the description. |
 | E5 | Bank account | Has a running balance. |
 | E0 | Our own simple CSV | Date, description, amount and an optional category. For the older years. |
 

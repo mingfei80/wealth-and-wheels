@@ -116,7 +116,7 @@ public sealed class PreviewStatementImportTests(ExpensesApiFixture api) : IClass
 
     [Theory]
     [InlineData("E1", "made-up.csv: This isn")]
-    [InlineData("E4", "Files can")]
+    [InlineData("E0", "Files can")]
     [InlineData(null, "Files can")]
     public async Task Preview_Returns400_WhenTheFileIsNotForThisAccount(string? accountFormat, string message)
     {
